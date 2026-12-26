@@ -14,13 +14,14 @@ Requisitos y decisiones: `PRD.md`.
 
 ## Status
 
-- **Retomar por:** el diseño, con la comparación de tecnologías
+- **Retomar por:** la maqueta de cartelera, ficha de jam y mapa, para decidir el aspecto
 - **Fase:** draft
-- PRD aprobado el 2026-12-26. Repo local, sin remoto. Sin código
+- PRD y diseño (`design.md`) aprobados el 2026-12-26. Repo local, sin remoto. Sin código
 - Empieza de cero. La versión anterior es JamFinder, en `0_draft/liveapp`: no se reutiliza su código ni sus planes
 
 ## TODO
 
-- [ ] Comparar tecnologías y presentar el diseño
+- [ ] Maqueta y aprobación del aspecto
+- [ ] Elegir proveedor de correo antes de abrir el registro
 - [ ] Confirmar las obligaciones legales de la instancia pública antes de abrir el registro
 - [ ] Comprobar dominios y marcas del nombre

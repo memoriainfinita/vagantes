@@ -95,7 +95,7 @@ Dos orígenes:
 - Una instancia pública del autor, en un servidor alquilado en la UE. Cualquiera puede montar la suya
 - Un solo servidor y una sola base de datos, sin Redis
 - Mapa y avisos sin servicios que rastreen
-- Opciones concretas: [PENDIENTE: compararlas en el diseño]
+- Detalle en `design.md`
 
 ## Fuera
 

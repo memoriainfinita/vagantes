@@ -1,0 +1,59 @@
+# Vagantes: diseño
+
+Aprobado el 2026-12-26. Requisitos en `PRD.md`.
+
+## Piezas
+
+| Pieza | Elección | Descartado |
+|---|---|---|
+| Aplicación | SvelteKit 3 con TypeScript y `adapter-node`: un solo proceso sirve web y datos | React: la cartelera debe llegar escrita desde el servidor |
+| Base de datos | SQLite en un archivo | PostgreSQL: otro servicio que mantener. Compensa con varios servidores a la vez |
+| Mapa | MapLibre con OpenFreeMap, cargado solo al abrirlo. Dirección configurable por instancia | Alojar el mapa entero: unos 300 GB |
+| Ciudades | GeoNames `cities500` en el servidor, 185.000, CC BY 4.0 con atribución. El punto exacto se marca a mano | Buscador de direcciones externo |
+| Chat | SSE para recibir y peticiones normales para enviar | WebSocket |
+| Avisos | Web Push con VAPID, y correo como reserva | OneSignal y similares |
+| Correo | SMTP configurable, proveedor europeo | Envío desde el propio servidor |
+| Acceso | Enlace por correo con botón de confirmar, más un código | Enlace que entra al abrirlo: los filtros de correo lo gastan |
+
+## Reglas
+
+### Ubicación
+
+- La dirección exacta no sale del servidor sin aprobación, cuando la jam la exige
+- La distancia se calcula desde el punto aproximado
+
+### Fechas
+
+- Se guardan la hora local, la zona horaria y la regla de repetición. «Jueves a las 21:00» sigue a las 21:00 tras el cambio de hora
+
+### Plazas
+
+- La comprobación y la reserva van en una sola instrucción de la base de datos
+
+### Privacidad que la app explica
+
+- El chat no va cifrado de extremo a extremo: quien administra la instancia podría leerlo
+- Una denuncia adjunta solo los mensajes que elige quien denuncia
+- Las peticiones del mapa van a OpenFreeMap a través de Cloudflare. No usa cookies ni guarda la IP en sus registros de acceso
+- Los avisos pasan cifrados por Apple, Google o Mozilla
+- En iPhone, los avisos requieren añadir la app a la pantalla de inicio
+
+## Pruebas
+
+En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
+
+| Prueba | Resultado |
+|---|---|
+| Cercanía, fecha y género entre 300.000 jams inventadas | mediana 11 ms, p99 73 ms |
+| Lo mismo con escritura continua | mediana 12 ms, p99 59 ms |
+| 200 peticiones desde 8 procesos para 6 plazas | 6 aceptadas |
+| Jueves a las 21:00 en Madrid, antes y después del cambio de hora | 21:00 las tres semanas |
+
+- Se usó `node:sqlite`, que Node 24.9 marca como experimental: [PENDIENTE: elegir entre `node:sqlite` y `better-sqlite3`]
+- SvelteKit, mapa, avisos y correo: comparados en documentación, sin probar
+
+## Pendiente
+
+- [PENDIENTE: aspecto, con maqueta de cartelera, ficha de jam y mapa]
+- [PENDIENTE: proveedor de correo, antes de abrir el registro]
+- [PENDIENTE: OpenFreeMap puede cerrar sin aviso; elegir reserva]
