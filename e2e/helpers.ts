@@ -23,7 +23,9 @@ export async function typeCode(page: Page, code: string) {
 	await page.getByRole('button', { name: 'Confirmar' }).click();
 }
 export async function enter(page: Page, email: string) {
-	await typeCode(page, codeIn(await ask(page, email)));
+	await ask(page, email);
+	// Another email may have arrived after the one with the code.
+	await typeCode(page, codeIn(mails(email).findLast((mail) => /\d{3} \d{3}/.test(mail))!));
 	await expect(page.getByRole('link', { name: 'Cuenta' })).toBeVisible();
 }
 export const address = (use: string) => `${use}.${test.info().project.name}@example.org`;

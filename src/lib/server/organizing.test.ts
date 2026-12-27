@@ -345,14 +345,14 @@ test('limits of new accounts', () => {
 	};
 	const venue = { ...jam, kind: 'venue' as const };
 	const made = [1, 2, 3].map(() => venues.publish(db, fresh, jam, NOW));
-	expect(made.every(Boolean)).toBe(true);
-	expect(venues.publish(db, fresh, jam, NOW)).toBeNull();
-	cancelAll(db, made[0]!, NOW);
-	expect(venues.publish(db, fresh, jam, NOW)).toBeTruthy();
-	for (let i = 0; i < 3; i++) expect(venues.publish(db, fresh, venue, NOW)).toBeTruthy();
-	expect(venues.publish(db, fresh, venue, NOW)).toBeNull();
-	expect(venues.publish(db, fresh, venue, NOW + 8 * DAY)).toBeTruthy();
-	for (let i = 0; i < 5; i++) expect(venues.publish(db, bo, venue, NOW)).toBeTruthy();
+	expect(made.every((id) => typeof id === 'number')).toBe(true);
+	expect(venues.publish(db, fresh, jam, NOW)).toBe('limit');
+	cancelAll(db, made[0] as number, NOW);
+	expect(venues.publish(db, fresh, jam, NOW)).toBeTypeOf('number');
+	for (let i = 0; i < 3; i++) expect(venues.publish(db, fresh, venue, NOW)).toBeTypeOf('number');
+	expect(venues.publish(db, fresh, venue, NOW)).toBe('limit');
+	expect(venues.publish(db, fresh, venue, NOW + 8 * DAY)).toBeTypeOf('number');
+	for (let i = 0; i < 5; i++) expect(venues.publish(db, bo, venue, NOW)).toBeTypeOf('number');
 });
 
 test('my jams, in every city', () => {

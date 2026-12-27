@@ -143,13 +143,18 @@ export function listMusicians(
 	city: City,
 	filters: PeopleFilters,
 	lang: Lang,
+	viewer: number,
 	now = Date.now()
 ): { people: MusicianCard[]; total: number; pages: number } {
 	const today = localNow(city.tz, now).slice(0, 10);
 	const conditions = [
-		`EXISTS (SELECT 1 FROM user_tag t WHERE t.user_id = p.user_id AND t.kind = 'instrument')`
+		`EXISTS (SELECT 1 FROM user_tag t WHERE t.user_id = p.user_id AND t.kind = 'instrument')`,
+		'p.user_id NOT IN (SELECT id FROM user WHERE suspended_by IS NOT NULL)',
+		// Neither those they blocked nor those who blocked them.
+		'p.user_id NOT IN (SELECT other_id FROM block WHERE user_id = ?)',
+		'p.user_id NOT IN (SELECT user_id FROM block WHERE other_id = ?)'
 	];
-	const values: string[] = [];
+	const values: unknown[] = [viewer, viewer];
 	const wanted = { instrument: filters.instrument, genre: filters.genre };
 	for (const [kind, key] of Object.entries(wanted))
 		if (key) {
@@ -208,6 +213,8 @@ export function listMusicians(
 }
 
 export interface Musician extends Person {
+	/** By whoever looks. */
+	blocked: boolean;
 	profile: Profile;
 	city: City | null;
 	trips: Trip[];
@@ -218,15 +225,22 @@ export function getMusician(
 	db: Db,
 	id: number,
 	lang: Lang,
+	viewer: number,
 	now = Date.now()
 ): Musician | undefined {
 	const person = db
-		.prepare<[number], Person>(`SELECT id, name FROM user WHERE id = ? AND name <> ''`)
-		.get(id);
+		.prepare<unknown[], Person & { blocked: number }>(
+			`SELECT id, name, EXISTS (SELECT 1 FROM block WHERE user_id = @viewer AND other_id = @id) AS blocked
+			FROM user WHERE id = @id AND name <> '' AND suspended_by IS NULL
+				AND NOT EXISTS (SELECT 1 FROM block WHERE user_id = @id AND other_id = @viewer)`
+		)
+		.get({ id, viewer });
 	if (!person) return undefined;
 	const profile = readProfile(db, id);
 	return {
-		...person,
+		id: person.id,
+		name: person.name,
+		blocked: person.blocked === 1,
 		profile,
 		city: profile.cityId === null ? null : (cityById(db, profile.cityId, lang) ?? null),
 		trips: tripsOf(db, id, lang, now),
@@ -234,7 +248,7 @@ export function getMusician(
 			.prepare<[number, number], Musician['going'][number]>(
 				`SELECT jam.id, title, min(series_date) AS seriesDate, recurrence
 				FROM seat JOIN occurrence o ON o.id = occurrence_id JOIN jam ON jam.id = jam_id
-				WHERE user_id = ? AND status = 'approved' AND o.ends_at > ? AND o.cancelled = 0 AND visibility = 'public'
+				WHERE user_id = ? AND status = 'approved' AND o.ends_at > ? AND o.cancelled = 0 AND visibility = 'public' AND removed_by IS NULL
 				GROUP BY jam.id ORDER BY min(o.starts_at) LIMIT 10`
 			)
 			.all(id, now)

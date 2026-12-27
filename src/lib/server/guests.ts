@@ -2,6 +2,7 @@ import type { Instrument } from '#lib/keys.ts';
 import type { Db } from './db.ts';
 import { normalize } from './cities.ts';
 import type { Person } from './jams.ts';
+import { leaveRoom } from './rooms.ts';
 
 export interface Found extends Person {
 	instruments: Instrument[];
@@ -17,7 +18,10 @@ export function searchPeople(db: Db, query: string, asking: number, jamId: numbe
 		.prepare<unknown[], Person & { instruments: string }>(
 			`SELECT u.id, u.name, (SELECT json_group_array(key) FROM (
 				SELECT key FROM user_tag WHERE user_id = u.id AND kind = 'instrument' ORDER BY position)) AS instruments
-			FROM user u WHERE u.id <> @asking AND instr(' ' || plain(u.name), ' ' || @q) > 0
+			FROM user u WHERE u.id <> @asking AND u.suspended_by IS NULL
+				AND NOT EXISTS (SELECT 1 FROM block WHERE (user_id = @asking AND other_id = u.id)
+					OR (user_id = u.id AND other_id = @asking))
+				AND instr(' ' || plain(u.name), ' ' || @q) > 0
 				AND u.id NOT IN (SELECT user_id FROM guest WHERE jam_id = @jam)
 				AND (EXISTS (SELECT 1 FROM user_tag WHERE user_id = u.id AND kind = 'instrument')
 					OR EXISTS (SELECT 1 FROM seat a JOIN seat b ON b.occurrence_id = a.occurrence_id
@@ -32,7 +36,9 @@ export const addGuest = (db: Db, jamId: number, userId: number, now = Date.now()
 	db
 		.prepare(
 			`INSERT OR IGNORE INTO guest SELECT jam.id, user.id, ? FROM jam, user
-			WHERE jam.id = ? AND user.id = ? AND visibility = 'list' AND user.id <> organizer_id AND user.name <> ''`
+			WHERE jam.id = ? AND user.id = ? AND visibility = 'list' AND user.id <> organizer_id AND user.name <> ''
+				AND NOT EXISTS (SELECT 1 FROM block WHERE (user_id = organizer_id AND other_id = user.id)
+					OR (user_id = user.id AND other_id = organizer_id))`
 		)
 		.run(now, jamId, userId).changes > 0;
 
@@ -49,5 +55,6 @@ export const removeGuest = (db: Db, jamId: number, userId: number, now = Date.no
 				`DELETE FROM seat WHERE user_id = ? AND occurrence_id IN (
 					SELECT id FROM occurrence WHERE jam_id = ? AND ends_at > ?)`
 			).run(userId, jamId, now);
+			leaveRoom(db, jamId, userId);
 		})
 		.immediate();

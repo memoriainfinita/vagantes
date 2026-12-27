@@ -1,0 +1,47 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { getI18n } from '#lib/i18n/index.ts';
+	import { REPORT_LENGTH } from '#lib/reports.ts';
+	import type { Report } from '#lib/server/reports.ts';
+
+	/** What the server lets each side know. */
+	type Shown = Pick<Report, 'id' | 'reason' | 'at' | 'state' | 'appeal' | 'jam'> & {
+		about: string | null;
+		text: string | null;
+		decisions: Pick<Report['decisions'][number], 'action' | 'explanation' | 'at'>[];
+	};
+	let { report, by, now }: { report: Shown; by: 'reporter' | 'reported'; now: number } = $props();
+	const i18n = getI18n();
+	const m = $derived(i18n.m.report);
+	const name = $derived(report.about ?? m.gone);
+</script>
+
+<article class="paper">
+	<h3>{name}</h3>
+	<p class="soft">{m.reasons[report.reason]}, {i18n.ago(report.at, now)}</p>
+	{#if report.text}<p class="text">{report.text}</p>{/if}
+	{#each report.decisions as decision, i (i)}
+		<h4>{i ? m.second : m.decision}: {m.done[decision.action]}</h4>
+		<p class="text">{decision.explanation}</p>
+	{/each}
+	{#if report.state === 'open'}<p><b>{m.states.open}</b></p>{/if}
+	{#if report.state === 'closed'}<p><b>{m.states.closed}</b></p>{/if}
+	{#if report.state === 'appealed'}
+		<p><b>{report.appeal?.by === by ? m.states.appealedByYou : m.states.appealed}</b></p>
+	{/if}
+	{#if report.state === 'decided'}
+		<details>
+			<summary>{m.appeal}</summary>
+			<form method="POST" action="?/appeal" class="fields" {@attach enhance()}>
+				<input type="hidden" name="id" value={report.id} />
+				<div class="field">
+					<label for="appeal-{report.id}">{m.appealText}</label>
+					<textarea id="appeal-{report.id}" name="text" rows="3" required maxlength={REPORT_LENGTH}
+					></textarea>
+				</div>
+				<p class="soft">{m.appealNote}</p>
+				<button>{m.appealSend}</button>
+			</form>
+		</details>
+	{/if}
+</article>

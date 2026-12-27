@@ -2,8 +2,7 @@
 
 Listings of music jams in any city. Free, without telemetry, and made to be self-hosted.
 
-In development: jams can be published, joined and corrected, and musicians can be found by city.
-Chat and notifications are not there yet.
+In development: everything but notifications and installing it as an app.
 
 ## Development
 
@@ -38,6 +37,9 @@ node --env-file=.env build
 Settings are in `.env.example`. `ORIGIN` must be the public address, or forms are rejected.
 Signing in needs an SMTP server. Run `pnpm invite --admin` for the first account; the rest are
 created with invitations.
+
+Reports are attended by administrators. There should be two, because appeals go to whoever did not
+decide first: run `pnpm invite --admin` again for the second one.
 
 ## Licence
 

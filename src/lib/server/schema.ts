@@ -239,5 +239,107 @@ CREATE TABLE guest (
 	PRIMARY KEY (jam_id, user_id)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX guest_by_user ON guest(user_id);
+`,
+	`
+-- The language someone last used, to write to them.
+ALTER TABLE user ADD COLUMN lang TEXT NOT NULL DEFAULT 'es';
+-- The report that decided it. Plain numbers: they outlive the report, which is erased in time.
+ALTER TABLE user ADD COLUMN suspended_by INTEGER;
+ALTER TABLE jam ADD COLUMN removed_by INTEGER;
+
+CREATE TABLE block (
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	other_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (user_id, other_id),
+	CHECK (user_id <> other_id)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX block_by_other ON block(other_id);
+
+-- The chat of a jam, or of two people, the lowest id first.
+CREATE TABLE room (
+	id INTEGER PRIMARY KEY,
+	jam_id INTEGER UNIQUE REFERENCES jam(id) ON DELETE CASCADE,
+	low_id INTEGER REFERENCES user(id) ON DELETE CASCADE,
+	high_id INTEGER REFERENCES user(id) ON DELETE CASCADE,
+	started_by INTEGER REFERENCES user(id) ON DELETE CASCADE,
+	created_at INTEGER NOT NULL,
+	UNIQUE (low_id, high_id),
+	CHECK ((jam_id IS NULL) = (low_id IS NOT NULL AND high_id IS NOT NULL AND low_id < high_id))
+) STRICT;
+CREATE INDEX room_by_high ON room(high_id);
+CREATE INDEX room_by_starter ON room(started_by, created_at);
+-- Numbers are never used again, or what is read and what is not would mix.
+CREATE TABLE message (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	room_id INTEGER NOT NULL REFERENCES room(id) ON DELETE CASCADE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	text TEXT NOT NULL,
+	created_at INTEGER NOT NULL
+) STRICT;
+CREATE INDEX message_by_room ON message(room_id, id);
+CREATE INDEX message_by_user ON message(user_id);
+-- Someone sees only what came after 'since', the last message there was when they arrived.
+CREATE TABLE member (
+	room_id INTEGER NOT NULL REFERENCES room(id) ON DELETE CASCADE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	since INTEGER NOT NULL DEFAULT 0,
+	read_id INTEGER NOT NULL DEFAULT 0,
+	muted INTEGER NOT NULL DEFAULT 0 CHECK (muted IN (0, 1)),
+	PRIMARY KEY (room_id, user_id)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX member_by_user ON member(user_id);
+INSERT INTO room (jam_id, created_at) SELECT id, created_at FROM jam WHERE kind = 'user';
+INSERT INTO member (room_id, user_id) SELECT DISTINCT room.id, seat.user_id
+	FROM room JOIN occurrence ON occurrence.jam_id = room.jam_id JOIN seat ON seat.occurrence_id = occurrence.id
+	WHERE seat.status = 'approved';
+
+CREATE TABLE report (
+	id INTEGER PRIMARY KEY,
+	-- To follow it without an account.
+	code TEXT NOT NULL UNIQUE,
+	reporter_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	email TEXT,
+	lang TEXT NOT NULL,
+	reason TEXT NOT NULL CHECK (reason IN ('harassment', 'danger', 'impersonation', 'spam', 'other', 'venue')),
+	text TEXT NOT NULL,
+	person_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	jam_id INTEGER REFERENCES jam(id) ON DELETE SET NULL,
+	created_at INTEGER NOT NULL,
+	appeal_by TEXT CHECK (appeal_by IN ('reporter', 'reported')),
+	appeal_text TEXT,
+	appeal_at INTEGER
+) STRICT;
+CREATE INDEX report_by_person ON report(person_id);
+CREATE INDEX report_by_reporter ON report(reporter_id);
+CREATE INDEX report_by_jam ON report(jam_id);
+-- A copy of the messages chosen by whoever reports.
+CREATE TABLE report_message (
+	report_id INTEGER NOT NULL REFERENCES report(id) ON DELETE CASCADE,
+	message_id INTEGER NOT NULL,
+	text TEXT NOT NULL,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (report_id, message_id)
+) STRICT, WITHOUT ROWID;
+-- The first one and, if there is an appeal, the one of the other person.
+CREATE TABLE decision (
+	id INTEGER PRIMARY KEY,
+	report_id INTEGER NOT NULL REFERENCES report(id) ON DELETE CASCADE,
+	admin_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	action TEXT NOT NULL CHECK (action IN ('none', 'warn', 'remove', 'suspend', 'withdraw')),
+	explanation TEXT NOT NULL,
+	created_at INTEGER NOT NULL
+) STRICT;
+CREATE INDEX decision_by_report ON decision(report_id);
+-- Venues that asked not to be listed.
+CREATE TABLE closed_place (
+	id INTEGER PRIMARY KEY,
+	report_id INTEGER NOT NULL,
+	city_id INTEGER NOT NULL REFERENCES city(id),
+	address TEXT NOT NULL,
+	lat REAL NOT NULL,
+	lon REAL NOT NULL
+) STRICT;
+CREATE INDEX closed_place_by_city ON closed_place(city_id);
 `
 ];

@@ -8,6 +8,7 @@ import { cancelAll, readData, readDate, writeDate } from '#lib/server/editing.ts
 import { textOf } from '#lib/server/form.ts';
 import { addGuest, removeGuest, searchPeople } from '#lib/server/guests.ts';
 import { editableJam, isClosed, jamOf } from '#lib/server/jam-page.ts';
+import { roomOfJam } from '#lib/server/rooms.ts';
 import * as seats from '#lib/server/seats.ts';
 import * as venues from '#lib/server/venues.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -27,6 +28,7 @@ export const load: PageServerLoad = (event) => {
 		signedIn: user !== undefined,
 		closed: isClosed(jam),
 		who,
+		room: (user && roomOfJam(db(), jam.id, user.id)) ?? null,
 		found:
 			user && jam.private && jam.role === 'organizer'
 				? searchPeople(db(), who, user.id, jam.id)

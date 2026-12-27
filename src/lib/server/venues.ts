@@ -11,6 +11,7 @@ import {
 	type JamData
 } from './editing.ts';
 import { createJam, type NewJam } from './jams.ts';
+import { isClosedPlace } from './reports.ts';
 
 const WEEK = 7 * 86_400_000;
 /** Limits of new accounts, the same for all of them and shown in the app. */
@@ -55,16 +56,17 @@ export function mayPublish(db: Db, user: User, kind: 'user' | 'venue', now = Dat
 	return (count as number) < (kind === 'user' ? NEW_JAMS : NEW_VENUE_JAMS);
 }
 
-/** Null when a limit does not let it. */
+/** 'withdrawn': the venue asked not to be listed. */
 export const publish = (
 	db: Db,
 	user: User,
 	jam: Omit<NewJam, 'organizerId'>,
 	now = Date.now()
-): number | null =>
+): number | 'limit' | 'withdrawn' =>
 	db
 		.transaction(() => {
-			if (!mayPublish(db, user, jam.kind, now)) return null;
+			if (!mayPublish(db, user, jam.kind, now)) return 'limit' as const;
+			if (jam.kind === 'venue' && isClosedPlace(db, jam.cityId, jam)) return 'withdrawn' as const;
 			const id = createJam(
 				db,
 				{ ...jam, organizerId: jam.kind === 'user' ? user.id : undefined },
@@ -85,7 +87,7 @@ export function similarTo(db: Db, at: Point, except = 0): Similar[] {
 	const near = db.prepare<unknown[], Similar & Point>(
 		`SELECT jam.id, title, address, public_lat AS lat, public_lon AS lon FROM jam_geo JOIN jam ON jam.id = jam_geo.id
 		WHERE north >= ? AND south <= ? AND east >= ? AND west <= ?
-			AND kind = 'venue' AND merged_into IS NULL AND jam.id <> ?`
+			AND kind = 'venue' AND merged_into IS NULL AND removed_by IS NULL AND jam.id <> ?`
 	);
 	return boxesAround(at, NEARBY_KM)
 		.flatMap((b) => near.all(b.south, b.north, b.west, b.east, except))
@@ -119,15 +121,20 @@ export const doubt = (db: Db, id: number, user: User, now = Date.now()) =>
 		})
 		.immediate();
 
-/** Corrects a venue jam, which also confirms it. */
+/** Corrects a venue jam, which also confirms it. False when the venue there asked not to be listed. */
 export const correct = (db: Db, id: number, user: User, data: JamData, now = Date.now()) =>
 	db
 		.transaction(() => {
+			const { cityId } = db
+				.prepare<[number], { cityId: number }>('SELECT city_id AS cityId FROM jam WHERE id = ?')
+				.get(id)!;
+			if (isClosedPlace(db, cityId, data)) return false;
 			const before = readData(db, id);
 			const fields = writeData(db, id, data, now);
 			if (fields?.length)
 				record(db, id, user.id, 'edited', { fields, before: { jam: before } }, now);
 			confirm(db, id, now);
+			return true;
 		})
 		.immediate();
 

@@ -53,7 +53,8 @@ export const actions: Actions = {
 			if (similar.length) return fail(409, { values, similar });
 		}
 		const id = publish(db(), user, { ...data, kind, cityId: city.id });
-		if (id === null) return fail(403, { values, limit: true });
+		if (id === 'limit') return fail(403, { values, limit: true });
+		if (id === 'withdrawn') return fail(409, { values, withdrawn: true });
 		redirect(303, `/j/${id}`);
 	}
 };

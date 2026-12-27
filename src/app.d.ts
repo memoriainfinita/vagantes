@@ -8,7 +8,7 @@ declare global {
 			theme: Theme;
 			view: View;
 			/** Null when nobody is signed in. */
-			session: { user: User; sessionId: number } | null;
+			session: { user: User; sessionId: number; suspended: boolean } | null;
 		}
 	}
 }

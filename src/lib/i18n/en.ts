@@ -9,6 +9,7 @@ export const en: Messages = {
 		map: 'Map',
 		musicians: 'Musicians',
 		mine: 'My jams',
+		chats: 'Chats',
 		signIn: 'Sign in',
 		account: 'Account'
 	},
@@ -72,6 +73,7 @@ export const en: Messages = {
 		until: (time) => `until ${time}`,
 		cancelled: 'This date is cancelled',
 		ended: 'This jam is cancelled',
+		removed: 'This jam was taken down after a report',
 		past: 'This date has passed',
 		hidden: 'Not in the listings: nobody has confirmed it for a while',
 		fields: {
@@ -202,6 +204,7 @@ export const en: Messages = {
 		venueNote: 'Anyone with an account will be able to confirm and correct it.',
 		limits: (day, jams, venues) =>
 			`Your account is new until ${day}. Until then you can have ${jams} jams of yours at a time and publish ${venues} venue jams a week. It is the same for every account.`,
+		withdrawn: 'This venue asked not to be on Vagantes, so nothing can be published here.',
 		limitReached:
 			'You have reached the limit of new accounts. You can publish another when one of yours passes or you cancel it, or, for venue jams, when the week passes.',
 		what: 'What it is',
@@ -269,6 +272,162 @@ export const en: Messages = {
 			capacity: 'Between 2 and 40',
 			taken: 'More people are already going. Remove someone first or leave more seats'
 		}
+	},
+	chats: {
+		title: 'Chats',
+		none: 'No chats yet. Write to someone from their page, or join a jam to enter its chat.',
+		choose: 'Choose a chat',
+		all: 'All chats',
+		with: (name) => `Chat with ${name}`,
+		group: 'Jam chat',
+		write: 'Write',
+		you: 'You',
+		message: 'Message',
+		messages: 'Messages',
+		send: 'Send',
+		older: 'See earlier ones',
+		mute: 'Silence',
+		muted: 'Silenced',
+		leave: 'Leave the chat',
+		unread: (n) => (n === 1 ? ' new message' : ' new messages'),
+		unreadChats: (n) => (n === 1 ? ' chat with new messages' : ' chats with new messages'),
+		first: 'If you have not played together, you can only send one message until they answer.',
+		privacy: 'Not end-to-end encrypted: whoever runs this server could read it.',
+		refusals: {
+			wait: 'You have already written to them. You can go on when they answer.',
+			closed: 'You cannot write to this person.',
+			tooMany: 'You have written to ten new people today, the most anyone can. Try tomorrow.',
+			empty: 'Write something before sending.',
+			tooFast: 'Too many messages in a row. Wait a minute.'
+		}
+	},
+	blocks: {
+		title: 'Blocked people',
+		none: 'You have not blocked anyone.',
+		block: 'Block',
+		blockOf: (name) => `Block ${name}`,
+		unblock: 'Unblock',
+		unblockOf: (name) => `Unblock ${name}`,
+		blocked: 'You have blocked this person.',
+		note: 'They will not be able to write to you, see your page or join your jams, and they leave the ones to come. You stop seeing their jams in the listings and their messages in groups. Anyone can still see a public jam of yours, them included. They are not told.',
+		jam: 'You have blocked whoever organises this jam. It is not in your listings; you see it because you opened its link.'
+	},
+	report: {
+		do: 'Report',
+		title: 'Report',
+		chatOf: (name) => `Chat of ${name}`,
+		reason: 'Reason',
+		reasons: {
+			harassment: 'Harassment',
+			danger: 'Danger at a jam',
+			impersonation: 'Pretending to be someone else',
+			spam: 'Advertising',
+			other: 'Other',
+			venue: 'A venue asks not to be listed'
+		},
+		text: 'What happened',
+		messages: 'Messages to attach',
+		messagesNote: 'Only the ones you tick are sent.',
+		messagesOfOne: 'Tick the ones to send, all from the same person. Only those are sent.',
+		block: 'Block them too',
+		email: 'Your email, if you want to be told of the decision',
+		what: 'A person reviews it and explains the decision to you. You can appeal, and someone else reviews the appeal. Whoever you report is not told who did it.',
+		send: 'Send report',
+		venueLink: 'Is this your venue and you do not want it here?',
+		venueTitle: 'Ask for a venue not to be listed',
+		venueNote:
+			'A person reviews it. If so, every jam of this venue is taken down and cannot be published again.',
+		venueText: 'How you are related to the venue, and how we can check it',
+		venueEmail: 'Email of the venue',
+		venueSend: 'Send request',
+		problems: {
+			reason: 'Choose a reason',
+			text: 'Tell us what happened',
+			email: 'Write a valid email',
+			messages: 'Tick at least one message, all from the same person',
+			tooMany: 'Too many reports in a row. Try again in an hour.'
+		},
+		list: 'Reports',
+		one: 'Your report',
+		sent: 'Sent. You will see the decision here.',
+		byMail:
+			'We will write to you once it is decided. You can also come back to this page with its link.',
+		keepLink: 'Keep the link to this page: it is the only way to see the decision.',
+		aboutYou: 'About you',
+		byYou: 'Sent by you',
+		nothing: 'You have not sent any reports.',
+		gone: 'No longer exists',
+		decision: 'Decision',
+		second: 'Decision on the appeal',
+		done: {
+			none: 'no action',
+			warn: 'warning',
+			remove: 'jam taken down',
+			suspend: 'account suspended',
+			withdraw: 'venue taken down'
+		},
+		states: {
+			open: 'Waiting to be reviewed',
+			appealed: 'The other side has appealed. Someone else will review it.',
+			appealedByYou: 'You have appealed. Someone else will review it.',
+			closed: 'Decided after the appeal. It is the last review.'
+		},
+		appeal: 'Appeal',
+		appealText: 'Why you do not agree',
+		appealNote: 'It is reviewed by someone other than who decided. There is only one appeal.',
+		appealSend: 'Send appeal',
+		suspended: 'Your account is suspended',
+		suspendedNote:
+			'You cannot publish, join jams or write. The reason is below and you can appeal. You can also download your data or erase the account.'
+	},
+	admin: {
+		title: 'Attend reports',
+		open: 'See reports',
+		waiting: (n) =>
+			n === 0
+				? 'None are waiting for you.'
+				: n === 1
+					? '1 is waiting for you.'
+					: `${n} are waiting for you.`,
+		none: 'There are no reports.',
+		back: 'All reports',
+		groups: { yours: 'Waiting', others: 'For someone else', done: 'Decided' },
+		othersNote:
+			'Another administrator has to decide: it involves you, or it is an appeal against your decision.',
+		appealed: 'Appealed',
+		from: 'Reported by',
+		anonymous: 'No account or email',
+		about: 'About',
+		jam: 'Jam',
+		messages: 'Attached messages',
+		appealFrom: {
+			reporter: 'Appeal from whoever reported',
+			reported: 'Appeal from the person reported'
+		},
+		replaces:
+			'Your decision replaces the previous one and undoes what it did. Lifting a suspension does not bring back the jams that were cancelled.',
+		actions: {
+			none: { name: 'No action.', note: 'The person reported is not told.' },
+			warn: { name: 'Warning.', note: 'They get your explanation. Nothing else changes.' },
+			remove: {
+				name: 'Take down the jam.',
+				note: 'It is no longer seen, except by those who were going.'
+			},
+			suspend: {
+				name: 'Suspend the account.',
+				note: 'They cannot publish, join or write. Their jams to come are cancelled.'
+			},
+			withdraw: {
+				name: 'Take down the venue.',
+				note: 'All its jams are removed and cannot be published there again.'
+			}
+		},
+		explanation: 'Explanation',
+		explanationNote:
+			'Both whoever reported and the person reported read it. Do not say who reported or copy what they told.',
+		incomplete: 'Choose a decision and explain it',
+		late: 'This report is already decided',
+		decide: 'Decide'
 	},
 	guests: {
 		title: 'Who can see it',
@@ -468,6 +627,7 @@ export const en: Messages = {
 		eraseNotes: [
 			'It is erased right now and cannot be undone: your profile, dates, seats and what you have saved.',
 			'Your jams are erased. If someone was going to one, they will see it cancelled, without description or address, until its date passes.',
+			'Your chats and messages are erased for others too. A report about you that is not resolved is kept until it is decided.',
 			'What you corrected in venue jams stays, without your name.'
 		],
 		eraseConfirm: (email) => `To confirm, write your email: ${email}`,

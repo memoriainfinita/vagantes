@@ -1,4 +1,6 @@
+import { apart } from './blocks.ts';
 import type { Db } from './db.ts';
+import { enterRoom, leaveIfOut, leaveRoom } from './rooms.ts';
 
 export type Joined = 'approved' | 'requested' | 'full' | 'closed';
 
@@ -15,7 +17,7 @@ interface Place {
 const placeOf = (db: Db, occurrenceId: number) =>
 	db
 		.prepare<[number], Place>(
-			`SELECT jam_id, kind, organizer_id, approval, capacity, cancelled, ends_at,
+			`SELECT jam_id, kind, organizer_id, approval, capacity, cancelled OR removed_by IS NOT NULL AS cancelled, ends_at,
 				(SELECT count(*) FROM seat WHERE occurrence_id = occurrence.id AND status = 'approved') AS taken
 			FROM occurrence JOIN jam ON jam.id = jam_id WHERE occurrence.id = ?`
 		)
@@ -36,6 +38,7 @@ export const join = (db: Db, occurrenceId: number, userId: number, now = Date.no
 			// Venue jams have no seats to take: people just go.
 			if (!place || place.kind === 'venue' || place.cancelled || place.ends_at <= now)
 				return 'closed';
+			if (place.organizer_id !== null && apart(db, place.organizer_id, userId)) return 'closed';
 			const current = statusIn(db, occurrenceId, userId);
 			if (current === 'approved') return 'approved';
 			if (current === 'declined') return 'closed';
@@ -48,23 +51,32 @@ export const join = (db: Db, occurrenceId: number, userId: number, now = Date.no
 				`INSERT INTO seat VALUES (?, ?, ?, ?)
 				ON CONFLICT (occurrence_id, user_id) DO UPDATE SET status = excluded.status`
 			).run(occurrenceId, userId, status, now);
+			if (status === 'approved') enterRoom(db, place.jam_id, userId, now);
 			return status;
 		})
 		.immediate();
 
 /** Gives up a seat or a request. Whoever organises has to cancel instead. */
-export const leave = (db: Db, occurrenceId: number, userId: number) =>
+export const leave = (db: Db, occurrenceId: number, userId: number, now = Date.now()) =>
 	db
-		.prepare(
-			`DELETE FROM seat WHERE occurrence_id = ? AND user_id = ? AND status <> 'declined'
+		.transaction(() => {
+			const { changes } = db
+				.prepare(
+					`DELETE FROM seat WHERE occurrence_id = ? AND user_id = ? AND status <> 'declined'
 			AND user_id IS NOT (SELECT organizer_id FROM jam JOIN occurrence ON jam.id = jam_id WHERE occurrence.id = occurrence_id)`
-		)
-		.run(occurrenceId, userId).changes > 0;
+				)
+				.run(occurrenceId, userId);
+			const place = placeOf(db, occurrenceId);
+			if (changes && place) leaveIfOut(db, place.jam_id, userId, now);
+			return changes > 0;
+		})
+		.immediate();
 
 export const approve = (
 	db: Db,
 	occurrenceId: number,
-	userId: number
+	userId: number,
+	now = Date.now()
 ): 'approved' | 'full' | 'gone' =>
 	db
 		.transaction(() => {
@@ -76,6 +88,7 @@ export const approve = (
 				userId
 			);
 			db.prepare('INSERT OR IGNORE INTO trusted VALUES (?, ?)').run(place.jam_id, userId);
+			enterRoom(db, place.jam_id, userId, now);
 			return 'approved' as const;
 		})
 		.immediate();
@@ -100,6 +113,7 @@ export const decline = (db: Db, occurrenceId: number, userId: number, now = Date
 					`UPDATE seat SET status = 'declined' WHERE user_id = ? AND occurrence_id IN (
 						SELECT id FROM occurrence WHERE jam_id = ? AND ends_at > ?)`
 				).run(userId, place.jam_id, now);
+				leaveRoom(db, place.jam_id, userId);
 			}
 		})
 		.immediate();

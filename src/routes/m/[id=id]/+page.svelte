@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import TripBand from '#lib/components/TripBand.svelte';
 	import { capital, getI18n } from '#lib/i18n/index.ts';
@@ -34,6 +35,7 @@
 {/if}
 <article class="musician">
 	<h1 class="title">{who.name}</h1>
+	{#if who.blocked}<p class="notice">{m.blocks.blocked}</p>{/if}
 	{#if profile.instruments.length}
 		<p class="trade">{profile.instruments.map((k) => m.instruments[k]).join(', ')}</p>
 	{:else}
@@ -71,5 +73,27 @@
 		<div class="buttons">
 			<a class="button primary" href={resolve('/account/profile')}>{m.profile.edit}</a>
 		</div>
+	{:else}
+		<div class="buttons">
+			{#if who.blocked}
+				<form method="POST" action="?/unblock" {@attach enhance()}>
+					<button class="primary">{m.blocks.unblock}</button>
+				</form>
+			{:else}
+				<a class="button primary" href={resolve('/chats/with/[id=id]', { id: who.id })}>
+					{m.chats.write}
+				</a>
+			{/if}
+			<a class="button" href="{resolve('/report')}?person={who.id}">{m.report.do}</a>
+		</div>
+		{#if !who.blocked}
+			<details>
+				<summary>{m.blocks.block}</summary>
+				<p>{m.blocks.note}</p>
+				<form method="POST" action="?/block" {@attach enhance()}>
+					<button class="primary">{m.blocks.blockOf(who.name)}</button>
+				</form>
+			</details>
+		{/if}
 	{/if}
 </article>

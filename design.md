@@ -94,9 +94,30 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 - Cola en la base de datos: sobrevive a los reinicios y no repite un aviso ya enviado
 
+### Chat
+
+- Al chat de una jam se entra con la plaza aprobada y se sale al dejar la última fecha, o antes si se quiere. Las jams de locales no tienen chat
+- Desconocido es quien no ha compartido una jam contigo. Nadie empieza más de diez conversaciones con desconocidos al día, ni envía más de 30 mensajes por minuto
+- Lo que llega en directo solo dice que hay algo nuevo; la página vuelve a pedirlo y el servidor decide qué puede ver
+- Una conversación silenciada no cuenta como nueva
+
+### Bloqueos
+
+- Quien bloquea y quien es bloqueado dejan de verse en la lista de músicos y no pueden escribirse ni invitarse
+- La persona bloqueada pierde sus plazas en las próximas jams de quien la bloquea. No se le avisa
+- En la jam de otra persona, quien bloquea sigue viendo el nombre de la persona bloqueada, para saber que irá. Al revés no
+
 ### Denuncias
 
 - El servidor adjunta el mensaje guardado, a partir de su identificador; no acepta el texto que envíe el navegador
+- En un chat de grupo, los mensajes elegidos dicen a quién se denuncia: todos de la misma persona
+- Decisiones: sin medidas, advertencia, retirar la jam o suspender la cuenta. Nadie decide sobre algo que le implica
+- Un solo recurso por denuncia. La segunda decisión sustituye a la primera y deshace su medida, salvo las jams canceladas por una suspensión
+- Una cuenta suspendida puede ver el motivo, recurrir, descargar sus datos y borrarse. Nada más
+- A la persona denunciada nunca se le dice quién denunció ni qué contó, y no se la avisa si no hay medidas
+- Sin cuenta se siguen con un enlace. Cinco por hora y red
+- Se borran seis meses después de la última decisión
+- Un local retirado no se puede volver a publicar a menos de 30 metros ni en la misma dirección
 
 ### Datos
 

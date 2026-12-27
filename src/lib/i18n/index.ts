@@ -22,6 +22,8 @@ export interface I18n {
 	readonly spoken: Record<string, string>;
 	language(code: string): string;
 	ago(from: number, now: number): string;
+	/** The time of something, with its day when it is not today. */
+	moment(at: number, now: number, timeZone: string): string;
 	recurrence(rule: Recurrence, day: string): string;
 }
 
@@ -65,6 +67,16 @@ export function createI18n(lang: () => Lang): I18n {
 			if (days > -14) return relative.format(days, 'day');
 			if (days > -60) return relative.format(Math.round(days / 7), 'week');
 			return relative.format(Math.round(days / 30), 'month');
+		},
+		moment(at, now, timeZone) {
+			const day = (time: number) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(time);
+			return new Intl.DateTimeFormat(lang(), {
+				hour: '2-digit',
+				minute: '2-digit',
+				hourCycle: 'h23',
+				...(day(at) !== day(now) && { day: 'numeric', month: 'long' }),
+				timeZone
+			}).format(at);
 		},
 		recurrence: (rule, day) =>
 			MESSAGES[lang()].recurrences[rule](

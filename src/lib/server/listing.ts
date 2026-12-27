@@ -46,6 +46,6 @@ export function loadListing({
 		view: view ?? locals.view,
 		/** Distances are from the person's cell and not from the centre of the city. */
 		measured,
-		...listJams(db(), city, measured ? own : city, filters)
+		...listJams(db(), city, measured ? own : city, filters, Date.now(), locals.session?.user.id)
 	};
 }

@@ -25,6 +25,6 @@ export const load: PageServerLoad = (event) => {
 		city,
 		filters,
 		listed: readProfile(db(), user.id).instruments.length > 0,
-		...listMusicians(db(), city, filters, locals.lang)
+		...listMusicians(db(), city, filters, locals.lang, user.id)
 	};
 };

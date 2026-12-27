@@ -33,11 +33,22 @@ for (const browser of ['chrome', 'firefox'])
 		'chosen',
 		'leaving',
 		'unscripted',
-		'people'
+		'people',
+		'talk',
+		'answer',
+		'rude',
+		'plaintalk'
 	])
 		add.run(use === 'guest1' ? 'Bo' : 'Ada', `${use}.${browser}@example.org`, twoMonthsAgo);
 for (const browser of ['chrome', 'firefox'])
 	add.run('Cy', `fresh.${browser}@example.org`, Date.now() - 86_400_000);
+// Two of them, because an appeal goes to someone else.
+const admin = db.prepare(
+	`INSERT INTO user (name, email, role, created_at) VALUES (?, ?, 'admin', ?)`
+);
+for (const browser of ['chrome', 'firefox'])
+	for (const use of ['admin1', 'admin2'])
+		admin.run(`Eva ${use}`, `${use}.${browser}@example.org`, twoMonthsAgo);
 db.close();
 const app = '../build/index.js';
 await import(app);

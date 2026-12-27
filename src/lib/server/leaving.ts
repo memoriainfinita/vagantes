@@ -34,6 +34,16 @@ export function exportData(db: Db, user: User) {
 		corrections: all('SELECT jam_id, kind, fields, created_at FROM revision WHERE user_id = ?'),
 		doubts: all('SELECT jam_id, created_at FROM doubt WHERE user_id = ?'),
 		invitations: all('SELECT created_at, expires_at, used_at FROM invite WHERE inviter_id = ?'),
+		blocked: all('SELECT other_id AS user_id, created_at FROM block WHERE user_id = ?'),
+		messages: all('SELECT room_id, text, created_at FROM message WHERE user_id = ? ORDER BY id'),
+		reportsSent: all(
+			"SELECT id, reason, text, created_at, CASE appeal_by WHEN 'reporter' THEN appeal_text END AS appeal FROM report WHERE reporter_id = ?"
+		),
+		decisionsAboutYou: all(
+			`SELECT report_id, reason, action, explanation, decision.created_at,
+				CASE appeal_by WHEN 'reported' THEN appeal_text END AS appeal
+			FROM decision JOIN report ON report.id = report_id WHERE person_id = ? AND action <> 'none'`
+		),
 		sessions: all('SELECT device, created_at, seen_at FROM session WHERE user_id = ?')
 	};
 }
@@ -76,6 +86,11 @@ export const eraseAccount = (db: Db, user: User, now = Date.now()) =>
 				).run(nobody(db), cell.lat, cell.lon, cell.lat, cell.lon, id);
 			}
 			db.prepare('DELETE FROM challenge WHERE email = ?').run(user.email);
+			// Reports about them still to be decided stay until they are; the others go.
+			db.prepare(
+				`DELETE FROM report WHERE person_id = ? AND EXISTS (SELECT 1 FROM decision WHERE report_id = report.id)
+				AND (appeal_at IS NULL OR (SELECT count(*) FROM decision WHERE report_id = report.id) = 2)`
+			).run(user.id);
 			// The rest hangs from the account and goes with it. Corrections stay without a name.
 			db.prepare('DELETE FROM user WHERE id = ?').run(user.id);
 		})

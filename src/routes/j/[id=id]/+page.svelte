@@ -19,15 +19,17 @@
 	);
 	const until = $derived(jam.ends && !jam.now ? `, ${m.jam.until(jam.ends.slice(11))}` : '');
 	const notice = $derived(
-		jam.ended
-			? m.jam.ended
-			: jam.cancelled
-				? m.jam.cancelled
-				: jam.past
-					? m.jam.past
-					: jam.hidden
-						? m.jam.hidden
-						: ''
+		jam.removed
+			? m.jam.removed
+			: jam.ended
+				? m.jam.ended
+				: jam.cancelled
+					? m.jam.cancelled
+					: jam.past
+						? m.jam.past
+						: jam.hidden
+							? m.jam.hidden
+							: ''
 	);
 	const names = (keys: string[], all: Record<string, string>) => keys.map((k) => all[k]).join(', ');
 
@@ -112,6 +114,7 @@
 	<Seats capacity={jam.capacity} taken={jam.taken} />
 	<div class="body">
 		{#if notice}<p class="notice">{notice}</p>{/if}
+		{#if jam.blocked}<p class="notice">{m.blocks.jam}</p>{/if}
 		{#if jam.description}<p class="text">{jam.description}</p>{/if}
 		<dl>
 			{#each rows as [name, value] (name)}
@@ -265,6 +268,9 @@
 					<button>{m.guests.forget}</button>
 				</form>
 			{/if}
+			{#if data.room}
+				<a class="button" href={resolve('/chats/[id=id]', { id: data.room })}>{m.chats.group}</a>
+			{/if}
 			<button type="button" onclick={copy}>{m.jam.copy}</button>
 			<a
 				class="button"
@@ -272,7 +278,15 @@
 			>
 				{m.jam.onMap}
 			</a>
+			{#if jam.role !== 'organizer'}
+				<a class="button" href="{resolve('/report')}?jam={jam.id}">{m.report.do}</a>
+			{/if}
 		</div>
+		{#if jam.kind === 'venue'}
+			<p class="soft">
+				<a href="{resolve('/report')}?jam={jam.id}&venue">{m.report.venueLink}</a>
+			</p>
+		{/if}
 		<p class="said" role="status">{copied}</p>
 
 		{#if mayEdit && !jam.past}

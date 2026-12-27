@@ -1,9 +1,19 @@
 import { cityById } from '#lib/server/cities.ts';
 import { sourceUrl } from '#lib/server/config.ts';
 import { db } from '#lib/server/db.ts';
+import { unreadRooms } from '#lib/server/rooms.ts';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = ({ locals, cookies }) => ({
+export const load: LayoutServerLoad = ({ locals, cookies, url }) => ({
+	// The address makes it run again when moving around, and says which chat is open.
+	unread:
+		locals.session && !locals.session.suspended
+			? unreadRooms(
+					db(),
+					locals.session.user.id,
+					Number(/^\/chats\/(\d+)$/.exec(url.pathname)?.[1] ?? 0)
+				)
+			: 0,
 	lang: locals.lang,
 	theme: locals.theme,
 	lastCity: cityById(db(), Number(cookies.get('city')) || 0, locals.lang)?.slug ?? null,

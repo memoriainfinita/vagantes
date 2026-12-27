@@ -59,6 +59,16 @@
 				{m.nav.mine}
 			</a>
 			<a
+				href={resolve('/chats')}
+				aria-current={page.route.id?.startsWith('/chats') ? 'page' : undefined}
+			>
+				<span class="counted">
+					{m.nav.chats}{#if data.unread}<span class="unread">
+							{data.unread}<span class="hidden">{m.chats.unreadChats(data.unread)}</span>
+						</span>{/if}
+				</span>
+			</a>
+			<a
 				href={resolve('/account')}
 				aria-current={page.route.id === '/account' ? 'page' : undefined}
 			>

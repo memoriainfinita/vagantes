@@ -55,7 +55,7 @@ beforeEach(() => {
 });
 const lisbon = () => cityById(db, LISBON, 'es')!;
 const people = (filters: Partial<PeopleFilters> = {}, now = NOW) =>
-	listMusicians(db, lisbon(), { km: 25, passing: false, page: 1, ...filters }, 'es', now).people;
+	listMusicians(db, lisbon(), { km: 25, passing: false, page: 1, ...filters }, 'es', 0, now).people;
 const names = (filters?: Partial<PeopleFilters>, now?: number) =>
 	people(filters, now)
 		.map((p) => p.name)
@@ -143,7 +143,7 @@ describe('musicians', () => {
 		const secret = make({ title: 'Secreta', visibility: 'list' });
 		addGuest(db, secret, bo.id, NOW);
 		for (const id of [open, secret]) seats.join(db, see(id, bo)!.occurrenceId, bo.id, NOW);
-		expect(getMusician(db, bo.id, 'es', NOW)!.going.map((j) => j.title)).toEqual(['X']);
+		expect(getMusician(db, bo.id, 'es', 0, NOW)!.going.map((j) => j.title)).toEqual(['X']);
 	});
 });
 
@@ -333,7 +333,7 @@ describe('leaving', () => {
 		eraseAccount(db, bo, NOW);
 		const nobody = db.prepare(`SELECT id FROM user WHERE name = ''`).pluck().all() as number[];
 		expect(nobody).toHaveLength(1);
-		expect(getMusician(db, nobody[0], 'es', NOW)).toBeUndefined();
+		expect(getMusician(db, nobody[0], 'es', 0, NOW)).toBeUndefined();
 		expect(readProfile(db, nobody[0]).instruments).toEqual([]);
 	});
 });

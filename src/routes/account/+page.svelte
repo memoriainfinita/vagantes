@@ -20,7 +20,19 @@
 <svelte:head><title>{m.title} · Vagantes</title></svelte:head>
 
 <h1 class="title">{data.name}</h1>
+{#if data.suspended}
+	<p class="notice"><a href={resolve('/reports')}>{i18n.m.report.suspended}</a></p>
+{/if}
 <div class="sections">
+	{#if data.admin}
+		<section>
+			<h2>{i18n.m.admin.title}</h2>
+			<p>{i18n.m.admin.waiting(data.waiting)}</p>
+			<div class="buttons">
+				<a class="button" href={resolve('/admin/reports')}>{i18n.m.admin.open}</a>
+			</div>
+		</section>
+	{/if}
 	<section>
 		<h2>{i18n.m.profile.title}</h2>
 		<p>{data.listed ? i18n.m.profile.listed : i18n.m.profile.unlisted}</p>
@@ -116,6 +128,27 @@
 		{/if}
 	</section>
 
+	<section>
+		<h2>{i18n.m.blocks.title}</h2>
+		{#if data.blocked.length}
+			<ul class="rows">
+				{#each data.blocked as person (person.id)}
+					<li class="session">
+						<b>{person.name}</b>
+						<form method="POST" action="?/unblock" {@attach enhance()}>
+							<input type="hidden" name="id" value={person.id} />
+							<button aria-label={i18n.m.blocks.unblockOf(person.name)}>
+								{i18n.m.blocks.unblock}
+							</button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p>{i18n.m.blocks.none}</p>
+		{/if}
+		<p><a href={resolve('/reports')}>{i18n.m.report.list}</a></p>
+	</section>
 	<section>
 		<h2>{m.data}</h2>
 		<p>{m.dataNote}</p>

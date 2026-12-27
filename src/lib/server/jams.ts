@@ -1,6 +1,7 @@
 import type { Cost, Equipment, Genre, Instrument, Level, Recurrence, When } from '#lib/keys.ts';
 import { boxesAround, cellOf, kmBetween, type Cell, type Point } from '#lib/grid.ts';
 import type { Db } from './db.ts';
+import { enterRoom } from './rooms.ts';
 import { addDays, datesOf, endOf, localNow, rangeOf, toInstant } from './dates.ts';
 
 const DAY = 86_400_000;
@@ -64,6 +65,10 @@ export interface JamDetail extends Omit<JamCard, 'km'> {
 	past: boolean;
 	/** Cancelled as a whole: no more dates will come. */
 	ended: boolean;
+	/** Taken down after a report. Only those who were going still see it. */
+	removed: boolean;
+	/** The viewer blocked whoever organises it. */
+	blocked: boolean;
 	approval: boolean;
 	/** Only for the people chosen by whoever organises. */
 	private: boolean;
@@ -115,7 +120,7 @@ export interface Row {
 
 // Never the exact point or the address: whoever adds them must check for an approved seat.
 export const PUBLIC_COLUMNS = `j.id, o.id AS occurrenceId, j.kind, j.title, j.area, o.series_date AS seriesDate, o.starts, o.ends, o.starts_at, o.ends_at,
-	o.cancelled, j.recurrence, j.capacity, j.approval, j.confirmed_at, j.public_lat, j.public_lon,
+	o.cancelled OR j.removed_by IS NOT NULL AS cancelled, j.recurrence, j.capacity, j.approval, j.confirmed_at, j.public_lat, j.public_lon,
 	(SELECT count(*) FROM seat s WHERE s.occurrence_id = o.id AND s.status = 'approved') AS taken`;
 
 function statusOf(row: Row, now: number): Status {
@@ -166,7 +171,9 @@ export function listJams(
 	city: Point & { tz: string },
 	from: Point,
 	filters: Filters,
-	now = Date.now()
+	now = Date.now(),
+	/** The jams of those they blocked are left out. */
+	viewer: number | null = null
 ): { jams: JamCard[]; total: number; pages: number; today: string } {
 	const today = localNow(city.tz, now).slice(0, 10);
 	let [first, last] = rangeOf(filters.when, today);
@@ -193,7 +200,8 @@ export function listJams(
 		FROM jam_geo g CROSS JOIN jam j ON j.id = g.id CROSS JOIN occurrence o ON o.jam_id = j.id
 		WHERE g.north >= ? AND g.south <= ? AND g.east >= ? AND g.west <= ?
 			AND o.ends_at > ? AND o.starts >= ? AND o.starts < ? AND o.cancelled = 0
-			AND j.visibility = 'public' AND j.merged_into IS NULL
+			AND j.visibility = 'public' AND j.merged_into IS NULL AND j.removed_by IS NULL
+			AND NOT EXISTS (SELECT 1 FROM block WHERE user_id = ? AND other_id = j.organizer_id)
 			AND (j.kind = 'user' OR (j.confirmed_at > ? AND j.doubts < ?))
 			${conditions.map((c) => `AND ${c}`).join(' ')}`
 	);
@@ -207,6 +215,7 @@ export function listJams(
 				now,
 				first,
 				last,
+				viewer,
 				now - HIDDEN_AFTER,
 				DOUBTS_TO_HIDE,
 				...values
@@ -250,6 +259,8 @@ export function getJam(
 				cost: Cost;
 				visibility: 'public' | 'list';
 				invited: number;
+				removed: number;
+				blocked: number;
 				doubts: number;
 				doubted: number;
 				last_date: string | null;
@@ -259,7 +270,8 @@ export function getJam(
 				address: string | null;
 			}
 		>(
-			`SELECT ${PUBLIC_COLUMNS}, j.city_id, j.organizer_id, j.description, j.level, j.cost, j.doubts, j.last_date, j.visibility,
+			`SELECT ${PUBLIC_COLUMNS}, j.city_id, j.organizer_id, j.description, j.level, j.cost, j.doubts, j.last_date, j.visibility, j.removed_by IS NOT NULL AS removed,
+				EXISTS (SELECT 1 FROM block WHERE user_id = @viewer AND other_id = j.organizer_id) AS blocked,
 				EXISTS (SELECT 1 FROM guest WHERE jam_id = j.id AND user_id = @viewer) AS invited,
 				EXISTS (SELECT 1 FROM doubt WHERE jam_id = j.id) AS doubted,
 				EXISTS (SELECT 1 FROM trusted WHERE jam_id = j.id AND user_id = @viewer) AS trusted,
@@ -268,7 +280,8 @@ export function getJam(
 				CASE WHEN j.approval = 0 OR j.organizer_id = @viewer OR mine.status = 'approved' THEN j.address END AS address
 			FROM jam j JOIN occurrence o ON o.jam_id = j.id
 				LEFT JOIN seat mine ON mine.occurrence_id = o.id AND mine.user_id = @viewer
-			WHERE j.id = @id AND j.merged_into IS NULL AND (@date IS NULL OR o.series_date = @date)
+			WHERE j.id = @id AND j.merged_into IS NULL
+				AND (j.removed_by IS NULL OR j.organizer_id = @viewer OR mine.status = 'approved') AND (@date IS NULL OR o.series_date = @date)
 				AND (j.visibility = 'public' OR j.organizer_id = @viewer
 					OR EXISTS (SELECT 1 FROM guest WHERE jam_id = j.id AND user_id = @viewer))
 			ORDER BY (o.ends_at > @now AND (o.cancelled = 0 OR @date IS NOT NULL)) DESC, abs(o.starts_at - @now) LIMIT 1`
@@ -279,11 +292,14 @@ export function getJam(
 	const organizes = viewer !== null && row.organizer_id === viewer;
 	const withSeat = (status: 'approved' | 'requested') =>
 		db
-			.prepare<[number, string], Person>(
+			.prepare<[number, string, number | null], Person>(
 				`SELECT user.id, user.name FROM seat JOIN user ON user.id = user_id
-				WHERE occurrence_id = ? AND status = ? ORDER BY seat.created_at, user.id`
+				WHERE occurrence_id = ? AND status = ?
+					AND NOT EXISTS (SELECT 1 FROM block WHERE block.user_id = user.id AND other_id = ?)
+				ORDER BY seat.created_at, user.id`
 			)
-			.all(row.occurrenceId, status);
+			// Nobody sees by name those who blocked them.
+			.all(row.occurrenceId, status, viewer);
 	const going = viewer !== null && row.kind === 'user' ? withSeat('approved') : null;
 	return {
 		...toCard(db, row, now),
@@ -302,6 +318,8 @@ export function getJam(
 		cancelled: row.cancelled === 1,
 		past: row.ends_at <= now,
 		ended: row.last_date !== null,
+		removed: row.removed === 1,
+		blocked: row.blocked === 1,
 		approval: row.approval === 1,
 		private: row.visibility === 'list',
 		invited: row.invited === 1,
@@ -423,6 +441,7 @@ export function createJam(db: Db, jam: NewJam, now = Date.now()): number {
 		);
 		writeTags(db, id, jam);
 		writeDates(db, id, now);
+		if (jam.organizerId !== undefined) enterRoom(db, id, jam.organizerId, now);
 		return id;
 	})();
 }

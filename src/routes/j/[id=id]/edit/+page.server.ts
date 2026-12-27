@@ -34,8 +34,9 @@ export const actions: Actions = {
 		const current = { data: before, starts: shownStart(db(), jam.id, before) };
 		const { data, problems } = parseJam(values, { kind: jam.kind, city, current });
 		if (!data) return fail(400, { values, problems });
-		if (jam.kind === 'venue') correct(db(), jam.id, user, data);
-		else if (!writeData(db(), jam.id, data))
+		if (jam.kind === 'venue') {
+			if (!correct(db(), jam.id, user, data)) return fail(409, { values, withdrawn: true });
+		} else if (!writeData(db(), jam.id, data))
 			return fail(409, { values, problems: { capacity: 'taken' as const } });
 		redirect(303, `/j/${jam.id}`);
 	}

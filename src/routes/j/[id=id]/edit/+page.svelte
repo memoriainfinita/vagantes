@@ -24,7 +24,7 @@
 	styles={data.styles}
 	taken={data.taken}
 	problems={form?.problems}
-	general={form?.problems ? m.review : ''}
+	general={form?.withdrawn ? m.withdrawn : form?.problems ? m.review : ''}
 	submit={m.save}
 	cancel={resolve('/j/[id=id]', { id: data.id })}
 />

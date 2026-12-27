@@ -261,23 +261,32 @@ export interface Current {
 	sessionId: number;
 	/** True when its end was moved further away, so the cookie must be too. */
 	renewed: boolean;
+	/** After a report. They can still see why, appeal, and take or erase their data. */
+	suspended: boolean;
+	lang: string;
 }
 
 export function readSession(db: Db, value: string, now = Date.now()): Current | null {
 	const row = db
-		.prepare<[string, number], User & { sessionId: number; seenAt: number }>(
-			`SELECT ${COLUMNS}, session.id sessionId, session.seen_at seenAt
+		.prepare<
+			[string, number],
+			User & { sessionId: number; seenAt: number; suspended: number; lang: string }
+		>(
+			`SELECT ${COLUMNS}, suspended_by IS NOT NULL suspended, lang, session.id sessionId, session.seen_at seenAt
 			FROM session JOIN user ON user.id = session.user_id
 			WHERE token_hash = ? AND seen_at > ?`
 		)
 		.get(hash(value), now - SESSION_LENGTH);
 	if (!row) return null;
-	const { sessionId, seenAt, ...user } = row;
+	const { sessionId, seenAt, suspended, lang, ...user } = row;
 	// Once a day is enough, and most requests stay without writing.
 	const renewed = now - seenAt > DAY;
 	if (renewed) db.prepare('UPDATE session SET seen_at = ? WHERE id = ?').run(now, sessionId);
-	return { user, sessionId, renewed };
+	return { user, sessionId, renewed, suspended: suspended === 1, lang };
 }
+
+export const setLang = (db: Db, userId: number, lang: string) =>
+	db.prepare('UPDATE user SET lang = ? WHERE id = ?').run(lang, userId);
 
 export interface SessionInfo {
 	id: number;

@@ -1,4 +1,4 @@
-import { redirect, type Cookies, type RequestEvent } from '@sveltejs/kit';
+import { error, redirect, type Cookies, type RequestEvent } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import {
 	CHALLENGE_LENGTH,
@@ -45,8 +45,8 @@ export async function askToConfirm(
 		await sendMail(email, letters[event.locals.lang].challenge(issued, origin));
 		event.cookies.set(PENDING, issued.browser, { maxAge: CHALLENGE_LENGTH / 1000 });
 		return null;
-	} catch (error) {
-		console.error('Email could not be sent:', error);
+	} catch (reason) {
+		console.error('Email could not be sent:', reason);
 		return 'mail';
 	}
 }
@@ -64,10 +64,21 @@ export function welcome({ cookies }: RequestEvent, confirmed: Confirmed): never 
 }
 
 export function signedIn({ locals, url }: RequestEvent): { user: User; sessionId: number } {
-	if (locals.session) return locals.session;
+	if (locals.session) {
+		if (locals.session.suspended && !/^\/(account|reports)(\/|$)/.test(url.pathname))
+			redirect(303, '/reports');
+		return locals.session;
+	}
 	const back = new URL(url);
 	// The name of a form action, which is not an address to go back to.
 	for (const name of [...back.searchParams.keys()])
 		if (name.startsWith('/')) back.searchParams.delete(name);
 	redirect(303, `/login?back=${encodeURIComponent(back.pathname + back.search)}`);
+}
+
+/** Whoever attends reports. For the rest, those pages do not exist. */
+export function asAdmin(event: RequestEvent): User {
+	const { user } = signedIn(event);
+	if (user.role !== 'admin') error(404, 'Not found');
+	return user;
 }

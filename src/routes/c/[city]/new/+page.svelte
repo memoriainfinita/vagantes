@@ -48,7 +48,13 @@
 		clock={data.clock}
 		styles={data.styles}
 		problems={form?.problems}
-		general={form?.limit ? m.form.limitReached : form?.problems ? m.form.review : ''}
+		general={form?.withdrawn
+			? m.form.withdrawn
+			: form?.limit
+				? m.form.limitReached
+				: form?.problems
+					? m.form.review
+					: ''}
 		warned={!!form?.similar}
 		submit={form?.similar ? m.form.publishAnyway : m.form.publish}
 		cancel={resolve('/c/[city]', { city: data.city.slug })}

@@ -1,12 +1,15 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { building } from '$app/env';
+import { building, dev } from '$app/env';
 import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
 import { dropSession, sessionToken, setSession } from '#lib/server/access.ts';
-import { cleanAccounts, readSession } from '#lib/server/accounts.ts';
+import { cleanAccounts, readSession, setLang } from '#lib/server/accounts.ts';
 import { closeDb, db } from '#lib/server/db.ts';
 import { extendRecurring } from '#lib/server/jams.ts';
+import { hangUp } from '#lib/server/live.ts';
 import { cleanLeft } from '#lib/server/leaving.ts';
 import { cleanTrips } from '#lib/server/musicians.ts';
+import { cleanReports } from '#lib/server/reports.ts';
+import { cleanRooms } from '#lib/server/rooms.ts';
 import { mapOrigins } from '#lib/server/config.ts';
 
 export function init() {
@@ -20,10 +23,13 @@ export function init() {
 		cleanAccounts(db());
 		cleanTrips(db());
 		cleanLeft(db());
+		cleanRooms(db());
+		cleanReports(db());
 	};
 	clean();
 	setInterval(clean, 3_600_000).unref();
 	process.once('sveltekit:shutdown', closeDb);
+	if (!dev) for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, hangUp);
 }
 
 function preferred(header: string | null): Lang {
@@ -51,6 +57,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const token = sessionToken(cookies);
 	const current = token ? readSession(db(), token) : null;
 	locals.session = current;
+	if (current && current.lang !== locals.lang) setLang(db(), current.user.id, locals.lang);
 	if (token && !current) dropSession(cookies);
 	else if (token && current?.renewed) setSession(cookies, token);
 

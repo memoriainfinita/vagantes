@@ -5,12 +5,15 @@ import type { Letter } from './mail.ts';
 const paragraphs = (...parts: string[]) => parts.join('\n\n') + '\n';
 const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 
-interface Letters {
+export interface Letters {
 	/** The answer to someone who typed an email in the app. */
 	challenge(issued: Issued, origin: string): Letter;
 	/** To the old address, once it is no longer the one of the account. */
 	replaced(): Letter;
 	erased(): Letter;
+	/** To whoever attends reports. Without what it says, which stays in the app. */
+	reportWaiting(link: string): Letter;
+	decided(about: { reported: boolean; link: string }): Letter;
 }
 
 const es: Letters = {
@@ -67,6 +70,16 @@ const es: Letters = {
 	erased: () => ({
 		subject: 'Tu cuenta de Vagantes está borrada',
 		text: paragraphs('Hemos borrado tu cuenta y tus datos. No recibirás más correos.')
+	}),
+	reportWaiting: (link) => ({
+		subject: 'Hay una denuncia por revisar en Vagantes',
+		text: paragraphs(`Puedes verla y decidir aquí:\n${link}`)
+	}),
+	decided: ({ reported, link }) => ({
+		subject: reported
+			? 'Decisión sobre una denuncia que te afecta en Vagantes'
+			: 'Tu denuncia en Vagantes ya tiene decisión',
+		text: paragraphs(`Aquí tienes la decisión, su explicación y cómo recurrirla:\n${link}`)
 	})
 };
 
@@ -124,6 +137,16 @@ const en: Letters = {
 	erased: () => ({
 		subject: 'Your Vagantes account is erased',
 		text: paragraphs('We have erased your account and your data. You will not get more emails.')
+	}),
+	reportWaiting: (link) => ({
+		subject: 'There is a report to review on Vagantes',
+		text: paragraphs(`You can see it and decide here:\n${link}`)
+	}),
+	decided: ({ reported, link }) => ({
+		subject: reported
+			? 'A decision on a report that affects you on Vagantes'
+			: 'Your report on Vagantes has a decision',
+		text: paragraphs(`Here is the decision, its explanation and how to appeal:\n${link}`)
 	})
 };
 

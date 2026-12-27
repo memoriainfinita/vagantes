@@ -37,8 +37,10 @@ export function myJams(db: Db, userId: number, lang: Lang, now = Date.now()): My
 					SELECT (SELECT id FROM occurrence WHERE jam_id = shown.id AND ends_at > @now
 						ORDER BY cancelled, starts_at LIMIT 1)
 					FROM jam shown
-					WHERE (visibility = 'public' AND id IN (SELECT jam_id FROM saved WHERE user_id = @user))
-						OR (visibility = 'list' AND id IN (SELECT jam_id FROM guest WHERE user_id = @user))
+					WHERE NOT EXISTS (SELECT 1 FROM block WHERE user_id = @user AND other_id = organizer_id) AND (
+						(visibility = 'public' AND id IN (SELECT jam_id FROM saved WHERE user_id = @user))
+						OR (visibility = 'list' AND id IN (SELECT jam_id FROM guest WHERE user_id = @user)))
+						AND removed_by IS NULL
 				)
 			) ORDER BY o.starts_at, o.id`
 		)

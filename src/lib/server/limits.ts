@@ -31,4 +31,8 @@ export function network(address: string): string {
 
 export const mailsPerEmail = limiter(5, HOUR);
 export const mailsPerNetwork = limiter(30, HOUR);
+/** Reports without an account. */
+export const reportsPerNetwork = limiter(5, HOUR);
+export const reportsPerUser = limiter(20, HOUR);
+export const messagesPerUser = limiter(30, 60_000);
 export const codesPerNetwork = limiter(60, HOUR);

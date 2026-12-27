@@ -14,7 +14,9 @@ import {
 	parseEmail,
 	startChange
 } from '#lib/server/accounts.ts';
+import { blockedBy, unblock } from '#lib/server/blocks.ts';
 import { db } from '#lib/server/db.ts';
+import { waitingReports } from '#lib/server/reports.ts';
 import { readProfile } from '#lib/server/musicians.ts';
 import { textOf } from '#lib/server/form.ts';
 import { NEW_JAMS, NEW_VENUE_JAMS } from '#lib/server/venues.ts';
@@ -28,6 +30,10 @@ export const load: PageServerLoad = (event) => {
 		now,
 		id: user.id,
 		name: user.name,
+		blocked: blockedBy(db(), user.id),
+		admin: user.role === 'admin',
+		waiting: user.role === 'admin' ? waitingReports(db(), user.id) : 0,
+		suspended: event.locals.session!.suspended,
 		listed: readProfile(db(), user.id).instruments.length > 0,
 		email: user.email,
 		sessionId,
@@ -71,8 +77,13 @@ export const actions: Actions = {
 		dropSession(event.cookies);
 		redirect(303, '/');
 	},
+	unblock: async (event) => {
+		const { user } = signedIn(event);
+		unblock(db(), user.id, await idIn(event.request));
+	},
 	invite: (event) => {
 		const { user } = signedIn(event);
+		if (event.locals.session!.suspended) return fail(403);
 		if (!createInvite(db(), { user })) return fail(403);
 	},
 	cancel: async (event) => {
