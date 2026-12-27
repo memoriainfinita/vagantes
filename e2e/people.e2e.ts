@@ -52,6 +52,7 @@ test('writing a profile, a trip, and being found', async ({ browser }) => {
 	await page.getByLabel('Qué buscas').fill('Busco tocar');
 	await press(page, 'Añadir fechas');
 	await expect(page.locator('.rows .trip')).toContainText('Busco tocar');
+	await said(page, 'Fechas añadidas.');
 
 	await page.goto(`${LISBON}/musicians?show=passing`);
 	await page.getByRole('link', { name: `${name}, Trompeta, Bajo` }).click();

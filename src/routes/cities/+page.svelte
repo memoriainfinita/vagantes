@@ -20,28 +20,30 @@
 			type="search"
 			name="q"
 			value={data.query}
-			required
-			minlength="2"
+			aria-required="true"
 			maxlength="80"
 			autocomplete="off"
 		/>
 	</label>
 	<button class="primary">{m.cities.search}</button>
 </form>
-<div aria-live="polite">
+<!-- How many: the whole list would be too much to hear. -->
+<p class={{ hidden: data.cities.length }} role="status">
 	{#if data.cities.length}
-		<ul class="places">
-			{#each data.cities as city (city.id)}
-				<li>
-					<a href={resolve('/c/[city]', { city: city.slug })}>
-						<b>{city.name}</b><span>
-							{[city.region, i18n.country(city.country)].filter(Boolean).join(', ')}
-						</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	{:else if data.query}
-		<p>{data.query.length < 2 ? m.cities.tooShort : m.cities.none(data.query)}</p>
+		{m.cities.found(data.cities.length)}
+	{:else if data.asked}
+		{data.query.length < 2 ? m.cities.tooShort : m.cities.none(data.query)}
 	{/if}
-</div>
+</p>
+{#if data.cities.length}
+	<ul class="places">
+		{#each data.cities as city (city.id)}
+			<li>
+				<a href={resolve('/c/[city]', { city: city.slug })}>
+					<b>{city.name}</b>
+					<span>{[city.region, i18n.country(city.country)].filter(Boolean).join(', ')}</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+{/if}

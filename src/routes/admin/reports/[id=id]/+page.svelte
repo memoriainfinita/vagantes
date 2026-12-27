@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { REPORT_LENGTH } from '#lib/reports.ts';
@@ -69,18 +69,17 @@
 		{/if}
 	{/each}
 	{#if data.mayDecide}
-		<form method="POST" class="long" {@attach enhance()}>
+		<form method="POST" class="long" novalidate {@attach enhance()}>
 			<fieldset>
-				<legend>{r.decision}</legend>
+				<legend id="decision-label">{r.decision}</legend>
 				{#if report.appeal}<p>{m.replaces}</p>{/if}
-				<div class="ticks">
+				<div class="ticks" role="radiogroup" aria-required="true" aria-labelledby="decision-label">
 					{#each data.actions as action (action)}
 						<label>
 							<input
 								type="radio"
 								name="action"
 								value={action}
-								required
 								checked={form?.typed.action === action}
 							/>
 							<span><b>{m.actions[action].name}</b> {m.actions[action].note}</span>
@@ -93,7 +92,7 @@
 						id="explanation"
 						name="explanation"
 						rows="4"
-						required
+						aria-required="true"
 						maxlength={REPORT_LENGTH}
 						value={form?.typed.explanation ?? ''}></textarea>
 				</div>

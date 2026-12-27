@@ -46,7 +46,11 @@ test('talking, blocking, reporting, deciding and appealing', async ({ browser })
 	await bo.getByRole('link', { name: /¿Tocamos el jueves\?/ }).click();
 	await write(bo, 'Claro que sí');
 	await expect(log(ana)).toContainText('Claro que sí');
-	await write(ana, 'Llevo el bajo');
+	const box = ana.getByLabel('Mensaje', { exact: true });
+	await box.fill('Llevo el bajo');
+	await box.press('Enter');
+	await expect(log(ana)).toContainText('Llevo el bajo');
+	await expect(box).toBeFocused();
 	await expect(log(bo)).toContainText('Llevo el bajo');
 	await expect(ana.getByLabel('Mensaje', { exact: true })).toHaveValue('');
 	// Elsewhere it is counted.

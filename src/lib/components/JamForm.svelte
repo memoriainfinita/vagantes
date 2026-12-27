@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import Choices from './Choices.svelte';
 	import Field from './Field.svelte';
 	import JamCard from './JamCard.svelte';
 	import PointPicker from './PointPicker.svelte';
-	import { focusProblem } from '#lib/focus.ts';
 	import { cellOf, kmBetween } from '#lib/grid.ts';
 	import { capital, getI18n } from '#lib/i18n/index.ts';
 	import {
@@ -120,15 +119,7 @@
 </script>
 
 <div class="beside">
-	<form
-		method="POST"
-		class="long"
-		novalidate
-		{@attach enhance(({ formElement }) => async ({ result, update }) => {
-			await update({ reset: false });
-			if (result.type === 'failure') await focusProblem(formElement);
-		})}
-	>
+	<form method="POST" class="long" novalidate {@attach enhance({ reset: false })}>
 		<input type="hidden" name="order" value={v.genres.join(',')} />
 		{#if warned}<input type="hidden" name="anyway" value="1" />{/if}
 		<fieldset>

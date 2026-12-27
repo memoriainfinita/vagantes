@@ -8,20 +8,20 @@
 		/** What is wrong with it, or nothing. */
 		problem?: string | null;
 	}
-	let { name, label, problem, value = $bindable(), ...rest }: Props = $props();
+	let { name, label, problem, required = true, value = $bindable(), ...rest }: Props = $props();
 </script>
 
+<!-- Not `required`: an empty field would be read as invalid before anything is written. -->
 <div class="field">
 	<label for={name}>{label}</label>
 	<input
 		id={name}
 		{name}
-		required
+		aria-required={required}
 		aria-invalid={problem ? 'true' : undefined}
 		aria-describedby={problem ? `${name}-problem` : undefined}
 		{...rest}
 		bind:value
 	/>
-	<!-- Always there, so that screen readers announce the text when it arrives. -->
-	<p id="{name}-problem" class="problem" role="alert">{problem ?? ''}</p>
+	<p id="{name}-problem" class="problem">{problem ?? ''}</p>
 </div>

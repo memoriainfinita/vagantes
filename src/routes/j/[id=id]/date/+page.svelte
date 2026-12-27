@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/Field.svelte';
-	import { focusProblem } from '#lib/focus.ts';
 	import { capital, getI18n } from '#lib/i18n/index.ts';
 	import type { JamField } from '#lib/jam-form.ts';
 	import type { PageProps } from './$types';
@@ -23,15 +22,7 @@
 <svelte:head><title>{m.form.changeDate} · Vagantes</title></svelte:head>
 
 <h1 class="title">{m.form.changeDate}</h1>
-<form
-	method="POST"
-	class="stack"
-	novalidate
-	{@attach enhance(({ formElement }) => async ({ result, update }) => {
-		await update({ reset: false });
-		if (result.type === 'failure') await focusProblem(formElement);
-	})}
->
+<form method="POST" class="stack" novalidate {@attach enhance({ reset: false })}>
 	<p>{m.form.onlyDate(data.title, day)}</p>
 	<Field
 		name="day"

@@ -14,6 +14,7 @@ export const en: Messages = {
 		account: 'Account'
 	},
 	cities: {
+		found: (n) => (n === 1 ? '1 city' : `${n} cities`),
 		title: 'Where do you want to play?',
 		label: 'City',
 		search: 'Search',
@@ -374,6 +375,7 @@ export const en: Messages = {
 		},
 		appeal: 'Appeal',
 		appealText: 'Why you do not agree',
+		appealEmpty: 'Say why',
 		appealNote: 'It is reviewed by someone other than who decided. There is only one appeal.',
 		appealSend: 'Send appeal',
 		suspended: 'Your account is suspended',
@@ -430,6 +432,10 @@ export const en: Messages = {
 		decide: 'Decide'
 	},
 	notices: {
+		done: {
+			followed: 'Done: you follow it now.',
+			unfollowed: 'Done: you no longer follow it.'
+		},
 		title: 'Notices',
 		summary: 'What we tell you outside the app, where, and the cities you follow.',
 		choose: 'Choose notices',
@@ -534,6 +540,10 @@ export const en: Messages = {
 		goesTo: 'Going to'
 	},
 	profile: {
+		done: {
+			added: 'Dates added.',
+			removed: 'Dates removed.'
+		},
 		title: 'Profile',
 		edit: 'Edit profile',
 		see: 'See how it looks',
@@ -669,6 +679,13 @@ export const en: Messages = {
 		}
 	},
 	account: {
+		done: {
+			invited: 'Invitation created.',
+			withdrawn: 'Invitation cancelled.',
+			closed: 'Done: signed out there.',
+			othersClosed: 'Done: signed out everywhere else.',
+			unblocked: 'Done: no longer on this list.'
+		},
 		title: 'Your account',
 		email: 'Email',
 		emailNow: (email) => `You sign in with ${email}. Others do not see it.`,

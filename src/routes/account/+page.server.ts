@@ -66,10 +66,12 @@ export const actions: Actions = {
 	close: async (event) => {
 		const { user } = signedIn(event);
 		closeSession(db(), user.id, await idIn(event.request));
+		return { done: 'closed' as const };
 	},
 	closeOthers: (event) => {
 		const { user, sessionId } = signedIn(event);
 		closeOtherSessions(db(), user.id, sessionId);
+		return { done: 'othersClosed' as const };
 	},
 	leave: (event) => {
 		const { user, sessionId } = signedIn(event);
@@ -80,14 +82,17 @@ export const actions: Actions = {
 	unblock: async (event) => {
 		const { user } = signedIn(event);
 		unblock(db(), user.id, await idIn(event.request));
+		return { done: 'unblocked' as const };
 	},
 	invite: (event) => {
 		const { user } = signedIn(event);
 		if (event.locals.session!.suspended) return fail(403);
 		if (!createInvite(db(), { user })) return fail(403);
+		return { done: 'invited' as const };
 	},
 	cancel: async (event) => {
 		const { user } = signedIn(event);
 		cancelInvite(db(), user.id, await idIn(event.request));
+		return { done: 'withdrawn' as const };
 	}
 };

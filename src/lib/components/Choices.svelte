@@ -42,5 +42,5 @@
 			</label>
 		{/each}
 	</div>
-	{#if problem !== undefined}<p id="{name}-problem" class="problem" role="alert">{problem}</p>{/if}
+	{#if problem !== undefined}<p id="{name}-problem" class="problem">{problem}</p>{/if}
 </div>

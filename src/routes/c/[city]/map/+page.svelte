@@ -37,7 +37,8 @@
 			{#each data.jams as jam (jam.occurrenceId)}
 				<li>
 					<a href={jamPath(jam)}>
-						<b>{jam.title}</b><span>
+						<b>{jam.title}</b>
+						<span>
 							{when(jam.starts)}. {jam.area}{jam.cell ? `, ${m.map.approximate}` : ''}
 						</span>
 					</a>

@@ -29,6 +29,7 @@ export const load: PageServerLoad = (event) => {
 		signedIn: user !== undefined,
 		closed: isClosed(jam),
 		who,
+		asked: event.url.searchParams.has('who'),
 		room: (user && roomOfJam(db(), jam.id, user.id)) ?? null,
 		found:
 			user && jam.private && jam.role === 'organizer'

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import { MESSAGE_LENGTH } from '#lib/chat.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
@@ -79,7 +79,6 @@
 			<input
 				id="text"
 				name="text"
-				required
 				autocomplete="off"
 				maxlength={MESSAGE_LENGTH}
 				placeholder={m.message}

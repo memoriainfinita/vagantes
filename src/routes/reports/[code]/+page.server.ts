@@ -19,7 +19,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 export const actions: Actions = {
 	appeal: async (event) => {
 		const report = reportByCode(db(), event.params.code);
-		const done = await appealTyped(event, (id) => (id === report?.id ? 'reporter' : undefined));
-		if (!done) return fail(409);
+		const refused = await appealTyped(event, (id) => (id === report?.id ? 'reporter' : undefined));
+		if (refused !== null) return fail(409, { refused });
 	}
 };

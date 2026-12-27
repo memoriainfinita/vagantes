@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import Thread from '#lib/components/Thread.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';

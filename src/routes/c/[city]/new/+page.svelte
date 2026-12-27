@@ -72,7 +72,7 @@
 				{#each form.similar as jam (jam.id)}
 					<li>
 						<a href={resolve('/j/[id=id]', { id: jam.id })}>
-							<b>{jam.title}</b><span>{jam.address}</span>
+							<b>{jam.title}</b> <span>{jam.address}</span>
 						</a>
 					</li>
 				{/each}

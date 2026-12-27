@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
+	import { enhance } from '#lib/forms.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { REPORT_LENGTH } from '#lib/reports.ts';
 	import type { Report } from '#lib/server/reports.ts';
@@ -13,6 +14,7 @@
 	let { report, by, now }: { report: Shown; by: 'reporter' | 'reported'; now: number } = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m.report);
+	const refused = $derived((page.form as { refused?: number } | null)?.refused === report.id);
 	const name = $derived(report.about ?? m.gone);
 </script>
 
@@ -30,14 +32,21 @@
 		<p><b>{report.appeal?.by === by ? m.states.appealedByYou : m.states.appealed}</b></p>
 	{/if}
 	{#if report.state === 'decided'}
-		<details>
+		<details open={refused}>
 			<summary>{m.appeal}</summary>
-			<form method="POST" action="?/appeal" class="fields" {@attach enhance()}>
+			<form method="POST" action="?/appeal" class="fields" novalidate {@attach enhance()}>
 				<input type="hidden" name="id" value={report.id} />
 				<div class="field">
 					<label for="appeal-{report.id}">{m.appealText}</label>
-					<textarea id="appeal-{report.id}" name="text" rows="3" required maxlength={REPORT_LENGTH}
-					></textarea>
+					<textarea
+						id="appeal-{report.id}"
+						name="text"
+						rows="3"
+						aria-required="true"
+						maxlength={REPORT_LENGTH}
+						aria-invalid={refused ? 'true' : undefined}
+						aria-describedby="appeal-{report.id}-problem"></textarea>
+					<p id="appeal-{report.id}-problem" class="problem">{refused ? m.appealEmpty : ''}</p>
 				</div>
 				<p class="soft">{m.appealNote}</p>
 				<button>{m.appealSend}</button>

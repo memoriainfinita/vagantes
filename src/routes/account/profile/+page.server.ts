@@ -60,9 +60,11 @@ export const actions: Actions = {
 		if (!parsed.trip)
 			return fail(400, { trip, tripProblems: parsed.problems, tripCities: parsed.cities });
 		if (!addTrip(db(), user.id, parsed.trip)) return fail(409, { trip, tooMany: true });
+		return { done: 'added' as const };
 	},
 	untrip: async (event) => {
 		const { user } = signedIn(event);
 		removeTrip(db(), user.id, Number(textOf(await event.request.formData(), 'id')) || 0);
+		return { done: 'removed' as const };
 	}
 };

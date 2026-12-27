@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { app, listenForInstall } from '#lib/browser.svelte.ts';
@@ -25,7 +26,20 @@
 	/** Nothing else opens without a connection, so it links to nothing. */
 	const offline = $derived(page.route.id === '/offline');
 	const WALLS = { light: '#c9ccc6', dark: '#141617' };
+	let preferences = $state<HTMLFormElement>();
+	// Something may have been chosen while the page was still loading.
+	const early = untrack(() =>
+		browser && !app.started
+			? (['theme', 'lang'] as const).flatMap((name) => {
+					const select = document.querySelector<HTMLSelectElement>(`footer select[name=${name}]`);
+					return select && select.value !== data[name] ? [{ name, value: select.value }] : [];
+				})
+			: []
+	);
 	onMount(() => {
+		for (const { name, value } of early)
+			preferences!.querySelector<HTMLSelectElement>(`select[name=${name}]`)!.value = value;
+		if (early.length) preferences!.requestSubmit();
 		app.started = true;
 		return listenForInstall();
 	});
@@ -102,7 +116,14 @@
 	{@render children()}
 </main>
 {#if !offline}<footer>
-		<form method="POST" action={resolve('/preferences')} data-sveltekit-reload>
+		<!-- Otherwise some browsers bring back what was chosen before. -->
+		<form
+			method="POST"
+			action={resolve('/preferences')}
+			autocomplete="off"
+			data-sveltekit-reload
+			bind:this={preferences}
+		>
 			<input type="hidden" name="back" value={page.url.pathname + page.url.search} />
 			<label>
 				<span>{m.settings.theme}</span><select

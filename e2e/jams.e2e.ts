@@ -18,8 +18,10 @@ test('publishing, asking for a seat and approving it', async ({ browser }) => {
 	const host = await person(browser, 'host');
 	await host.goto(PORTO);
 	await host.getByRole('link', { name: 'Crear jam' }).click();
+	expect(await host.locator('main :invalid').count()).toBe(0);
 	await press(host, 'Publicar');
 	await expect(host.getByText('Falta algo')).toBeVisible();
+	await expect(host.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(1);
 	await expect(host.getByLabel('Título')).toBeFocused();
 	await expect(host.getByText('Elige al menos uno')).toBeVisible();
 
@@ -49,6 +51,8 @@ test('publishing, asking for a seat and approving it', async ({ browser }) => {
 	await guest.goto(url);
 	await press(guest, 'Pedir plaza');
 	await said(guest, 'Petición enviada');
+	// The button that was pressed is gone.
+	await expect(guest.getByRole('button', { name: 'Retirar la petición' })).toBeFocused();
 	expect(await guest.content()).not.toContain('Calle secreta 9');
 	// The forms of whoever organises do not work for others.
 	const forced = await guest.request.post(`${url}?/approve`, {
@@ -63,6 +67,7 @@ test('publishing, asking for a seat and approving it', async ({ browser }) => {
 	await host.getByRole('link', { name: title('Secreta') }).click();
 	await press(host, 'Aprobar a Bo');
 	await said(host, 'Aprobada');
+	await expect(host.getByRole('link', { name: 'Editar' })).toBeFocused();
 	await expect(host.locator('.seats p')).toHaveText('Las 2 plazas están ocupadas');
 
 	await guest.goto('/jams');

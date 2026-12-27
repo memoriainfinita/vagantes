@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import Field from '#lib/components/Field.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';
@@ -50,7 +50,7 @@
 				<input
 					type="checkbox"
 					name="adult"
-					required
+					aria-required="true"
 					checked={form?.adult ?? false}
 					aria-invalid={problem('age') ? 'true' : undefined}
 					aria-describedby="adult-note adult-problem"
@@ -58,7 +58,7 @@
 				{m.adult}
 			</label>
 			<p id="adult-note" class="soft">{m.adultNote}</p>
-			<p id="adult-problem" class="problem" role="alert">{problem('age') ?? ''}</p>
+			<p id="adult-problem" class="problem">{problem('age') ?? ''}</p>
 		</div>
 		<button class="primary">{m.create}</button>
 		<p class="problem" role="alert">{other}</p>

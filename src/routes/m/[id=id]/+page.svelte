@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import TripBand from '#lib/components/TripBand.svelte';
 	import { capital, getI18n } from '#lib/i18n/index.ts';
@@ -35,7 +35,9 @@
 {/if}
 <article class="musician">
 	<h1 class="title">{who.name}</h1>
-	{#if who.blocked}<p class="notice">{m.blocks.blocked}</p>{/if}
+	<div role="status">
+		{#if who.blocked}<p class="notice">{m.blocks.blocked}</p>{/if}
+	</div>
 	{#if profile.instruments.length}
 		<p class="trade">{profile.instruments.map((k) => m.instruments[k]).join(', ')}</p>
 	{:else}

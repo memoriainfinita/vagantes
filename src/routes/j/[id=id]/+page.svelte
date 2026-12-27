@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import Said from '#lib/components/Said.svelte';
 	import Seats from '#lib/components/Seats.svelte';
 	import { capital, getI18n } from '#lib/i18n/index.ts';
 	import type { Person } from '#lib/server/jams.ts';
@@ -187,8 +188,7 @@
 							type="search"
 							name="who"
 							value={data.who}
-							required
-							minlength="2"
+							aria-required="true"
 							maxlength="40"
 							autocomplete="off"
 						/>
@@ -215,14 +215,14 @@
 								</li>
 							{/each}
 						</ul>
-					{:else if data.who}
-						<p>{m.guests.nobody(data.who)}</p>
+					{:else if data.asked}
+						<p>{data.who.length < 2 ? m.cities.tooShort : m.guests.nobody(data.who)}</p>
 					{/if}
 				</div>
 			</section>
 		{/if}
 
-		<p class="said" role="status">{form?.said ? m.jam.said[form.said] : ''}</p>
+		<Said of={form} text={form?.said ? m.jam.said[form.said] : ''} />
 		<div class="buttons">
 			{#if takes && !jam.role}
 				{#if jam.status === 'full'}

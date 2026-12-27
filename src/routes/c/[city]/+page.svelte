@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import CityHead from '#lib/components/CityHead.svelte';

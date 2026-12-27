@@ -52,9 +52,11 @@ export const actions: Actions = {
 		}
 		if (!follow(db(), user.id, choice.city.id))
 			return fail(409, { typed, cities: [], problem: 'tooMany' as const });
+		return { done: 'followed' as const };
 	},
 	unfollow: async (event) => {
 		const { user } = signedIn(event);
 		unfollow(db(), user.id, Number(textOf(await event.request.formData(), 'id')) || 0);
+		return { done: 'unfollowed' as const };
 	}
 };

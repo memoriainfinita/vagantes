@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import Field from '#lib/components/Field.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';

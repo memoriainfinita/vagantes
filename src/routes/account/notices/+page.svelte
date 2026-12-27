@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import Choices from '#lib/components/Choices.svelte';
 	import CityField from '#lib/components/CityField.svelte';
+	import Said from '#lib/components/Said.svelte';
 	import ThisDevice from '#lib/components/ThisDevice.svelte';
-	import { focusProblem } from '#lib/focus.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { GENRES } from '#lib/keys.ts';
 	import { NOTICES } from '#lib/notices.ts';
@@ -35,6 +35,7 @@
 	<section>
 		<h2>{m.follow}</h2>
 		<p>{m.followNote}</p>
+		<Said of={form} text={form && 'done' in form && form.done ? m.done[form.done] : ''} />
 		{#if data.cities.length}
 			<ul class="rows">
 				{#each data.cities as city (city.id)}
@@ -48,16 +49,7 @@
 				{/each}
 			</ul>
 		{/if}
-		<form
-			method="POST"
-			action="?/follow"
-			class="stack"
-			novalidate
-			{@attach enhance(({ formElement }) => async ({ result, update }) => {
-				await update({ reset: result.type === 'success' });
-				if (result.type === 'failure') await focusProblem(formElement);
-			})}
-		>
+		<form method="POST" action="?/follow" class="stack" novalidate {@attach enhance()}>
 			<CityField
 				name="city"
 				label={i18n.m.profile.city}
@@ -70,16 +62,7 @@
 		</form>
 	</section>
 
-	<form
-		method="POST"
-		action="?/save"
-		class="long"
-		{@attach enhance(
-			() =>
-				({ update }) =>
-					update({ reset: false })
-		)}
-	>
+	<form method="POST" action="?/save" class="long" {@attach enhance({ reset: false })}>
 		<fieldset>
 			<legend>{m.which}</legend>
 			<div class="ticks">

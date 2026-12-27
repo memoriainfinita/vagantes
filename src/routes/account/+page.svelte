@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import InstallApp from '#lib/components/InstallApp.svelte';
+	import Said from '#lib/components/Said.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
@@ -14,9 +15,14 @@
 		if (!form || !('problem' in form) || !form.problem) return null;
 		return form.problem === 'same' ? m.sameEmail : i18n.m.access.problems[form.problem];
 	});
+	const done = $derived(form && 'done' in form ? form.done : undefined);
 	const day = (at: number) =>
 		i18n.date(new Date(at).toISOString().slice(0, 10), { day: 'numeric', month: 'long' });
 </script>
+
+{#snippet said(about: (keyof typeof m.done)[])}
+	<Said of={form} text={done && about.includes(done) ? m.done[done] : ''} />
+{/snippet}
 
 <svelte:head><title>{m.title} · Vagantes</title></svelte:head>
 
@@ -71,6 +77,7 @@
 
 	<section>
 		<h2>{m.invites}</h2>
+		{@render said(['invited', 'withdrawn'])}
 		{#if data.newUntil}
 			<p>{m.newUntil(day(data.newUntil), data.invitesTotal)}</p>
 		{:else}
@@ -110,6 +117,7 @@
 
 	<section>
 		<h2>{m.sessions}</h2>
+		{@render said(['closed', 'othersClosed'])}
 		<ul class="rows">
 			{#each data.sessions as session (session.id)}
 				{const device = $derived(session.device || m.unknownDevice)}
@@ -141,6 +149,7 @@
 
 	<section>
 		<h2>{i18n.m.blocks.title}</h2>
+		{@render said(['unblocked'])}
 		{#if data.blocked.length}
 			<ul class="rows">
 				{#each data.blocked as person (person.id)}

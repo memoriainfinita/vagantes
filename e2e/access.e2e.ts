@@ -1,22 +1,28 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { address, ask, codeIn, enter, mails, typeCode } from './helpers.ts';
+import { address, ask, codeIn, enter, mails, said, typeCode } from './helpers.ts';
 
 const LISBON = '/c/lisboa-2267057';
 
 test('with a code, back to where I was', async ({ page, context }) => {
 	await page.goto(`${LISBON}?genre=jazz`);
 	await page.getByRole('link', { name: 'Entrar' }).click();
+	// An empty field is not wrong until it is sent.
+	expect(await page.locator(':invalid').count()).toBe(0);
 	await page.getByLabel('Correo').fill('nada');
 	await page.getByRole('button', { name: 'Enviar' }).click();
-	await expect(page.getByRole('alert')).toContainText('Escribe un correo completo');
+	await expect(page.getByLabel('Correo')).toHaveAccessibleDescription(/Escribe un correo completo/);
+	await expect(page.getByLabel('Correo')).toBeFocused();
 	await expect(page.getByLabel('Correo')).toHaveValue('nada');
 	await page.getByLabel('Correo').fill(` ${address('code').toUpperCase()} `);
 	await page.getByRole('button', { name: 'Enviar' }).click();
 	await expect(page).toHaveURL('/code');
 	const code = codeIn(mails(address('code')).at(-1)!);
 	await typeCode(page, code === '123456' ? '123457' : '123456');
-	await expect(page.getByRole('alert')).toContainText('Ese código no vale');
+	await expect(page.getByLabel('Código de 6 cifras')).toHaveAccessibleDescription(
+		/Ese código no vale/
+	);
+	await expect(page.getByLabel('Código de 6 cifras')).toBeFocused();
 	await typeCode(page, `${code.slice(0, 3)} ${code.slice(3)}`);
 	await expect(page).toHaveURL(`${LISBON}?genre=jazz`);
 	const session = (await context.cookies()).find((c) => c.name === 'session');
@@ -57,6 +63,8 @@ test('from an invitation to an account', async ({ page, browser }) => {
 	await expect(page.getByText('Puedes invitar a 5 personas más')).toBeVisible();
 	await page.getByRole('button', { name: 'Crear invitación' }).click();
 	await expect(page.getByText('Puedes invitar a 4 personas más')).toBeVisible();
+	await said(page, 'Invitación creada.');
+	await expect(page.getByRole('button', { name: 'Crear invitación' })).toBeFocused();
 	const link = await page.locator('.url').innerText();
 
 	const guest = await (await browser.newContext({ locale: 'es-ES' })).newPage();

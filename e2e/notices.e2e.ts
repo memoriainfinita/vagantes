@@ -65,12 +65,14 @@ test('following a city', async ({ browser }) => {
 	await page.getByRole('link', { name: 'Elegir avisos' }).click();
 	await page.getByRole('textbox', { name: 'Ciudad' }).fill('Nada');
 	await press(page, 'Seguir');
-	await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toBeVisible();
+	await expect(page.getByRole('textbox', { name: 'Ciudad' })).toHaveAccessibleDescription(/\S/);
+	await expect(page.getByRole('textbox', { name: 'Ciudad' })).toBeFocused();
 	await page.getByRole('textbox', { name: 'Ciudad' }).fill('Lisboa');
 	await press(page, 'Seguir');
 	await expect(page.getByRole('link', { name: 'Lisboa' })).toBeVisible();
 	await press(page, 'Dejar de seguir Porto');
 	await expect(page.getByRole('link', { name: 'Porto' })).toHaveCount(0);
+	await said(page, 'Hecho: ya no la sigues.');
 	await page.goto('/c/lisboa-2267057');
 	await expect(page.getByRole('button', { name: 'Siguiendo' })).toBeVisible();
 	await page.context().close();

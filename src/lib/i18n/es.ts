@@ -12,6 +12,7 @@ export const es = {
 		account: 'Cuenta'
 	},
 	cities: {
+		found: (n: number) => (n === 1 ? '1 ciudad' : `${n} ciudades`),
 		title: '¿Dónde quieres tocar?',
 		label: 'Ciudad',
 		search: 'Buscar',
@@ -382,6 +383,7 @@ export const es = {
 		},
 		appeal: 'Recurrir',
 		appealText: 'Por qué no estás de acuerdo',
+		appealEmpty: 'Cuenta por qué',
 		appealNote: 'Lo revisa una persona distinta de quien decidió. Solo hay un recurso.',
 		appealSend: 'Enviar recurso',
 		suspended: 'Tu cuenta está suspendida',
@@ -435,6 +437,10 @@ export const es = {
 		decide: 'Decidir'
 	},
 	notices: {
+		done: {
+			followed: 'Hecho: ya la sigues.',
+			unfollowed: 'Hecho: ya no la sigues.'
+		},
 		title: 'Avisos',
 		summary: 'Qué te contamos fuera de la app, dónde, y las ciudades que sigues.',
 		choose: 'Elegir avisos',
@@ -543,6 +549,10 @@ export const es = {
 		goesTo: 'Va a'
 	},
 	profile: {
+		done: {
+			added: 'Fechas añadidas.',
+			removed: 'Fechas quitadas.'
+		},
 		title: 'Perfil',
 		edit: 'Editar perfil',
 		see: 'Ver cómo queda',
@@ -678,6 +688,13 @@ export const es = {
 		}
 	},
 	account: {
+		done: {
+			invited: 'Invitación creada.',
+			withdrawn: 'Invitación anulada.',
+			closed: 'Hecho: sesión cerrada.',
+			othersClosed: 'Hecho: las demás sesiones están cerradas.',
+			unblocked: 'Hecho: ya no está en esta lista.'
+		},
 		title: 'Tu cuenta',
 		email: 'Correo',
 		emailNow: (email: string) => `Entras con ${email}. Los demás no lo ven.`,

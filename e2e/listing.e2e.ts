@@ -14,8 +14,11 @@ test.beforeEach(async ({ page }) => {
 test('from the first visit to a jam', async ({ page }) => {
 	await page.goto('/');
 	await expect(page).toHaveURL('/cities');
+	await page.getByRole('button', { name: 'Buscar' }).click();
+	await expect(page.getByRole('status')).toHaveText('Escribe al menos dos letras.');
 	await page.getByLabel('Ciudad').fill('lisbo');
 	await page.getByRole('button', { name: 'Buscar' }).click();
+	await expect(page.getByRole('status')).toHaveText('1 ciudad');
 	await page.getByRole('link', { name: /^Lisboa/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lisboa');
 	await expect(jams(page)).toHaveCount(7);
@@ -48,14 +51,29 @@ test('filters, order and view', async ({ page }) => {
 	await expect(page.locator('.lines .jam')).toHaveCount(7);
 });
 
-test('a filter chosen before the page has finished loading', async ({ page }) => {
+/** Holds back the JavaScript of the page until it is released. */
+async function slowly(page: Page) {
 	let release = () => {};
 	const chosen = new Promise<void>((done) => (release = done));
 	await page.route('**/_app/**/*.js', async (route) => {
 		await chosen;
 		await route.continue();
 	});
-	await page.goto('/c/lisboa-2267057', { waitUntil: 'commit' });
+	return () => release();
+}
+
+test('an appearance chosen before the page has finished loading', async ({ page }) => {
+	const release = await slowly(page);
+	await page.goto(LISBON, { waitUntil: 'commit' });
+	await page.getByLabel('Aspecto').selectOption('dark');
+	release();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expect(page.getByLabel('Aspecto')).toHaveValue('dark');
+});
+
+test('a filter chosen before the page has finished loading', async ({ page }) => {
+	const release = await slowly(page);
+	await page.goto(LISBON, { waitUntil: 'commit' });
 	await page.getByLabel('Género').selectOption('jazz');
 	release();
 	await expect(page).toHaveURL(/genre=jazz/);

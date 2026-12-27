@@ -4,5 +4,9 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ url, locals }) => {
 	const query = (url.searchParams.get('q') ?? '').trim().slice(0, 80);
-	return { query, cities: searchCities(db(), query, locals.lang) };
+	return {
+		query,
+		asked: url.searchParams.has('q'),
+		cities: searchCities(db(), query, locals.lang)
+	};
 };

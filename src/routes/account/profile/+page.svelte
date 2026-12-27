@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import Choices from '#lib/components/Choices.svelte';
 	import CityField from '#lib/components/CityField.svelte';
 	import Field from '#lib/components/Field.svelte';
+	import Said from '#lib/components/Said.svelte';
 	import MusicianCard from '#lib/components/MusicianCard.svelte';
 	import TripBand from '#lib/components/TripBand.svelte';
-	import { focusProblem } from '#lib/focus.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { GENRES, INSTRUMENTS, LEVELS, SPOKEN, type Genre, type Instrument } from '#lib/keys.ts';
 	import { BIO_LENGTH, MAX_TRIPS, NOTE_LENGTH } from '#lib/profile-form.ts';
@@ -46,16 +46,7 @@
 <h1 class="title">{m.profile.title}</h1>
 <div class="beside">
 	<div class="long">
-		<form
-			method="POST"
-			action="?/save"
-			class="long"
-			novalidate
-			{@attach enhance(({ formElement }) => async ({ result, update }) => {
-				await update({ reset: false });
-				if (result.type === 'failure') await focusProblem(formElement);
-			})}
-		>
+		<form method="POST" action="?/save" class="long" novalidate {@attach enhance({ reset: false })}>
 			<fieldset>
 				<legend>{m.profile.shown}</legend>
 				<p class="soft">{m.profile.who}</p>
@@ -113,7 +104,7 @@
 						bind:value={v.links}
 						aria-invalid={problem('links') ? 'true' : undefined}
 						aria-describedby="links-problem"></textarea>
-					<p id="links-problem" class="problem" role="alert">{problem('links')}</p>
+					<p id="links-problem" class="problem">{problem('links')}</p>
 				</div>
 			</fieldset>
 			<p class="said" role="status">{data.saved && !form ? m.profile.saved : ''}</p>
@@ -125,6 +116,7 @@
 
 		<section class="long">
 			<h2 class="legend">{m.profile.trips}</h2>
+			<Said of={form} text={form && 'done' in form && form.done ? m.profile.done[form.done] : ''} />
 			<p class="soft">{m.profile.tripsNote}</p>
 			{#if data.trips.length}
 				<ul class="rows">
@@ -140,16 +132,7 @@
 				</ul>
 			{/if}
 			{#if data.trips.length < MAX_TRIPS}
-				<form
-					method="POST"
-					action="?/trip"
-					class="fields"
-					novalidate
-					{@attach enhance(({ formElement }) => async ({ result, update }) => {
-						await update({ reset: result.type === 'success' });
-						if (result.type === 'failure') await focusProblem(formElement);
-					})}
-				>
+				<form method="POST" action="?/trip" class="fields" novalidate {@attach enhance()}>
 					<CityField
 						name="tripCity"
 						label={m.profile.city}

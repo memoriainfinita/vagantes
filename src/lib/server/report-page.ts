@@ -21,7 +21,10 @@ export const shownTo = (report: Report, by: 'reporter' | 'reported') => ({
 	decisions: report.decisions.map(({ action, explanation, at }) => ({ action, explanation, at }))
 });
 
-/** `find` says on which side someone is of the report they name. */
+/**
+ * `find` says on which side someone is of the report they name. Returns the report if it could not
+ * be appealed.
+ */
 export async function appealTyped(
 	event: RequestEvent,
 	find: (id: number) => 'reporter' | 'reported' | undefined
@@ -30,9 +33,9 @@ export async function appealTyped(
 	const id = Number(textOf(form, 'id')) || 0;
 	const text = clean(textOf(form, 'text'), REPORT_LENGTH, true);
 	const by = find(id);
-	if (!by || !text || !appeal(db(), id, by, text)) return false;
+	if (!by || !text || !appeal(db(), id, by, text)) return id;
 	const origin = publicOrigin(event.url);
 	for (const admin of admins(db()))
 		postLetter(db(), admin, 'reportWaiting', `${origin}/admin/reports/${id}`);
-	return true;
+	return null;
 }

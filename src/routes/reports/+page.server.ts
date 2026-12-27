@@ -19,13 +19,13 @@ export const load: PageServerLoad = (event) => {
 export const actions: Actions = {
 	appeal: async (event) => {
 		const { user } = signedIn(event);
-		const done = await appealTyped(event, (id) =>
+		const refused = await appealTyped(event, (id) =>
 			reportsAbout(db(), user.id).some((r) => r.id === id)
 				? 'reported'
 				: reportsBy(db(), user.id).some((r) => r.id === id)
 					? 'reporter'
 					: undefined
 		);
-		if (!done) return fail(409);
+		if (refused !== null) return fail(409, { refused });
 	}
 };
