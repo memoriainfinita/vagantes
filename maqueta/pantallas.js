@@ -278,9 +278,8 @@ function perfil() {
       ${campo('Qué buscas', `<input name="d-texto" maxlength="80" value="${esc(d.texto)}">`)}
       <p class="nota">Se borra al pasar las fechas.</p>
     </fieldset>
-    <fieldset><legend>Ubicación</legend>${radios('ubicacion', [['no', 'Aproximada, 1 km'], ['si', 'Precisa']], yo.precisa ? 'si' : 'no')}</fieldset>
     <fieldset><legend>Avisos</legend>${Object.entries(AVISOS).map(([k, t]) => casilla(`a-${k}`, yo.avisos[k], t)).join('')}
-      <p class="nota">Dos al día de cada tipo como máximo. En iPhone, solo con Vagantes en la pantalla de inicio.</p>
+      <p class="nota">Los de jams nuevas, dos al día como máximo. En iPhone, solo con Vagantes en la pantalla de inicio.</p>
       ${[...siguiendo].map((c) => `<div class="linea"><span>${esc(c)}</span><button type="button" data-seguir="${esc(c)}" aria-pressed="true">Dejar de seguir</button></div>`).join('')}</fieldset>
     <fieldset><legend>Aspecto</legend>${radios('tema', [['sistema', 'Como el sistema'], ['claro', 'Claro'], ['oscuro', 'Oscuro']], tema)}</fieldset>
     ${bloqueados.size ? `<fieldset><legend>Bloqueados</legend>${[...bloqueados].map((id) => `<div class="linea"><span>${esc(nombreChat(id))}</span><button type="button" data-bloquear="${id}">Desbloquear</button></div>`).join('')}</fieldset>` : ''}
@@ -292,7 +291,6 @@ function cambiarPerfil(c) {
   const v = c.type === 'checkbox' ? c.checked : c.value;
   if (['instrumentos', 'generos'].includes(c.name)) yo[c.name] = alternar(yo[c.name], c.value, c.checked);
   else if (c.name === 'enlaces') yo.enlaces = v.split('\n').map((x) => x.trim()).filter(Boolean);
-  else if (c.name === 'ubicacion') yo.precisa = v === 'si';
   else if (c.name.startsWith('d-')) yo.dispo[c.name.slice(2)] = v;
   else if (c.name.startsWith('a-')) yo.avisos[c.name.slice(2)] = v;
   else if (c.name === 'tema') { ponerTema(v); recordar('vagantes-tema', v); pintar(); $('[name=tema]:checked').focus(); } else yo[c.name] = v;
@@ -342,7 +340,7 @@ document.addEventListener('click', (e) => {
     repintar('[data-silenciar]', silenciados.has(d.silenciar) ? 'No te llegarán avisos de sus mensajes' : 'Vuelven los avisos');
   } else if (d.bloquear) {
     if (!bloqueados.delete(d.bloquear)) bloqueados.add(d.bloquear);
-    repintar('[data-bloquear]', bloqueados.has(d.bloquear) ? `${nombreChat(d.bloquear)} ya no puede escribirte ni ver tus jams` : `${nombreChat(d.bloquear)} desbloqueado`);
+    repintar('[data-bloquear]', bloqueados.has(d.bloquear) ? `${nombreChat(d.bloquear)} ya no puede escribirte ni entrar en tus jams` : `${nombreChat(d.bloquear)} desbloqueado`);
   } else if (d.cuenta) avisar(`${d.cuenta} no funciona en la maqueta`);
 });
 

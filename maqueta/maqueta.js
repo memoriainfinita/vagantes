@@ -161,6 +161,11 @@ const historial = (j) => (j.historial?.length ? `<details class="historial"><sum
 
 const ESTILO = { claro: 'positron', oscuro: 'dark' };
 
+// Cuadrícula fija de 1 km: quien no está aprobado ve el cuadro, nunca un dibujo centrado en la dirección.
+const LADO = [0.0115, 0.009];
+const cuadro = (p) => p.map((v, i) => Math.floor(v / LADO[i]) * LADO[i]);
+const centroCuadro = (p) => cuadro(p).map((v, i) => v + LADO[i] / 2);
+
 async function abrirMapa(lienzo, center, zoom) {
   if (!$('#css-mapa')) document.head.insertAdjacentHTML('beforeend', '<link id="css-mapa" rel="stylesheet" href="vendor/maplibre-gl.css">');
   const gl = await import('./vendor/maplibre-gl.mjs');
@@ -185,7 +190,7 @@ async function verMapa(id) {
   const lienzo = $('#lienzo');
   try {
     const uno = porId(id);
-    const abierto = await abrirMapa(lienzo, uno ? uno.pos : [-9.139, 38.718], uno ? 14 : 12.2);
+    const abierto = await abrirMapa(lienzo, uno ? (oculta(uno) ? centroCuadro(uno.pos) : uno.pos) : [-9.139, 38.718], uno ? 14 : 12.2);
     if (!abierto) return;
     const { gl, m } = abierto;
     for (const j of js) {
@@ -193,15 +198,14 @@ async function verMapa(id) {
       a.href = `#jam/${j.id}`;
       a.className = `punto${oculta(j) ? ' aprox' : ''}`;
       a.innerHTML = `<span>${j.hora}</span>`;
-      new gl.Marker({ element: a }).setLngLat(j.pos).addTo(m);
+      new gl.Marker({ element: a }).setLngLat(oculta(j) ? centroCuadro(j.pos) : j.pos).addTo(m);
       a.setAttribute('aria-label', `${j.titulo}, ${diaLargo(j.dia)} a las ${j.hora}${oculta(j) ? ', zona aproximada' : ''}`);
     }
     m.on('load', () => {
       const color = getComputedStyle(document.documentElement).getPropertyValue('--acento').trim();
       for (const j of js.filter(oculta)) {
-        const r = 0.5 / 111;
-        const k = Math.cos((j.pos[1] * Math.PI) / 180);
-        const anillo = Array.from({ length: 49 }, (_, i) => [j.pos[0] + (r / k) * Math.cos((i * Math.PI) / 24), j.pos[1] + r * Math.sin((i * Math.PI) / 24)]);
+        const [x, y] = cuadro(j.pos);
+        const anillo = [[x, y], [x + LADO[0], y], [x + LADO[0], y + LADO[1]], [x, y + LADO[1]], [x, y]];
         m.addSource(`z${j.id}`, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [anillo] } } });
         m.addLayer({ id: `z${j.id}`, type: 'fill', source: `z${j.id}`, paint: { 'fill-color': color, 'fill-opacity': 0.22 } });
       }

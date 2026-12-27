@@ -7,7 +7,7 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 | Pieza | Elección | Descartado |
 |---|---|---|
 | Aplicación | SvelteKit 3 con TypeScript y `adapter-node`: un solo proceso sirve web y datos | React: la cartelera debe llegar escrita desde el servidor |
-| Base de datos | SQLite en un archivo | PostgreSQL: otro servicio que mantener. Compensa con varios servidores a la vez |
+| Base de datos | SQLite en un archivo, con `better-sqlite3` | PostgreSQL: otro servicio que mantener. Compensa con varios servidores a la vez |
 | Mapa | MapLibre con OpenFreeMap, cargado solo al abrirlo. Dirección configurable por instancia | Alojar el mapa entero: unos 300 GB |
 | Ciudades | GeoNames `cities500` en el servidor, 185.000, CC BY 4.0 con atribución. El punto exacto se marca a mano | Buscador de direcciones externo |
 | Chat | SSE para recibir y peticiones normales para enviar | WebSocket |
@@ -20,15 +20,37 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 ### Ubicación
 
 - La dirección exacta no sale del servidor sin aprobación, cuando la jam la exige
-- La distancia se calcula desde el punto aproximado
+- El punto aproximado es el centro del cuadro de una cuadrícula fija de 1 km. Se guarda aparte al crear la jam y no cambia entre peticiones
+- Distancia, filtros, orden y mapa usan solo el punto aproximado cuando la jam exige aprobación. El mapa dibuja el cuadro, no un círculo alrededor de la dirección
+- La posición de quien busca se redondea en el navegador antes de enviarla
 
 ### Fechas
 
+- La zona horaria sale de la ciudad. Una hora de fin anterior a la de inicio es del día siguiente
+- Cada fecha de una jam periódica es una fila: tiene sus plazas y se cambia o cancela por separado
 - Se guardan la hora local, la zona horaria y la regla de repetición. «Jueves a las 21:00» sigue a las 21:00 tras el cambio de hora
 
 ### Plazas
 
 - La comprobación y la reserva van en una sola instrucción de la base de datos
+
+### Acceso
+
+- Intentos limitados por correo y por dirección. La respuesta es la misma exista o no la cuenta
+- La sesión se puede cerrar desde otro dispositivo. El correo se puede cambiar confirmando el nuevo
+
+### Avisos
+
+- Cola en la base de datos: sobrevive a los reinicios y no repite un aviso ya enviado
+
+### Denuncias
+
+- El servidor adjunta el mensaje guardado, a partir de su identificador; no acepta el texto que envíe el navegador
+
+### Datos
+
+- Copia diaria cifrada de la base de datos, con la restauración probada
+- Géneros, instrumentos e idiomas se guardan como claves y se traducen al mostrarlos
 
 ### Privacidad que la app explica
 
@@ -62,7 +84,7 @@ En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
 | 200 peticiones desde 8 procesos para 6 plazas | 6 aceptadas |
 | Jueves a las 21:00 en Madrid, antes y después del cambio de hora | 21:00 las tres semanas |
 
-- Se usó `node:sqlite`, que Node 24.9 marca como experimental: [PENDIENTE: elegir entre `node:sqlite` y `better-sqlite3`]
+- Se usó `node:sqlite`. La app usa `better-sqlite3`, porque Node 24.9 aún marca el suyo como experimental
 - SvelteKit, mapa, avisos y correo: comparados en documentación, sin probar
 
 ## Pendiente

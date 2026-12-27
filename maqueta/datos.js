@@ -43,6 +43,6 @@ const CHATS = {
 
 const yo = {
   nombre: 'Tú', instrumentos: ['Guitarra'], nivel: 'Medio', generos: ['Jazz', 'Bossa'], ciudad: 'Lisboa', bio: '', enlaces: [],
-  dispo: { ciudad: '', desde: '', hasta: '', texto: '' }, precisa: false,
+  dispo: { ciudad: '', desde: '', hasta: '', texto: '' },
   avisos: { recordatorio: true, cambios: true, nuevas: true, mensajes: true },
 };
