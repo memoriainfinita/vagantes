@@ -8,6 +8,7 @@ import { cancelAll, readData, readDate, writeDate } from '#lib/server/editing.ts
 import { textOf } from '#lib/server/form.ts';
 import { addGuest, removeGuest, searchPeople } from '#lib/server/guests.ts';
 import { editableJam, isClosed, jamOf } from '#lib/server/jam-page.ts';
+import { invitesPerUser } from '#lib/server/limits.ts';
 import { roomOfJam } from '#lib/server/rooms.ts';
 import * as seats from '#lib/server/seats.ts';
 import * as venues from '#lib/server/venues.ts';
@@ -80,7 +81,8 @@ export const actions: Actions = {
 		return { said: 'left' as const };
 	},
 	share: async (event) => {
-		const { jam } = organized(event);
+		const { jam, user } = organized(event);
+		if (!invitesPerUser(String(user.id))) return fail(429, { said: 'tooManyInvites' as const });
 		if (!addGuest(db(), jam.id, await numberIn(event, 'user'))) return fail(409);
 		return { said: 'shared' as const };
 	},

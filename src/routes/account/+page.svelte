@@ -43,6 +43,14 @@
 	</section>
 
 	<section>
+		<h2>{i18n.m.notices.title}</h2>
+		<p>{i18n.m.notices.summary}</p>
+		<div class="buttons">
+			<a class="button" href={resolve('/account/notices')}>{i18n.m.notices.choose}</a>
+		</div>
+	</section>
+
+	<section>
 		<h2>{m.email}</h2>
 		<p>{m.emailNow(data.email)}</p>
 		<form method="POST" action="?/email" class="stack" novalidate {@attach enhance()}>

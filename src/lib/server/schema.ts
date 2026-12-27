@@ -341,5 +341,88 @@ CREATE TABLE closed_place (
 	lon REAL NOT NULL
 ) STRICT;
 CREATE INDEX closed_place_by_city ON closed_place(city_id);
+`,
+	`
+-- Reminded of the day before (1) and of two hours before (2).
+ALTER TABLE seat ADD COLUMN reminded INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX occurrence_by_start ON occurrence(starts_at);
+-- The last message they were told of outside the app.
+ALTER TABLE member ADD COLUMN told INTEGER NOT NULL DEFAULT 0;
+-- When they were last told of new jams, and up to which one.
+ALTER TABLE user ADD COLUMN digest TEXT;
+ALTER TABLE user ADD COLUMN digest_jam INTEGER NOT NULL DEFAULT 0;
+
+-- What the instance needs to remember of itself.
+CREATE TABLE setting (
+	key TEXT PRIMARY KEY,
+	value TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
+
+-- What is still to be sent, to an account or only to an address. It goes away once sent.
+CREATE TABLE notice (
+	id INTEGER PRIMARY KEY,
+	user_id INTEGER REFERENCES user(id) ON DELETE CASCADE,
+	email TEXT,
+	lang TEXT,
+	kind TEXT NOT NULL,
+	key TEXT,
+	data TEXT NOT NULL,
+	due_at INTEGER NOT NULL,
+	tries INTEGER NOT NULL DEFAULT 0,
+	UNIQUE (user_id, key),
+	CHECK ((user_id IS NULL) = (email IS NOT NULL AND lang IS NOT NULL))
+) STRICT;
+CREATE INDEX notice_by_due ON notice(due_at);
+-- The kinds someone does not want.
+CREATE TABLE quiet (
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	kind TEXT NOT NULL,
+	PRIMARY KEY (user_id, kind)
+) STRICT, WITHOUT ROWID;
+-- The browsers that receive them, each one while its session lasts.
+CREATE TABLE push (
+	session_id INTEGER PRIMARY KEY REFERENCES session(id) ON DELETE CASCADE,
+	endpoint TEXT NOT NULL UNIQUE,
+	p256dh TEXT NOT NULL,
+	auth TEXT NOT NULL,
+	created_at INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE follow (
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	city_id INTEGER NOT NULL REFERENCES city(id) ON DELETE CASCADE,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (user_id, city_id)
+) STRICT, WITHOUT ROWID;
+-- None means all.
+CREATE TABLE follow_genre (
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	key TEXT NOT NULL,
+	position INTEGER NOT NULL,
+	PRIMARY KEY (user_id, key)
+) STRICT, WITHOUT ROWID;
+
+-- Dates that were full and have a seat again, however it was given up. The app reads and empties it.
+CREATE TABLE freed (
+	occurrence_id INTEGER PRIMARY KEY,
+	user_id INTEGER
+) STRICT;
+CREATE TRIGGER seat_freed_delete AFTER DELETE ON seat WHEN old.status = 'approved' BEGIN
+	INSERT OR REPLACE INTO freed SELECT o.id, old.user_id FROM occurrence o JOIN jam ON jam.id = o.jam_id
+	WHERE o.id = old.occurrence_id AND capacity = 1 + (
+		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
+END;
+CREATE TRIGGER seat_freed_update AFTER UPDATE OF status ON seat
+WHEN old.status = 'approved' AND new.status <> 'approved' BEGIN
+	INSERT OR REPLACE INTO freed SELECT o.id, old.user_id FROM occurrence o JOIN jam ON jam.id = o.jam_id
+	WHERE o.id = old.occurrence_id AND capacity = 1 + (
+		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
+END;
+CREATE TRIGGER seat_freed_more AFTER UPDATE OF capacity ON jam
+WHEN old.capacity IS NOT NULL AND (new.capacity IS NULL OR new.capacity > old.capacity) BEGIN
+	INSERT OR REPLACE INTO freed SELECT o.id, NULL FROM occurrence o
+	WHERE o.jam_id = new.id AND old.capacity <= (
+		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
+END;
 `
 ];

@@ -216,7 +216,7 @@ export function insertExamples(db: Db, now = Date.now()) {
 		}
 	];
 	const seat = db.prepare(
-		`INSERT OR IGNORE INTO seat SELECT id, ?, 'approved', ? FROM occurrence WHERE jam_id = ?`
+		`INSERT OR IGNORE INTO seat (occurrence_id, user_id, status, created_at) SELECT id, ?, 'approved', ? FROM occurrence WHERE jam_id = ?`
 	);
 	return jams.map(({ who, ...jam }) => {
 		const id = createJam(

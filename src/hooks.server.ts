@@ -4,6 +4,7 @@ import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
 import { dropSession, sessionToken, setSession } from '#lib/server/access.ts';
 import { cleanAccounts, readSession, setLang } from '#lib/server/accounts.ts';
 import { closeDb, db } from '#lib/server/db.ts';
+import { startDelivery } from '#lib/server/delivery.ts';
 import { extendRecurring } from '#lib/server/jams.ts';
 import { hangUp } from '#lib/server/live.ts';
 import { cleanLeft } from '#lib/server/leaving.ts';
@@ -28,7 +29,15 @@ export function init() {
 	};
 	clean();
 	setInterval(clean, 3_600_000).unref();
-	process.once('sveltekit:shutdown', closeDb);
+	// Notices are written without a request to take the address from.
+	const origin = process.env.ORIGIN || (dev ? 'http://localhost:5173' : '');
+	if (!origin)
+		console.error('ORIGIN is needed to send notices. Until then they wait in the queue.');
+	const stop = origin ? startDelivery(db, new URL(origin).origin) : undefined;
+	process.once('sveltekit:shutdown', () => {
+		stop?.();
+		closeDb();
+	});
 	if (!dev) for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, hangUp);
 }
 

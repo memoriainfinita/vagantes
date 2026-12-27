@@ -7,13 +7,13 @@ const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 
 export interface Letters {
 	/** The answer to someone who typed an email in the app. */
-	challenge(issued: Issued, origin: string): Letter;
+	challenge: (issued: Issued, origin: string) => Letter;
 	/** To the old address, once it is no longer the one of the account. */
-	replaced(): Letter;
-	erased(): Letter;
+	replaced: () => Letter;
+	erased: () => Letter;
 	/** To whoever attends reports. Without what it says, which stays in the app. */
-	reportWaiting(link: string): Letter;
-	decided(about: { reported: boolean; link: string }): Letter;
+	reportWaiting: (link: string) => Letter;
+	decided: (about: { reported: boolean; link: string }) => Letter;
 }
 
 const es: Letters = {

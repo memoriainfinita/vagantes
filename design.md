@@ -92,7 +92,18 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 ### Avisos
 
-- Cola en la base de datos: sobrevive a los reinicios y no repite un aviso ya enviado
+- Cola en la base de datos: sobrevive a los reinicios. Un envío que falla se repite hasta cinco veces, cada vez más tarde
+- Van a los dispositivos que cada persona active. Sin ninguno, o si fallan, por correo
+- Un dispositivo queda ligado a su sesión: al cerrarla deja de recibir
+- Recordatorios un día y dos horas antes. Si la jam cambia de hora, se repiten
+- Los cambios llegan a quien va, a quien pidió plaza y a quien la guardó, cada cual de sus fechas
+- Una plaza libre en una jam completa se cuenta a quienes la guardaron, se libere como se libere
+- Las jams nuevas se juntan en dos turnos, a las 10 y a las 18 de la primera ciudad seguida, a 25 km o menos. Sin géneros elegidos, todos
+- Los mensajes se agrupan por chat. Por correo se avisa una vez hasta que se abre, sin decir qué pone
+- Cada tipo se apaga por separado. Los correos de cuenta y denuncias no se pueden apagar
+- No se avisa a quien pierde su plaza por un bloqueo ni a quien está bloqueado por quien organiza
+- El servidor solo envía a los servicios de Google, Mozilla, Apple y Microsoft, y a los que se añadan en `PUSH_ORIGINS`
+- Cincuenta invitaciones al día por persona
 
 ### Chat
 
@@ -157,7 +168,7 @@ En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
 | Jueves a las 21:00 en Madrid, antes y después del cambio de hora | 21:00 las tres semanas |
 
 - Se usó `node:sqlite`. La app usa `better-sqlite3`, porque Node 24.9 aún marca el suyo como experimental
-- Avisos: comparados en documentación, sin probar
+- Avisos: probados con un servicio falso en el mismo equipo. Sin probar con los de Google, Mozilla, Apple y Microsoft
 - Correo: enviado a un servidor SMTP falso en el mismo equipo. Sin probar con un proveedor real
 
 Con el código de la app, 300.000 jams en 300 ciudades, el 2026-12-27:

@@ -2,6 +2,7 @@ import type { Instrument } from '#lib/keys.ts';
 import type { Db } from './db.ts';
 import { normalize } from './cities.ts';
 import type { Person } from './jams.ts';
+import { post } from './notices.ts';
 import { leaveRoom } from './rooms.ts';
 
 export interface Found extends Person {
@@ -34,13 +35,23 @@ export function searchPeople(db: Db, query: string, asking: number, jamId: numbe
 
 export const addGuest = (db: Db, jamId: number, userId: number, now = Date.now()) =>
 	db
-		.prepare(
-			`INSERT OR IGNORE INTO guest SELECT jam.id, user.id, ? FROM jam, user
+		.transaction(() => {
+			const { changes } = db
+				.prepare(
+					`INSERT OR IGNORE INTO guest SELECT jam.id, user.id, ? FROM jam, user
 			WHERE jam.id = ? AND user.id = ? AND visibility = 'list' AND user.id <> organizer_id AND user.name <> ''
 				AND NOT EXISTS (SELECT 1 FROM block WHERE (user_id = organizer_id AND other_id = user.id)
 					OR (user_id = user.id AND other_id = organizer_id))`
-		)
-		.run(now, jamId, userId).changes > 0;
+				)
+				.run(now, jamId, userId);
+			if (changes)
+				post(db, userId, { kind: 'invite', jam: jamId }, now, {
+					delay: 30_000,
+					key: `invite:${jamId}`
+				});
+			return changes > 0;
+		})
+		.immediate();
 
 /** Stops showing it to someone, who also loses their seat in the dates to come. */
 export const removeGuest = (db: Db, jamId: number, userId: number, now = Date.now()) =>

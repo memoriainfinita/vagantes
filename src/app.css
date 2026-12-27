@@ -802,6 +802,7 @@ h2.legend {
 	align-items: center;
 	gap: 0.7rem;
 	min-height: 44px;
+	padding-block: 0.4rem;
 	cursor: pointer;
 }
 .ticks input {

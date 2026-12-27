@@ -37,7 +37,11 @@ for (const browser of ['chrome', 'firefox'])
 		'talk',
 		'answer',
 		'rude',
-		'plaintalk'
+		'plaintalk',
+		'teller',
+		'told',
+		'device',
+		'plainnotice'
 	])
 		add.run(use === 'guest1' ? 'Bo' : 'Ada', `${use}.${browser}@example.org`, twoMonthsAgo);
 for (const browser of ['chrome', 'firefox'])

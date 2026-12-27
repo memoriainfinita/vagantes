@@ -1,5 +1,6 @@
 import { apart } from './blocks.ts';
 import type { Db } from './db.ts';
+import { postSeat } from './notices.ts';
 import { enterRoom, leaveIfOut, leaveRoom } from './rooms.ts';
 
 export type Joined = 'approved' | 'requested' | 'full' | 'closed';
@@ -48,10 +49,14 @@ export const join = (db: Db, occurrenceId: number, userId: number, now = Date.no
 				.get(place.jam_id, userId);
 			const status = !place.approval || known ? 'approved' : 'requested';
 			db.prepare(
-				`INSERT INTO seat VALUES (?, ?, ?, ?)
+				`INSERT INTO seat (occurrence_id, user_id, status, created_at) VALUES (?, ?, ?, ?)
 				ON CONFLICT (occurrence_id, user_id) DO UPDATE SET status = excluded.status`
 			).run(occurrenceId, userId, status, now);
 			if (status === 'approved') enterRoom(db, place.jam_id, userId, now);
+			if (place.organizer_id !== null && status !== current) {
+				const what = status === 'approved' ? 'joined' : 'requested';
+				postSeat(db, place.organizer_id, { what, occurrence: occurrenceId, who: userId }, now);
+			}
 			return status;
 		})
 		.immediate();
@@ -60,6 +65,7 @@ export const join = (db: Db, occurrenceId: number, userId: number, now = Date.no
 export const leave = (db: Db, occurrenceId: number, userId: number, now = Date.now()) =>
 	db
 		.transaction(() => {
+			const before = statusIn(db, occurrenceId, userId);
 			const { changes } = db
 				.prepare(
 					`DELETE FROM seat WHERE occurrence_id = ? AND user_id = ? AND status <> 'declined'
@@ -68,6 +74,10 @@ export const leave = (db: Db, occurrenceId: number, userId: number, now = Date.n
 				.run(occurrenceId, userId);
 			const place = placeOf(db, occurrenceId);
 			if (changes && place) leaveIfOut(db, place.jam_id, userId, now);
+			if (changes && before === 'approved' && place?.organizer_id) {
+				const notice = { what: 'left' as const, occurrence: occurrenceId, who: userId };
+				postSeat(db, place.organizer_id, notice, now);
+			}
 			return changes > 0;
 		})
 		.immediate();
@@ -89,6 +99,7 @@ export const approve = (
 			);
 			db.prepare('INSERT OR IGNORE INTO trusted VALUES (?, ?)').run(place.jam_id, userId);
 			enterRoom(db, place.jam_id, userId, now);
+			postSeat(db, userId, { what: 'approved', occurrence: occurrenceId }, now);
 			return 'approved' as const;
 		})
 		.immediate();
@@ -114,6 +125,10 @@ export const decline = (db: Db, occurrenceId: number, userId: number, now = Date
 						SELECT id FROM occurrence WHERE jam_id = ? AND ends_at > ?)`
 				).run(userId, place.jam_id, now);
 				leaveRoom(db, place.jam_id, userId);
+			}
+			if (status === 'requested' || status === 'approved') {
+				const what = status === 'requested' ? 'declined' : 'dropped';
+				postSeat(db, userId, { what, occurrence: occurrenceId }, now);
 			}
 		})
 		.immediate();

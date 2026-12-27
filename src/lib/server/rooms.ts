@@ -1,5 +1,6 @@
 import { NEW_CHATS } from '#lib/chat.ts';
 import type { Db } from './db.ts';
+import { postChat } from './notices.ts';
 
 const DAY = 86_400_000;
 /** The chat of a jam is erased this long after its last date. */
@@ -103,6 +104,36 @@ export const unreadRooms = (db: Db, userId: number, open = 0): number =>
 				SELECT 1 FROM message msg WHERE ${VISIBLE} AND msg.id > m.read_id AND msg.user_id <> @user)`
 		)
 		.get({ user: userId, open })!.n;
+
+/** What someone has not read in a chat, to tell them. Undefined when nothing, or it is silenced. */
+export function newIn(db: Db, roomId: number, userId: number) {
+	const room = db
+		.prepare<unknown[], InfoRow & { told: number; read: number }>(
+			`SELECT m.told, m.read_id AS read, ${ROOM} AND r.id = @room AND m.muted = 0`
+		)
+		.get({ user: userId, room: roomId });
+	if (!room) return undefined;
+	const messages = db
+		.prepare<unknown[], { id: number; who: string; text: string }>(
+			`SELECT msg.id, user.name AS who, substr(msg.text, 1, 200) AS text
+			FROM member m JOIN message msg ON ${VISIBLE} JOIN user ON user.id = msg.user_id
+			WHERE m.room_id = @room AND m.user_id = @user AND msg.id > m.read_id AND msg.user_id <> @user
+			ORDER BY msg.id DESC`
+		)
+		.all({ user: userId, room: roomId });
+	if (!messages.length) return undefined;
+	return {
+		name: room.name,
+		ofJam: room.jamId !== null,
+		count: messages.length,
+		last: messages[0],
+		told: room.told > room.read
+	};
+}
+export const markTold = (db: Db, userId: number, { room, last }: { room: number; last: number }) =>
+	db
+		.prepare('UPDATE member SET told = ? WHERE room_id = ? AND user_id = ?')
+		.run(last, room, userId);
 
 export interface Message {
 	id: number;
@@ -257,6 +288,7 @@ export const send = (
 				)
 				.all(room, userId)
 				.map((m) => m.id);
+			for (const id of heard) if (id !== userId) postChat(db, id, room, now);
 			return { room, heard };
 		})
 		.immediate();

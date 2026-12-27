@@ -130,7 +130,7 @@ export const correct = (db: Db, id: number, user: User, data: JamData, now = Dat
 				.get(id)!;
 			if (isClosedPlace(db, cityId, data)) return false;
 			const before = readData(db, id);
-			const fields = writeData(db, id, data, now);
+			const fields = writeData(db, id, data, now, user.id);
 			if (fields?.length)
 				record(db, id, user.id, 'edited', { fields, before: { jam: before } }, now);
 			confirm(db, id, now);
@@ -149,7 +149,7 @@ export const correctDate = (
 	db
 		.transaction(() => {
 			const before = readDate(db, occurrenceId);
-			writeDate(db, occurrenceId, data);
+			writeDate(db, occurrenceId, data, now, user.id);
 			record(db, id, user.id, 'date', { before: { date: before } }, now);
 		})
 		.immediate();
@@ -212,7 +212,7 @@ export const undo = (db: Db, id: number, revisionId: number, user: User, now = D
 			const before = JSON.parse(stored) as Undo;
 			if ('jam' in before) {
 				const current = readData(db, id);
-				const fields = writeData(db, id, before.jam, now);
+				const fields = writeData(db, id, before.jam, now, user.id);
 				if (fields?.length)
 					record(db, id, user.id, 'edited', { fields, before: { jam: current } }, now);
 			} else if ('date' in before) {

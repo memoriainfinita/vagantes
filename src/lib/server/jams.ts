@@ -486,7 +486,9 @@ function writeDates(db: Db, jamId: number, now: number) {
 		`INSERT INTO occurrence (jam_id, series_date, starts, ends, starts_at, ends_at)
 		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
 	);
-	const seat = db.prepare(`INSERT OR IGNORE INTO seat VALUES (?, ?, 'approved', ?)`);
+	const seat = db.prepare(
+		`INSERT OR IGNORE INTO seat (occurrence_id, user_id, status, created_at) VALUES (?, ?, 'approved', ?)`
+	);
 	for (const date of datesFor(series, now)) {
 		const t = timesOf(date + series.first_start.slice(10), series.end_time, series.tz);
 		const { changes, lastInsertRowid } = insert.run(

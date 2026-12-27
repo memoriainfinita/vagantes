@@ -4,9 +4,8 @@ import { confirmCode, pendingEmail, reissue } from '#lib/server/accounts.ts';
 import { db } from '#lib/server/db.ts';
 import { textOf } from '#lib/server/form.ts';
 import { deviceName } from '#lib/server/device.ts';
-import { letters } from '#lib/server/letters.ts';
 import { codesPerNetwork, network } from '#lib/server/limits.ts';
-import { sendMail } from '#lib/server/mail.ts';
+import { postLetter } from '#lib/server/notices.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ cookies, locals }) => {
@@ -27,9 +26,7 @@ export const actions: Actions = {
 		});
 		if (!confirmed) return fail(400, { problem: 'code' as const });
 		if (confirmed.replaced)
-			sendMail(confirmed.replaced, letters[locals.lang].replaced()).catch((error: unknown) =>
-				console.error('Email could not be sent:', error)
-			);
+			postLetter(db(), { email: confirmed.replaced, lang: locals.lang }, 'replaced');
 		welcome(event, confirmed);
 	},
 	again: async (event) => {

@@ -3,5 +3,6 @@
 	"compilerOptions": {
 		"strict": true
 	},
-	"include": ["src", "scripts", "e2e", "*.ts", "*.js"]
+	"include": ["src", "scripts", "e2e", "*.ts", "*.js"],
+	"exclude": ["src/service-worker"]
 }

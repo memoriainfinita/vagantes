@@ -35,4 +35,6 @@ export const mailsPerNetwork = limiter(30, HOUR);
 export const reportsPerNetwork = limiter(5, HOUR);
 export const reportsPerUser = limiter(20, HOUR);
 export const messagesPerUser = limiter(30, 60_000);
+/** Each one is told to whoever is invited. */
+export const invitesPerUser = limiter(50, 24 * HOUR);
 export const codesPerNetwork = limiter(60, HOUR);

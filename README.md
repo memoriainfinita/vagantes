@@ -2,7 +2,7 @@
 
 Listings of music jams in any city. Free, without telemetry, and made to be self-hosted.
 
-In development: everything but notifications and installing it as an app.
+In development: everything but installing it as an app.
 
 ## Development
 
@@ -35,6 +35,8 @@ node --env-file=.env build
 ```
 
 Settings are in `.env.example`. `ORIGIN` must be the public address, or forms are rejected.
+It is also the sender of the notices, which without it wait in the queue. Notices to devices need
+HTTPS; their keys are made by the app and kept in the database, so a restored copy keeps them.
 Signing in needs an SMTP server. Run `pnpm invite --admin` for the first account; the rest are
 created with invitations.
 

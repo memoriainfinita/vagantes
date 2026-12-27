@@ -44,6 +44,14 @@ export function exportData(db: Db, user: User) {
 				CASE appeal_by WHEN 'reported' THEN appeal_text END AS appeal
 			FROM decision JOIN report ON report.id = report_id WHERE person_id = ? AND action <> 'none'`
 		),
+		follows: all(
+			'SELECT city.name AS city, follow.created_at FROM follow JOIN city ON city.id = city_id WHERE user_id = ?'
+		),
+		followedGenres: all('SELECT key FROM follow_genre WHERE user_id = ? ORDER BY position'),
+		noticesOff: all('SELECT kind FROM quiet WHERE user_id = ?'),
+		noticesOnDevices: all(
+			'SELECT device, endpoint, push.created_at FROM push JOIN session ON session.id = session_id WHERE user_id = ?'
+		),
 		sessions: all('SELECT device, created_at, seen_at FROM session WHERE user_id = ?')
 	};
 }

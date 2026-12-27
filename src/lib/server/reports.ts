@@ -5,6 +5,7 @@ import type { Action, Reason } from '#lib/reports.ts';
 import { normalize } from './cities.ts';
 import type { Db } from './db.ts';
 import { cancelAll } from './editing.ts';
+import { telling } from './changes.ts';
 import type { Person } from './jams.ts';
 
 const DAY = 86_400_000;
@@ -254,17 +255,23 @@ export const decide = (
 			const report = reportById(db, reportId);
 			if (!report || !mayDecide(report, adminId) || !actionsFor(report).includes(action))
 				return false;
-			// The second decision takes the place of the first one.
-			db.prepare('UPDATE user SET suspended_by = NULL WHERE suspended_by = ?').run(reportId);
-			db.prepare('UPDATE jam SET removed_by = NULL WHERE removed_by = ?').run(reportId);
-			db.prepare('DELETE FROM closed_place WHERE report_id = ?').run(reportId);
-			db.prepare(
-				'INSERT INTO decision (report_id, admin_id, action, explanation, created_at) VALUES (?, ?, ?, ?, ?)'
-			).run(reportId, adminId, action, explanation, now);
-			if (action === 'suspend') suspend(db, reportId, report.person!.id, now);
-			if (action === 'withdraw') withdraw(db, reportId, report.jam!.id);
-			if (action === 'remove')
-				db.prepare('UPDATE jam SET removed_by = ? WHERE id = ?').run(reportId, report.jam!.id);
+			const act = () => {
+				// The second decision takes the place of the first one.
+				db.prepare('UPDATE user SET suspended_by = NULL WHERE suspended_by = ?').run(reportId);
+				db.prepare('UPDATE jam SET removed_by = NULL WHERE removed_by = ?').run(reportId);
+				db.prepare('DELETE FROM closed_place WHERE report_id = ?').run(reportId);
+				db.prepare(
+					'INSERT INTO decision (report_id, admin_id, action, explanation, created_at) VALUES (?, ?, ?, ?, ?)'
+				).run(reportId, adminId, action, explanation, now);
+				if (action === 'suspend') suspend(db, reportId, report.person!.id, now);
+				if (action === 'withdraw') withdraw(db, reportId, report.jam!.id);
+				if (action === 'remove')
+					db.prepare('UPDATE jam SET removed_by = ? WHERE id = ?').run(reportId, report.jam!.id);
+			};
+			// Those who go to a jam taken down, or given back, are told of it. Of a venue that asked
+			// not to be listed, nobody is: its jam may go on.
+			if (report.jam?.kind === 'user') telling(db, report.jam.id, null, now, act);
+			else act();
 			return true;
 		})
 		.immediate();

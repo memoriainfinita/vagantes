@@ -4,7 +4,7 @@ import { publicOrigin } from './access.ts';
 import { db } from './db.ts';
 import { textOf } from './form.ts';
 import { clean } from './jam-form.ts';
-import { notify } from './notify.ts';
+import { postLetter } from './notices.ts';
 import { admins, appeal, type Report } from './reports.ts';
 
 /** What each side is told. Whoever was reported never learns by whom, nor what they wrote. */
@@ -33,6 +33,6 @@ export async function appealTyped(
 	if (!by || !text || !appeal(db(), id, by, text)) return false;
 	const origin = publicOrigin(event.url);
 	for (const admin of admins(db()))
-		notify(admin, (l) => l.reportWaiting(`${origin}/admin/reports/${id}`));
+		postLetter(db(), admin, 'reportWaiting', `${origin}/admin/reports/${id}`);
 	return true;
 }

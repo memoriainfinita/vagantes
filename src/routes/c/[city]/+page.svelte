@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import CityHead from '#lib/components/CityHead.svelte';
@@ -10,7 +11,7 @@
 	import { withParams } from '#lib/links.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m);
 	const byDate = $derived(data.filters.order === 'date');
@@ -37,7 +38,20 @@
 	</a>
 {/snippet}
 
-<CityHead city={data.city} measured={data.measured} />
+<CityHead city={data.city} measured={data.measured}>
+	<form method="POST" action="?/follow" {@attach enhance()}>
+		<button aria-pressed={data.following}>
+			{data.following ? m.notices.following : m.notices.followIt}
+		</button>
+	</form>
+</CityHead>
+<p class="said" role="status">
+	{#if form?.followed}
+		{m.notices.followed} <a href={resolve('/account/notices')}>{m.notices.choose}</a>
+	{:else if form?.tooMany}
+		{m.notices.tooMany}
+	{/if}
+</p>
 <Filters filters={data.filters} />
 <div class="modes">
 	<div class="segment" role="group" aria-label={m.order.label}>

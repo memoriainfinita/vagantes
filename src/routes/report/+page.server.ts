@@ -10,7 +10,7 @@ import { clean } from '#lib/server/jam-form.ts';
 import { getJam } from '#lib/server/jams.ts';
 import { network, reportsPerNetwork, reportsPerUser } from '#lib/server/limits.ts';
 import { getMusician } from '#lib/server/musicians.ts';
-import { notify } from '#lib/server/notify.ts';
+import { postLetter } from '#lib/server/notices.ts';
 import { admins, fileReport } from '#lib/server/reports.ts';
 import { readRoom, type Message } from '#lib/server/rooms.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -109,7 +109,7 @@ export const actions: Actions = {
 		if (user && typed.block && subject.personId) block(db(), user.id, subject.personId);
 		const origin = publicOrigin(event.url);
 		for (const admin of admins(db()))
-			notify(admin, (l) => l.reportWaiting(`${origin}/admin/reports/${filed.id}`));
+			postLetter(db(), admin, 'reportWaiting', `${origin}/admin/reports/${filed.id}`);
 		redirect(303, user ? '/reports?sent' : `/reports/${filed.code}?sent`);
 	}
 };

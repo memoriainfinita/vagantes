@@ -38,6 +38,8 @@ export default defineConfig({
 			ORIGIN: `http://localhost:${port}`,
 			DATABASE_FILE: 'data/e2e.db',
 			MAIL_DIR: 'data/e2e-mail',
+			// The tests stand in for the services that carry the notices.
+			PUSH_ORIGINS: 'http://127.0.0.1:4181 http://127.0.0.1:4182',
 			// Emails are limited by network, and each browser counts as one.
 			ADDRESS_HEADER: 'x-address'
 		}

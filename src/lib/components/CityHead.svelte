@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { cellOf, kmBetween } from '#lib/grid.ts';
@@ -8,8 +9,9 @@
 	let {
 		city,
 		measured,
-		onMap = false
-	}: { city: City; measured: boolean; onMap?: boolean } = $props();
+		onMap = false,
+		children
+	}: { city: City; measured: boolean; onMap?: boolean; children?: Snippet } = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m);
 	let problem = $state('');
@@ -52,6 +54,7 @@
 			{onMap ? m.nav.listing : m.nav.map}
 		</a>
 		<button type="button" onclick={measure}>{measured ? m.near.stop : m.near.use}</button>
+		{@render children?.()}
 		<a class="button" href={resolve('/cities')}>{m.cities.change}</a>
 		<a class="button primary" href={resolve('/c/[city]/new', { city: city.slug })}>
 			{m.form.create}

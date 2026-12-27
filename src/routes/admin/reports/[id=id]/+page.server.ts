@@ -6,7 +6,7 @@ import { db } from '#lib/server/db.ts';
 import { readData } from '#lib/server/editing.ts';
 import { textOf } from '#lib/server/form.ts';
 import { clean } from '#lib/server/jam-form.ts';
-import { notify } from '#lib/server/notify.ts';
+import { postLetter } from '#lib/server/notices.ts';
 import {
 	actionsFor,
 	attachedTo,
@@ -44,12 +44,10 @@ export const actions: Actions = {
 		if (!decide(db(), id, admin.id, action, explanation)) return fail(409, { typed, late: true });
 		const origin = publicOrigin(event.url);
 		for (const person of told(db(), id))
-			notify(person, (l) =>
-				l.decided({
-					reported: person.reported,
-					link: `${origin}/reports${person.code ? `/${person.code}` : ''}`
-				})
-			);
+			postLetter(db(), person, 'decided', {
+				reported: person.reported,
+				link: `${origin}/reports${person.code ? `/${person.code}` : ''}`
+			});
 		redirect(303, '/admin/reports');
 	}
 };

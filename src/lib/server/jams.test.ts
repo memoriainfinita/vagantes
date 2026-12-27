@@ -116,7 +116,9 @@ test('each date has its own seats, and later dates are written as time passes', 
 		(db.prepare('SELECT count(*) n FROM occurrence WHERE jam_id = ?').get(id) as { n: number }).n;
 	const before = count();
 	const first = getJam(db, id, undefined, null, NOW)!;
-	db.prepare(`INSERT INTO seat VALUES (?, 2, 'approved', 0)`).run(first.occurrenceId);
+	db.prepare(
+		`INSERT INTO seat (occurrence_id, user_id, status, created_at) VALUES (?, 2, 'approved', 0)`
+	).run(first.occurrenceId);
 	expect(getJam(db, id, '2027-01-15', null, NOW)?.status).toBe('full');
 	expect(getJam(db, id, '2027-01-22', null, NOW)).toMatchObject({ status: 'nearlyFull', taken: 1 });
 	await extendRecurring(db, NOW);
