@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3000
+      DATABASE_FILE: /data/vagantes.db
+      # Caddy writes the address of the visitor here.
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+    volumes:
+      - data:/data
+    # Chats that are open are told that it stops.
+    stop_grace_period: 40s
+
+  # The certificate is asked for and renewed by itself.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${ORIGIN} --to app:3000
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddy:/data
+
+volumes:
+  data:
+  caddy:

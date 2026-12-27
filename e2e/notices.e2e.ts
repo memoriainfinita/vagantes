@@ -156,7 +156,17 @@ test('the service worker shows what it receives and opens its page', async ({ br
 		return calls;
 	})()`);
 	expect(shown).toEqual([
-		['Ana', { body: 'Hola', tag: 'chat-1', lang: 'es', data: { path: '/chats/1' } }]
+		[
+			'Ana',
+			{
+				body: 'Hola',
+				tag: 'chat-1',
+				lang: 'es',
+				data: { path: '/chats/1' },
+				icon: '/icon-192.png',
+				badge: '/badge.png'
+			}
+		]
 	]);
 	await page.context().close();
 });

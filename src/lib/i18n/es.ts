@@ -502,6 +502,20 @@ export const es = {
 		mailSubject: (title: string) => `Aviso de Vagantes: ${title}`,
 		mailWhy: 'Para elegir qué avisos recibes, o recibirlos en un dispositivo en vez de por correo:'
 	},
+	offline: {
+		title: 'Sin conexión',
+		saved: (when: string) => `Estas son las jams a las que vas, como estaban el ${when}.`,
+		none: 'Cuando vayas a una jam, su dirección y su hora se podrán ver aquí sin conexión.',
+		again: 'Probar otra vez'
+	},
+	install: {
+		description: 'Jams para músicos, en cualquier ciudad.',
+		title: 'Instalar',
+		note: 'Se abre como una app más, y muestra las jams a las que vas aunque no haya conexión.',
+		byHand:
+			'Desde Compartir, elige «Añadir a pantalla de inicio». Hace falta para recibir avisos, y muestra las jams a las que vas aunque no haya conexión.',
+		do: 'Instalar Vagantes'
+	},
 	guests: {
 		title: 'Quién puede verla',
 		only: 'Solo las personas invitadas',
@@ -701,7 +715,8 @@ export const es = {
 			'Se borra ahora mismo y no se puede deshacer: tu perfil, tus fechas, tus plazas y lo que tienes guardado.',
 			'Tus jams se borran. Si alguien iba a alguna, la verá cancelada, sin descripción ni dirección, hasta que pase la fecha.',
 			'Tus chats y mensajes se borran también para los demás. Una denuncia sobre ti sin resolver se conserva hasta que se decida.',
-			'Lo que corregiste en jams de locales se queda, sin tu nombre.'
+			'Lo que corregiste en jams de locales se queda, sin tu nombre.',
+			'Las copias de seguridad, cifradas, se conservan dos semanas. Si hay que usar una, tu cuenta se vuelve a borrar.'
 		],
 		eraseConfirm: (email: string) => `Para confirmarlo, escribe tu correo: ${email}`,
 		eraseWrong: 'No es el correo de esta cuenta',

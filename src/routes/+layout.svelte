@@ -1,7 +1,9 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { app, listenForInstall } from '#lib/browser.svelte.ts';
 	import { createI18n, setI18n } from '#lib/i18n/index.ts';
 	import { LANGS, THEMES } from '#lib/keys.ts';
 	import type { LayoutProps } from './$types';
@@ -20,97 +22,112 @@
 				? ''
 				: `?back=${encodeURIComponent(page.url.pathname + page.url.search)}`)
 	);
+	/** Nothing else opens without a connection, so it links to nothing. */
+	const offline = $derived(page.route.id === '/offline');
+	const WALLS = { light: '#c9ccc6', dark: '#141617' };
+	onMount(() => {
+		app.started = true;
+		return listenForInstall();
+	});
 	const onMap = $derived(page.route.id === '/c/[city]/map');
 </script>
 
 <svelte:head>
-	<link rel="icon" href="data:," />
+	<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+	<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+	{#if data.theme === 'system'}
+		<meta name="theme-color" content={WALLS.light} media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content={WALLS.dark} media="(prefers-color-scheme: dark)" />
+	{:else}
+		<meta name="theme-color" content={WALLS[data.theme]} />
+	{/if}
 </svelte:head>
 
 <a class="skip" href="#main">{m.nav.skip}</a>
 <header class="top">
 	<a class="brand" href={resolve('/')}>Vagantes</a>
-	<nav aria-label={m.nav.label}>
-		{#if city}
-			<a
-				href={resolve('/c/[city]', { city })}
-				aria-current={page.route.id === '/c/[city]' ? 'page' : undefined}
-			>
-				{m.nav.listing}
-			</a>
-			<a
-				class="wide"
-				href={resolve('/c/[city]/map', { city })}
-				aria-current={onMap ? 'page' : undefined}
-			>
-				{m.nav.map}
-			</a>
-			{#if data.signedIn}
+	{#if !offline}<nav aria-label={m.nav.label}>
+			{#if city}
 				<a
-					href={resolve('/c/[city]/musicians', { city })}
-					aria-current={page.route.id === '/c/[city]/musicians' ? 'page' : undefined}
+					href={resolve('/c/[city]', { city })}
+					aria-current={page.route.id === '/c/[city]' ? 'page' : undefined}
 				>
-					{m.nav.musicians}
+					{m.nav.listing}
+				</a>
+				<a
+					class="wide"
+					href={resolve('/c/[city]/map', { city })}
+					aria-current={onMap ? 'page' : undefined}
+				>
+					{m.nav.map}
+				</a>
+				{#if data.signedIn}
+					<a
+						href={resolve('/c/[city]/musicians', { city })}
+						aria-current={page.route.id === '/c/[city]/musicians' ? 'page' : undefined}
+					>
+						{m.nav.musicians}
+					</a>
+				{/if}
+			{/if}
+			{#if data.signedIn}
+				<a href={resolve('/jams')} aria-current={page.route.id === '/jams' ? 'page' : undefined}>
+					{m.nav.mine}
+				</a>
+				<a
+					href={resolve('/chats')}
+					aria-current={page.route.id?.startsWith('/chats') ? 'page' : undefined}
+				>
+					<span class="counted">
+						{m.nav.chats}{#if data.unread}<span class="unread">
+								{data.unread}<span class="hidden">{m.chats.unreadChats(data.unread)}</span>
+							</span>{/if}
+					</span>
+				</a>
+				<a
+					href={resolve('/account')}
+					aria-current={page.route.id === '/account' ? 'page' : undefined}
+				>
+					{m.nav.account}
+				</a>
+			{:else}
+				<a href={signIn} aria-current={page.route.id === '/login' ? 'page' : undefined}>
+					{m.nav.signIn}
 				</a>
 			{/if}
-		{/if}
-		{#if data.signedIn}
-			<a href={resolve('/jams')} aria-current={page.route.id === '/jams' ? 'page' : undefined}>
-				{m.nav.mine}
-			</a>
-			<a
-				href={resolve('/chats')}
-				aria-current={page.route.id?.startsWith('/chats') ? 'page' : undefined}
-			>
-				<span class="counted">
-					{m.nav.chats}{#if data.unread}<span class="unread">
-							{data.unread}<span class="hidden">{m.chats.unreadChats(data.unread)}</span>
-						</span>{/if}
-				</span>
-			</a>
-			<a
-				href={resolve('/account')}
-				aria-current={page.route.id === '/account' ? 'page' : undefined}
-			>
-				{m.nav.account}
-			</a>
-		{:else}
-			<a href={signIn} aria-current={page.route.id === '/login' ? 'page' : undefined}>
-				{m.nav.signIn}
-			</a>
-		{/if}
-	</nav>
+		</nav>{/if}
 </header>
 <main id="main" tabindex="-1">
 	{@render children()}
 </main>
-<footer>
-	<form method="POST" action={resolve('/preferences')} data-sveltekit-reload>
-		<input type="hidden" name="back" value={page.url.pathname + page.url.search} />
-		<label>
-			<span>{m.settings.theme}</span><select
-				name="theme"
-				value={data.theme}
-				onchange={(e) => e.currentTarget.form?.requestSubmit()}
-			>
-				{#each THEMES as theme (theme)}<option value={theme}>
-						{m.settings.themes[theme]}
-					</option>{/each}
-			</select>
-		</label>
-		<label>
-			<span>{m.settings.language}</span><select
-				name="lang"
-				value={data.lang}
-				onchange={(e) => e.currentTarget.form?.requestSubmit()}
-			>
-				{#each LANGS as lang (lang)}<option value={lang}>{LANGUAGE_NAMES[lang]}</option>{/each}
-			</select>
-		</label>
-		<noscript><button>{m.settings.save}</button></noscript>
-	</form>
-	<p>
-		<a href="https://www.geonames.org" rel="noreferrer">{m.footer.cities}</a>
-		{#if data.sourceUrl}<a href={data.sourceUrl} rel="noreferrer">{m.footer.source}</a>{/if}
-	</p>
-</footer>
+{#if !offline}<footer>
+		<form method="POST" action={resolve('/preferences')} data-sveltekit-reload>
+			<input type="hidden" name="back" value={page.url.pathname + page.url.search} />
+			<label>
+				<span>{m.settings.theme}</span><select
+					name="theme"
+					value={data.theme}
+					onchange={(e) => e.currentTarget.form?.requestSubmit()}
+				>
+					{#each THEMES as theme (theme)}<option value={theme}>
+							{m.settings.themes[theme]}
+						</option>{/each}
+				</select>
+			</label>
+			<label>
+				<span>{m.settings.language}</span><select
+					name="lang"
+					value={data.lang}
+					onchange={(e) => e.currentTarget.form?.requestSubmit()}
+				>
+					{#each LANGS as lang (lang)}<option value={lang}>{LANGUAGE_NAMES[lang]}</option>{/each}
+				</select>
+			</label>
+			<noscript><button>{m.settings.save}</button></noscript>
+		</form>
+		<p>
+			<a href="https://www.geonames.org" rel="noreferrer">{m.footer.cities}</a>
+			{#if data.sourceUrl}<a href={data.sourceUrl} rel="noreferrer">{m.footer.source}</a>{/if}
+		</p>
+	</footer>{/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { refreshAll } from '$app/navigation';
+	import { isApplePhone } from '#lib/browser.svelte.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
 
 	/** `here`: the server sends them to this session. `key` is the one of the instance. */
@@ -21,10 +22,7 @@
 
 	onMount(async () => {
 		if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
-			const apple =
-				/iPhone|iPad/.test(navigator.userAgent) ||
-				(navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
-			can = apple ? 'home' : 'unsupported';
+			can = isApplePhone() ? 'home' : 'unsupported';
 			return;
 		}
 		receiving = Notification.permission === 'granted' && (await current()) !== null;

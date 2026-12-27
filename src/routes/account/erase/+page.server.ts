@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { dropSession, signedIn } from '#lib/server/access.ts';
 import { parseEmail } from '#lib/server/accounts.ts';
+import { noteErased } from '#lib/server/backup.ts';
 import { db } from '#lib/server/db.ts';
 import { textOf } from '#lib/server/form.ts';
 import { eraseAccount } from '#lib/server/leaving.ts';
@@ -14,6 +15,11 @@ export const actions: Actions = {
 		const { user } = signedIn(event);
 		if (parseEmail(textOf(await event.request.formData(), 'email')) !== user.email)
 			return fail(400, { wrong: true });
+		const copies = process.env.BACKUP_DIR;
+		if (copies)
+			await noteErased(copies, user.id).catch((error: unknown) =>
+				console.error('It could not be noted for the backups:', error)
+			);
 		eraseAccount(db(), user);
 		dropSession(event.cookies);
 		postLetter(db(), { email: user.email, lang: event.locals.lang }, 'erased');

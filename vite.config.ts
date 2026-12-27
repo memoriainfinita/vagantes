@@ -10,6 +10,8 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter(),
+			// The page without a connection is shown at any address.
+			paths: { relative: false },
 			csp: {
 				mode: 'nonce',
 				directives: {

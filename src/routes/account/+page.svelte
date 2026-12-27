@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import Field from '#lib/components/Field.svelte';
+	import InstallApp from '#lib/components/InstallApp.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import type { PageProps } from './$types';
 
@@ -49,6 +50,8 @@
 			<a class="button" href={resolve('/account/notices')}>{i18n.m.notices.choose}</a>
 		</div>
 	</section>
+
+	<InstallApp />
 
 	<section>
 		<h2>{m.email}</h2>

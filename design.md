@@ -132,7 +132,8 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 ### Datos
 
-- Copia diaria cifrada de la base de datos, con la restauración probada
+- Copia diaria de la base de datos, cifrada con `age` para una clave que no está en el servidor. Se guardan dos semanas
+- Al restaurar se vuelven a borrar las cuentas borradas después de la copia, y no se reenvían avisos antiguos
 - Géneros, instrumentos e idiomas se guardan como claves y se traducen al mostrarlos
 
 ### Privacidad que la app explica
@@ -142,6 +143,13 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 - Las peticiones del mapa van a OpenFreeMap a través de Cloudflare. No usa cookies ni guarda la IP en sus registros de acceso
 - Los avisos pasan cifrados por Apple, Google o Mozilla
 - En iPhone, los avisos requieren añadir la app a la pantalla de inicio
+
+### Instalación y sin conexión
+
+- Se instala desde el navegador. En iPhone y iPad, a mano desde Compartir
+- Sin conexión se abre una sola página: las próximas jams a las que se va o que se organizan, con dirección, hora y material
+- Esa página se renueva al usar la app, al apuntarse o dejar una jam y al llegar un aviso. Al salir de la cuenta se vacía
+- Si la sesión se cierra desde otro dispositivo, lo guardado se queda hasta que se abra la app con conexión
 
 ## Aspecto
 

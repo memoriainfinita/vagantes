@@ -1296,3 +1296,17 @@ dd {
 		grid-row: auto;
 	}
 }
+.offline {
+	display: grid;
+	gap: 1.25rem;
+	justify-items: start;
+}
+.offline .sheet {
+	width: 100%;
+}
+.offline h2 {
+	font: 400 clamp(2.5rem, 6vw, 4.5rem)/0.98 var(--display);
+	text-transform: uppercase;
+	padding: 0.75rem 0 1rem;
+	overflow-wrap: anywhere;
+}

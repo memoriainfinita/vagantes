@@ -48,6 +48,20 @@ test('filters, order and view', async ({ page }) => {
 	await expect(page.locator('.lines .jam')).toHaveCount(7);
 });
 
+test('a filter chosen before the page has finished loading', async ({ page }) => {
+	let release = () => {};
+	const chosen = new Promise<void>((done) => (release = done));
+	await page.route('**/_app/**/*.js', async (route) => {
+		await chosen;
+		await route.continue();
+	});
+	await page.goto('/c/lisboa-2267057', { waitUntil: 'commit' });
+	await page.getByLabel('Género').selectOption('jazz');
+	release();
+	await expect(page).toHaveURL(/genre=jazz/);
+	await expect(page.getByLabel('Género')).toHaveValue('jazz');
+});
+
 test('the exact address never reaches the browser when seats need approval', async ({ page }) => {
 	const secret = /Calle de ejemplo 40|38\.7171|9\.1664/;
 	const bodies: string[] = [];

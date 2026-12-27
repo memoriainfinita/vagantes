@@ -493,6 +493,20 @@ export const en: Messages = {
 		mailSubject: (title) => `Notice from Vagantes: ${title}`,
 		mailWhy: 'To choose which notices you get, or get them on a device instead of by email:'
 	},
+	offline: {
+		title: 'No connection',
+		saved: (when) => `These are the jams you go to, as they were on ${when}.`,
+		none: 'When you go to a jam, you will be able to see its address and time here without a connection.',
+		again: 'Try again'
+	},
+	install: {
+		description: 'Jams for musicians, in any city.',
+		title: 'Install',
+		note: 'It opens like any other app, and shows the jams you go to even without a connection.',
+		byHand:
+			'From Share, choose “Add to Home Screen”. It is needed to receive notices, and shows the jams you go to even without a connection.',
+		do: 'Install Vagantes'
+	},
 	guests: {
 		title: 'Who can see it',
 		only: 'Only the people invited',
@@ -692,7 +706,8 @@ export const en: Messages = {
 			'It is erased right now and cannot be undone: your profile, dates, seats and what you have saved.',
 			'Your jams are erased. If someone was going to one, they will see it cancelled, without description or address, until its date passes.',
 			'Your chats and messages are erased for others too. A report about you that is not resolved is kept until it is decided.',
-			'What you corrected in venue jams stays, without your name.'
+			'What you corrected in venue jams stays, without your name.',
+			'Backups, which are encrypted, are kept for two weeks. If one has to be used, your account is erased again.'
 		],
 		eraseConfirm: (email) => `To confirm, write your email: ${email}`,
 		eraseWrong: 'That is not the email of this account',

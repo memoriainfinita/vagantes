@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { app } from '#lib/browser.svelte.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { withParams } from '#lib/links.ts';
 
@@ -27,6 +30,25 @@
 			replace: true
 		});
 	}
+
+	// Something may have been chosen while the page was still loading.
+	const early = untrack(() =>
+		browser && !app.started
+			? filters.flatMap((filter) => {
+					const select = document.querySelector<HTMLSelectElement>(
+						`#filters select[name=${filter.name}]`
+					);
+					return select && select.value !== filter.value ? [{ filter, value: select.value }] : [];
+				})
+			: []
+	);
+	onMount(() => {
+		if (!early.length) return;
+		const params: Record<string, string | null> = {};
+		for (const { filter, value } of early)
+			params[filter.name] = value === filter.usual ? null : value;
+		void goto(withParams(page.url, params), { reset: false, replace: true });
+	});
 </script>
 
 <div class="filter-box">
@@ -39,7 +61,8 @@
 	>
 		{active ? m.count(active) : m.title}
 	</button>
-	<form id="filters" class={['filters', { open }]} aria-label={m.title}>
+	<!-- Otherwise some browsers bring back what was chosen in another visit. -->
+	<form id="filters" autocomplete="off" class={['filters', { open }]} aria-label={m.title}>
 		{#each Object.entries(kept) as [name, value] (name)}
 			<input type="hidden" {name} {value} />
 		{/each}

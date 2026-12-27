@@ -3,6 +3,7 @@ import { building, dev } from '$app/env';
 import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
 import { dropSession, sessionToken, setSession } from '#lib/server/access.ts';
 import { cleanAccounts, readSession, setLang } from '#lib/server/accounts.ts';
+import { startBackups } from '#lib/server/backup.ts';
 import { closeDb, db } from '#lib/server/db.ts';
 import { startDelivery } from '#lib/server/delivery.ts';
 import { extendRecurring } from '#lib/server/jams.ts';
@@ -29,6 +30,7 @@ export function init() {
 	};
 	clean();
 	setInterval(clean, 3_600_000).unref();
+	startBackups(db);
 	// Notices are written without a request to take the address from.
 	const origin = process.env.ORIGIN || (dev ? 'http://localhost:5173' : '');
 	if (!origin)
