@@ -38,6 +38,19 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 - Los avisos pasan cifrados por Apple, Google o Mozilla
 - En iPhone, los avisos requieren añadir la app a la pantalla de inicio
 
+## Aspecto
+
+Referencia: `maqueta/`, que se abre con `python maqueta/servir.py`.
+
+- Carteles de papel pegados en la pared. El primer género da el color
+- Cada plaza es una tira que se arranca. El número de plazas va también escrito
+- Dos vistas de la cartelera: carteles y líneas. Se recuerda la elegida
+- Claro, oscuro o como el sistema. En oscuro, los mismos carteles con menos luz
+- Los músicos son anuncios de papel sin color, con el instrumento por titular. Las fechas de paso van en una franja
+- League Gothic para títulos y Archivo para texto, servidas por la propia app
+- En móvil, navegación abajo y filtros plegados
+- Al crear una jam o editar el perfil, el resultado se ve al lado mientras se escribe
+
 ## Pruebas
 
 En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
@@ -54,6 +67,5 @@ En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
 
 ## Pendiente
 
-- [PENDIENTE: aspecto, con maqueta de cartelera, ficha de jam y mapa]
 - [PENDIENTE: proveedor de correo, antes de abrir el registro]
 - [PENDIENTE: OpenFreeMap puede cerrar sin aviso; elegir reserva]

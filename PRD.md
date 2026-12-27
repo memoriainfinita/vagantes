@@ -38,14 +38,14 @@ Dos orígenes:
 | Ya existente en un bar o local | Cualquiera que la conozca |
 
 - Una jam puede ser periódica («todos los jueves»)
-- Al crearla: título, descripción, fecha, ubicación, géneros, plazas, instrumentos necesarios y visibilidad, pública o por lista compartida
+- Al crearla: título, descripción, fecha, ubicación, géneros, plazas, instrumentos necesarios y visibilidad: pública, o solo para las personas que elija quien la crea
 - Unirse directamente si es abierta, o pedir plaza
 - Quien organiza puede exigir aprobación; entonces la dirección exacta solo la ve quien ha sido aprobado
 - Una jam puede ser improvisada: empieza al momento y se retira sola al terminar. Usa la misma ficha, filtros y aprobación que las demás
 
 ### Jams de locales
 
-- Cualquiera con cuenta las confirma y corrige
+- Cualquiera con cuenta las confirma y corrige. Corregirla cuenta como confirmarla
 - La fecha de la última confirmación está a la vista y se renueva con un toque
 - A los 3 meses sin confirmar pasa a «sin confirmar»; a los 6 sale de la cartelera
 - No se borra: una confirmación la recupera
@@ -71,6 +71,7 @@ Dos orígenes:
 
 - Ubicación aproximada por defecto: ciudad o punto de alrededor de 1 km. La precisa es opcional
 - Bloquear, silenciar y denunciar
+- Al bloquear a alguien desaparecen también sus jams y sus mensajes en los grupos
 - Límites a cuentas nuevas, iguales para todos y a la vista
 - Bloquear actúa al instante; denunciar no castiga por sí solo
 - Las denuncias las atienden el autor y alguien de confianza que nombre. Cada decisión se explica y se puede recurrir

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Vagantes: maqueta</title>
+<link rel="stylesheet" href="maqueta.css">
+</head>
+<body>
+<div class="barra-maqueta" role="group" aria-label="Aspecto">
+  <span>Maqueta. Jams y personas inventadas</span>
+  <button data-tema-poner="claro">Claro</button>
+  <button data-tema-poner="oscuro">Oscuro</button>
+</div>
+<header class="cabecera">
+  <a class="marca" href="#">Vagantes</a>
+  <nav aria-label="Principal">
+    <a href="#" data-nav="lista">Cartelera</a>
+    <a href="#mapa" data-nav="mapa">Mapa</a>
+    <a href="#musicos" data-nav="musicos">Músicos</a>
+    <a href="#chats" data-nav="chats">Chats</a>
+    <a href="#perfil" data-nav="perfil">Perfil</a>
+  </nav>
+  <a class="boton principal crear" href="#crear">Crear jam</a>
+</header>
+<main id="vista" tabindex="-1"></main>
+<p id="aviso" role="status"></p>
+<script src="datos.js"></script>
+<script src="maqueta.js"></script>
+<script src="pantallas.js"></script>
+</body>
+</html>
