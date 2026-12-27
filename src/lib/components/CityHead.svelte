@@ -43,6 +43,9 @@
 	<div class="buttons">
 		<button type="button" onclick={measure}>{measured ? m.near.stop : m.near.use}</button>
 		<a class="button" href={resolve('/cities')}>{m.cities.change}</a>
+		<a class="button primary" href={resolve('/c/[city]/new', { city: city.slug })}>
+			{m.form.create}
+		</a>
 	</div>
 </div>
 <p class="problem" role="status">{problem}</p>

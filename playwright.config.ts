@@ -14,6 +14,7 @@ export default defineConfig({
 			name: 'chrome',
 			use: {
 				...devices['Desktop Chrome'],
+				extraHTTPHeaders: { 'x-address': '192.0.2.1' },
 				channel: 'chrome',
 				launchOptions: {
 					args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
@@ -24,6 +25,7 @@ export default defineConfig({
 			name: 'firefox',
 			use: {
 				...devices['Desktop Firefox'],
+				extraHTTPHeaders: { 'x-address': '198.51.100.1' },
 				launchOptions: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } }
 			}
 		}
@@ -35,7 +37,9 @@ export default defineConfig({
 			PORT: String(port),
 			ORIGIN: `http://localhost:${port}`,
 			DATABASE_FILE: 'data/e2e.db',
-			MAIL_DIR: 'data/e2e-mail'
+			MAIL_DIR: 'data/e2e-mail',
+			// Emails are limited by network, and each browser counts as one.
+			ADDRESS_HEADER: 'x-address'
 		}
 	}
 });

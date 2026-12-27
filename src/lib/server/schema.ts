@@ -143,5 +143,63 @@ CREATE TABLE challenge (
 	back TEXT NOT NULL,
 	expires_at INTEGER NOT NULL
 ) STRICT;
+`,
+	`
+-- After this date a recurring jam has no more: it was cancelled as a whole.
+ALTER TABLE jam ADD COLUMN last_date TEXT;
+-- The one that stays when two entries turn out to be the same venue jam.
+ALTER TABLE jam ADD COLUMN merged_into INTEGER REFERENCES jam(id);
+CREATE INDEX jam_by_organizer ON jam(organizer_id);
+
+-- Changed by itself, so changes to the whole jam leave its time alone.
+ALTER TABLE occurrence ADD COLUMN moved INTEGER NOT NULL DEFAULT 0 CHECK (moved IN (0, 1));
+
+CREATE TABLE seat_new (
+	occurrence_id INTEGER NOT NULL REFERENCES occurrence(id) ON DELETE CASCADE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	status TEXT NOT NULL CHECK (status IN ('requested', 'approved', 'declined')),
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (occurrence_id, user_id)
+) STRICT, WITHOUT ROWID;
+INSERT INTO seat_new SELECT occurrence_id, user_id, status, created_at FROM seat;
+DROP TABLE seat;
+ALTER TABLE seat_new RENAME TO seat;
+CREATE INDEX seat_by_user ON seat(user_id);
+
+-- Approved once by whoever organises, so not asked again for other dates.
+CREATE TABLE trusted (
+	jam_id INTEGER NOT NULL REFERENCES jam(id) ON DELETE CASCADE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	PRIMARY KEY (jam_id, user_id)
+) STRICT, WITHOUT ROWID;
+
+CREATE TABLE saved (
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	jam_id INTEGER NOT NULL REFERENCES jam(id) ON DELETE CASCADE,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (user_id, jam_id)
+) STRICT, WITHOUT ROWID;
+
+-- Someone says that a venue jam no longer exists. Those of new accounts do not count to hide it.
+CREATE TABLE doubt (
+	jam_id INTEGER NOT NULL REFERENCES jam(id) ON DELETE CASCADE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	counts INTEGER NOT NULL CHECK (counts IN (0, 1)),
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (jam_id, user_id)
+) STRICT, WITHOUT ROWID;
+
+-- History of venue jams. 'before' is what is needed to undo it, in JSON.
+CREATE TABLE revision (
+	id INTEGER PRIMARY KEY,
+	jam_id INTEGER NOT NULL REFERENCES jam(id) ON DELETE CASCADE,
+	user_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	kind TEXT NOT NULL CHECK (kind IN ('created', 'edited', 'date', 'merged', 'separated')),
+	fields TEXT NOT NULL,
+	before TEXT,
+	created_at INTEGER NOT NULL
+) STRICT;
+CREATE INDEX revision_by_jam ON revision(jam_id, id);
+CREATE INDEX revision_by_user ON revision(user_id, created_at);
 `
 ];

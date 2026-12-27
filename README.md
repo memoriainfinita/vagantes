@@ -2,7 +2,8 @@
 
 Listings of music jams in any city. Free, without telemetry, and made to be self-hosted.
 
-In development: for now it shows jams and has accounts, but jams cannot be created yet.
+In development: jams can be published, joined and corrected. Profiles, chat and notifications are
+not there yet.
 
 ## Development
 

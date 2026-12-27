@@ -64,6 +64,10 @@ export function welcome({ cookies }: RequestEvent, confirmed: Confirmed): never 
 }
 
 export function signedIn({ locals, url }: RequestEvent): { user: User; sessionId: number } {
-	if (!locals.session) redirect(303, `/login?back=${encodeURIComponent(url.pathname)}`);
-	return locals.session;
+	if (locals.session) return locals.session;
+	const back = new URL(url);
+	// The name of a form action, which is not an address to go back to.
+	for (const name of [...back.searchParams.keys()])
+		if (name.startsWith('/')) back.searchParams.delete(name);
+	redirect(303, `/login?back=${encodeURIComponent(back.pathname + back.search)}`);
 }

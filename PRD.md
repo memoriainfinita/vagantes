@@ -84,7 +84,7 @@ Dos orígenes:
 - Bloquear, silenciar y denunciar
 - Al bloquear a alguien desaparecen también sus jams y sus mensajes en los grupos, y sale de las jams de quien bloquea. Una jam pública la sigue viendo cualquiera, y la app lo dice
 - Denunciar se puede sin cuenta
-- Límites a cuentas nuevas, iguales para todos y a la vista
+- Límites a cuentas nuevas, iguales para todos y a la vista: durante el primer mes, tres jams propias activas a la vez y tres de locales por semana. Unirse no tiene límite
 - Bloquear actúa al instante; denunciar no castiga por sí solo
 - Las denuncias las atienden el autor y alguien de confianza que nombre. Cada decisión se explica y se puede recurrir; el recurso lo revisa la otra persona
 - Registro solo por invitación hasta que haya quien atienda las denuncias; la cartelera es visible desde el principio

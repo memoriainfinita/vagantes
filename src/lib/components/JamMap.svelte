@@ -1,74 +1,45 @@
 <script lang="ts">
-	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
 	import type { GeoJSONSource, Map as GlMap, Marker } from 'maplibre-gl';
-	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { jamPath } from '#lib/links.ts';
+	import { openMap, type Gl, type MapStyles } from '#lib/map.ts';
 	import type { JamCard } from '#lib/server/jams.ts';
 
 	interface Props {
 		jams: JamCard[];
 		center: { lat: number; lon: number };
 		zoom: number;
-		styles: { light: string; dark: string };
+		styles: MapStyles;
 	}
 	let { jams, center, zoom, styles }: Props = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m);
 	let box: HTMLDivElement;
 	let status = $state<'loading' | 'ready' | 'failed'>('loading');
-	let gl = $state.raw<typeof import('maplibre-gl')>();
+	let gl = $state.raw<Gl>();
 	let map = $state.raw<GlMap>();
 	/** Counts styles loaded: each one starts without our layer. */
 	let styled = $state(0);
 
-	onMount(() => {
-		let gone = false;
-		const dark = matchMedia('(prefers-color-scheme: dark)');
-		const style = () => {
-			const { theme } = document.documentElement.dataset;
-			return theme === 'dark' || (theme !== 'light' && dark.matches) ? styles.dark : styles.light;
-		};
-		const restyle = () => map?.setStyle(style());
-		const start = async () => {
-			const lib = await import('maplibre-gl');
-			if (gone) return;
-			lib.setWorkerUrl(workerUrl);
-			const created = new lib.Map({
-				container: box,
-				style: style(),
-				center: [center.lon, center.lat],
-				zoom,
-				attributionControl: { compact: false },
-				locale: {
-					'Map.Title': m.map.region,
-					'NavigationControl.ZoomIn': m.map.zoomIn,
-					'NavigationControl.ZoomOut': m.map.zoomOut
-				}
-			});
-			created.addControl(new lib.NavigationControl({ showCompass: false }), 'top-right');
-			created.on('style.load', () => {
+	onMount(() =>
+		openMap(box, {
+			center,
+			zoom,
+			styles,
+			text: m.map,
+			label: m.map.region,
+			created(lib, created) {
+				gl = lib;
+				map = created;
+			},
+			styled() {
 				status = 'ready';
 				styled++;
-			});
-			created.on('error', () => {
-				if (status === 'loading') status = 'failed';
-			});
-			gl = lib;
-			map = created;
-			dark.addEventListener('change', restyle);
-		};
-		start().catch((error: unknown) => {
-			console.error(error);
-			status = 'failed';
-		});
-		return () => {
-			gone = true;
-			dark.removeEventListener('change', restyle);
-			map?.remove();
-		};
-	});
+			},
+			failed: () => (status = 'failed')
+		})
+	);
 
 	const ring = (c: NonNullable<JamCard['cell']>) => [
 		[c.west, c.south],

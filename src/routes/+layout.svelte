@@ -43,6 +43,9 @@
 			</a>
 		{/if}
 		{#if data.signedIn}
+			<a href={resolve('/jams')} aria-current={page.route.id === '/jams' ? 'page' : undefined}>
+				{m.nav.mine}
+			</a>
 			<a
 				href={resolve('/account')}
 				aria-current={page.route.id === '/account' ? 'page' : undefined}

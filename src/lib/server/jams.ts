@@ -13,7 +13,7 @@ const DEFAULT_LENGTH = 3 * 3_600_000;
 const DAYS_AHEAD = 45;
 export const PAGE_SIZE = 60;
 
-export type Status = 'open' | 'nearlyFull' | 'full' | 'unconfirmed';
+export type Status = 'open' | 'nearlyFull' | 'full' | 'unconfirmed' | 'cancelled';
 
 export interface JamCard {
 	id: number;
@@ -39,6 +39,14 @@ export interface JamCard {
 	cell: Cell | null;
 }
 
+/** What someone is in a jam. Null when nothing, or without an account. */
+export type Role = 'organizer' | 'approved' | 'requested' | 'declined' | null;
+
+export interface Person {
+	id: number;
+	name: string;
+}
+
 export interface JamDetail extends Omit<JamCard, 'km'> {
 	cityId: number;
 	description: string;
@@ -49,11 +57,23 @@ export interface JamDetail extends Omit<JamCard, 'km'> {
 	/** Null when the address needs an approved seat. */
 	address: string | null;
 	confirmedAt: number | null;
-	doubts: number;
+	/** Someone says that it no longer exists. */
+	doubted: boolean;
 	hidden: boolean;
 	cancelled: boolean;
 	past: boolean;
+	/** Cancelled as a whole: no more dates will come. */
+	ended: boolean;
+	approval: boolean;
 	otherDates: string[];
+	role: Role;
+	/** Already approved for another date, so joining does not need it again. */
+	trusted: boolean;
+	saved: boolean;
+	/** Null without an account: then only how many go is shown. */
+	people: { organizer: Person | null; going: Person[] } | null;
+	/** Only for whoever organises. */
+	requests: Person[];
 }
 
 export interface Filters {
@@ -66,7 +86,7 @@ export interface Filters {
 	page: number;
 }
 
-interface Row {
+export interface Row {
 	id: number;
 	occurrenceId: number;
 	kind: 'user' | 'venue';
@@ -84,21 +104,23 @@ interface Row {
 	public_lat: number;
 	public_lon: number;
 	taken: number;
+	cancelled: number;
 }
 
 // Never the exact point or the address: whoever adds them must check for an approved seat.
-const PUBLIC_COLUMNS = `j.id, o.id AS occurrenceId, j.kind, j.title, j.area, o.series_date AS seriesDate, o.starts, o.ends, o.starts_at, o.ends_at,
-	j.recurrence, j.capacity, j.approval, j.confirmed_at, j.public_lat, j.public_lon,
+export const PUBLIC_COLUMNS = `j.id, o.id AS occurrenceId, j.kind, j.title, j.area, o.series_date AS seriesDate, o.starts, o.ends, o.starts_at, o.ends_at,
+	o.cancelled, j.recurrence, j.capacity, j.approval, j.confirmed_at, j.public_lat, j.public_lon,
 	(SELECT count(*) FROM seat s WHERE s.occurrence_id = o.id AND s.status = 'approved') AS taken`;
 
 function statusOf(row: Row, now: number): Status {
+	if (row.cancelled) return 'cancelled';
 	if (row.confirmed_at !== null && row.confirmed_at < now - UNCONFIRMED_AFTER) return 'unconfirmed';
 	if (row.capacity === null) return 'open';
 	const free = row.capacity - row.taken;
 	return free <= 0 ? 'full' : free === 1 ? 'nearlyFull' : 'open';
 }
 
-function tagsOf(db: Db, id: number) {
+export function tagsOf(db: Db, id: number) {
 	const tags: Record<string, string[]> = { genre: [], need: [], language: [], equipment: [] };
 	const rows = db
 		.prepare<[number], { kind: string; key: string }>(
@@ -109,7 +131,7 @@ function tagsOf(db: Db, id: number) {
 	return tags;
 }
 
-function toCard(db: Db, row: Row, now: number): Omit<JamCard, 'km'> {
+export function toCard(db: Db, row: Row, now: number): Omit<JamCard, 'km'> {
 	const tags = tagsOf(db, row.id);
 	return {
 		id: row.id,
@@ -165,7 +187,7 @@ export function listJams(
 		FROM jam_geo g CROSS JOIN jam j ON j.id = g.id CROSS JOIN occurrence o ON o.jam_id = j.id
 		WHERE g.north >= ? AND g.south <= ? AND g.east >= ? AND g.west <= ?
 			AND o.ends_at > ? AND o.starts >= ? AND o.starts < ? AND o.cancelled = 0
-			AND j.visibility = 'public'
+			AND j.visibility = 'public' AND j.merged_into IS NULL
 			AND (j.kind = 'user' OR (j.confirmed_at > ? AND j.doubts < ?))
 			${conditions.map((c) => `AND ${c}`).join(' ')}`
 	);
@@ -203,30 +225,56 @@ export function listJams(
 	return { jams, total: found.length, pages: Math.ceil(found.length / PAGE_SIZE), today };
 }
 
-/** Undefined when it does not exist or the person may not know that it does. */
-export function getJam(db: Db, id: number, date?: string, now = Date.now()): JamDetail | undefined {
+/** Undefined when it does not exist or the viewer may not know that it does. */
+export function getJam(
+	db: Db,
+	id: number,
+	date: string | undefined,
+	viewer: number | null,
+	now = Date.now()
+): JamDetail | undefined {
 	const row = db
 		.prepare<
-			[number, string | null, string | null, number, string | null, number],
+			unknown[],
 			Row & {
 				city_id: number;
+				organizer_id: number | null;
 				description: string;
 				level: Level | 'all';
 				cost: Cost;
 				doubts: number;
-				cancelled: number;
+				doubted: number;
+				last_date: string | null;
+				seat: 'approved' | 'requested' | 'declined' | null;
+				trusted: number;
+				saved: number;
 				address: string | null;
 			}
 		>(
-			`SELECT ${PUBLIC_COLUMNS}, j.city_id, j.description, j.level, j.cost, j.doubts, o.cancelled,
-				CASE WHEN j.approval = 0 THEN j.address END AS address
+			`SELECT ${PUBLIC_COLUMNS}, j.city_id, j.organizer_id, j.description, j.level, j.cost, j.doubts, j.last_date,
+				EXISTS (SELECT 1 FROM doubt WHERE jam_id = j.id) AS doubted,
+				EXISTS (SELECT 1 FROM trusted WHERE jam_id = j.id AND user_id = @viewer) AS trusted,
+				EXISTS (SELECT 1 FROM saved WHERE jam_id = j.id AND user_id = @viewer) AS saved,
+				mine.status AS seat,
+				CASE WHEN j.approval = 0 OR j.organizer_id = @viewer OR mine.status = 'approved' THEN j.address END AS address
 			FROM jam j JOIN occurrence o ON o.jam_id = j.id
-			WHERE j.id = ? AND j.visibility = 'public' AND (? IS NULL OR o.series_date = ?)
-			ORDER BY (o.ends_at > ? AND (o.cancelled = 0 OR ? IS NOT NULL)) DESC, abs(o.starts_at - ?) LIMIT 1`
+				LEFT JOIN seat mine ON mine.occurrence_id = o.id AND mine.user_id = @viewer
+			WHERE j.id = @id AND j.merged_into IS NULL AND (@date IS NULL OR o.series_date = @date)
+				AND (j.visibility = 'public' OR j.organizer_id = @viewer OR mine.status = 'approved')
+			ORDER BY (o.ends_at > @now AND (o.cancelled = 0 OR @date IS NOT NULL)) DESC, abs(o.starts_at - @now) LIMIT 1`
 		)
-		.get(id, date ?? null, date ?? null, now, date ?? null, now);
+		.get({ id, date: date ?? null, viewer, now });
 	if (!row) return undefined;
 	const tags = tagsOf(db, id);
+	const organizes = viewer !== null && row.organizer_id === viewer;
+	const withSeat = (status: 'approved' | 'requested') =>
+		db
+			.prepare<[number, string], Person>(
+				`SELECT user.id, user.name FROM seat JOIN user ON user.id = user_id
+				WHERE occurrence_id = ? AND status = ? ORDER BY seat.created_at, user.id`
+			)
+			.all(row.occurrenceId, status);
+	const going = viewer !== null && row.kind === 'user' ? withSeat('approved') : null;
 	return {
 		...toCard(db, row, now),
 		cityId: row.city_id,
@@ -237,20 +285,42 @@ export function getJam(db: Db, id: number, date?: string, now = Date.now()): Jam
 		equipment: tags.equipment as Equipment[],
 		address: row.address,
 		confirmedAt: row.confirmed_at,
-		doubts: row.doubts,
+		doubted: row.doubted === 1,
 		hidden:
 			row.confirmed_at !== null &&
 			(row.confirmed_at <= now - HIDDEN_AFTER || row.doubts >= DOUBTS_TO_HIDE),
 		cancelled: row.cancelled === 1,
 		past: row.ends_at <= now,
+		ended: row.last_date !== null,
+		approval: row.approval === 1,
 		otherDates: db
 			.prepare<[number, number, number], { series_date: string }>(
 				`SELECT series_date FROM occurrence WHERE jam_id = ? AND ends_at > ? AND id <> ? AND cancelled = 0
 				ORDER BY starts_at LIMIT 4`
 			)
 			.all(id, now, row.occurrenceId)
-			.map((o) => o.series_date)
+			.map((o) => o.series_date),
+		role: organizes ? 'organizer' : row.seat,
+		trusted: row.trusted === 1,
+		saved: row.saved === 1,
+		people: going && {
+			organizer: going.find((p) => p.id === row.organizer_id) ?? null,
+			going: going.filter((p) => p.id !== row.organizer_id)
+		},
+		requests: organizes ? withSeat('requested') : []
 	};
+}
+
+/** Where the entry of a merged jam leads now. */
+export function mergedInto(db: Db, id: number): number | undefined {
+	return db
+		.prepare<[number], { id: number }>(
+			`WITH RECURSIVE step(id, next) AS (
+				SELECT id, merged_into FROM jam WHERE id = ?
+				UNION SELECT jam.id, jam.merged_into FROM step JOIN jam ON jam.id = step.next
+			) SELECT id FROM step WHERE next IS NULL AND (SELECT count(*) FROM step) > 1`
+		)
+		.get(id)?.id;
 }
 
 export interface NewJam {
@@ -267,16 +337,33 @@ export interface NewJam {
 	visibility?: 'public' | 'list';
 	level?: Level | 'all';
 	cost?: Cost;
-	capacity?: number;
+	capacity?: number | null;
 	/** Local date and time of the first one. */
 	starts: string;
-	endTime?: string;
-	recurrence?: Recurrence;
+	endTime?: string | null;
+	recurrence?: Recurrence | null;
 	confirmedAt?: number;
 	genres: Genre[];
 	needs?: Instrument[];
 	languages?: string[];
 	equipment?: Equipment[];
+}
+
+export function writeTags(
+	db: Db,
+	id: number,
+	{
+		genres,
+		needs = [],
+		languages = [],
+		equipment = []
+	}: Pick<NewJam, 'genres' | 'needs' | 'languages' | 'equipment'>
+) {
+	db.prepare('DELETE FROM jam_tag WHERE jam_id = ?').run(id);
+	const tag = db.prepare('INSERT INTO jam_tag VALUES (?, ?, ?, ?)');
+	const tags = { genre: genres, need: needs, language: languages, equipment };
+	for (const [kind, keys] of Object.entries(tags))
+		keys.forEach((key, i) => tag.run(id, kind, key, i));
 }
 
 export function createJam(db: Db, jam: NewJam, now = Date.now()): number {
@@ -314,55 +401,115 @@ export function createJam(db: Db, jam: NewJam, now = Date.now()): number {
 					now
 				).lastInsertRowid
 		);
-		const tag = db.prepare('INSERT INTO jam_tag VALUES (?, ?, ?, ?)');
-		const tags = {
-			genre: jam.genres,
-			need: jam.needs,
-			language: jam.languages,
-			equipment: jam.equipment
-		};
-		for (const [kind, keys] of Object.entries(tags))
-			(keys ?? []).forEach((key, i) => tag.run(id, kind, key, i));
+		writeTags(db, id, jam);
 		writeDates(db, id, now);
 		return id;
 	})();
 }
 
-/** Writes the missing dates of a jam. Dates already written are left as they are. */
-function writeDates(db: Db, jamId: number, now: number) {
-	const jam = db
-		.prepare<
-			[number],
-			{
-				first_start: string;
-				end_time: string | null;
-				recurrence: Recurrence | null;
-				tz: string;
-				organizer_id: number | null;
-			}
-		>(
-			`SELECT first_start, end_time, recurrence, organizer_id, c.tz FROM jam JOIN city c ON c.id = city_id WHERE jam.id = ?`
+interface Series {
+	first_start: string;
+	end_time: string | null;
+	recurrence: Recurrence | null;
+	last_date: string | null;
+	organizer_id: number | null;
+	tz: string;
+}
+const seriesOf = (db: Db, jamId: number) =>
+	db
+		.prepare<[number], Series>(
+			`SELECT first_start, end_time, recurrence, last_date, organizer_id, c.tz
+			FROM jam JOIN city c ON c.id = city_id WHERE jam.id = ?`
 		)
 		.get(jamId)!;
-	const [first, time] = jam.first_start.split('T');
-	const today = localNow(jam.tz, now).slice(0, 10);
+
+function datesFor(series: Series, now: number): string[] {
+	const first = series.first_start.slice(0, 10);
+	if (!series.recurrence) return [first];
+	const today = localNow(series.tz, now).slice(0, 10);
 	// From yesterday: one that began last night may still be going.
-	const dates = jam.recurrence
-		? datesOf(first, jam.recurrence, addDays(today, -1), addDays(today, DAYS_AHEAD))
-		: [first];
+	const until = addDays(today, DAYS_AHEAD);
+	const last = series.last_date !== null && series.last_date < until ? series.last_date : until;
+	return datesOf(first, series.recurrence, addDays(today, -1), last);
+}
+
+/** Local and absolute times of one date. */
+export function timesOf(starts: string, endTime: string | null, tz: string) {
+	const ends = endTime && endOf(starts, endTime);
+	const startsAt = toInstant(starts, tz);
+	return { starts, ends, startsAt, endsAt: ends ? toInstant(ends, tz) : startsAt + DEFAULT_LENGTH };
+}
+
+/** Writes the missing dates of a jam. Dates already written are left as they are. */
+function writeDates(db: Db, jamId: number, now: number) {
+	const series = seriesOf(db, jamId);
 	const insert = db.prepare(
 		`INSERT INTO occurrence (jam_id, series_date, starts, ends, starts_at, ends_at)
 		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
 	);
 	const seat = db.prepare(`INSERT OR IGNORE INTO seat VALUES (?, ?, 'approved', ?)`);
-	for (const date of dates) {
-		const starts = `${date}T${time}`;
-		const ends = jam.end_time && endOf(starts, jam.end_time);
-		const startsAt = toInstant(starts, jam.tz);
-		const endsAt = ends ? toInstant(ends, jam.tz) : startsAt + DEFAULT_LENGTH;
-		const { changes, lastInsertRowid } = insert.run(jamId, date, starts, ends, startsAt, endsAt);
-		if (changes && jam.organizer_id !== null) seat.run(lastInsertRowid, jam.organizer_id, now);
+	for (const date of datesFor(series, now)) {
+		const t = timesOf(date + series.first_start.slice(10), series.end_time, series.tz);
+		const { changes, lastInsertRowid } = insert.run(
+			jamId,
+			date,
+			t.starts,
+			t.ends,
+			t.startsAt,
+			t.endsAt
+		);
+		if (changes && series.organizer_id !== null)
+			seat.run(lastInsertRowid, series.organizer_id, now);
 	}
+}
+
+/**
+ * Applies a new schedule to the dates to come. The past stays, and so do dates changed by
+ * themselves. Dates that no longer fit are cancelled if someone else was going.
+ */
+export function rewriteDates(db: Db, jamId: number, previousFirst: string, now: number) {
+	const series = seriesOf(db, jamId);
+	const wanted = new Set(datesFor(series, now));
+	const move = db.prepare(
+		`UPDATE occurrence SET series_date = ?, starts = ?, ends = ?, starts_at = ?, ends_at = ? WHERE id = ?`
+	);
+	const time = series.first_start.slice(10);
+	const rows = db
+		.prepare<
+			[number],
+			{
+				id: number;
+				date: string;
+				moved: number;
+				starts_at: number;
+				ends_at: number;
+				others: number;
+			}
+		>(
+			`SELECT id, series_date AS date, moved, starts_at, ends_at, EXISTS (
+				SELECT 1 FROM seat JOIN jam ON jam.id = jam_id
+				WHERE occurrence_id = occurrence.id AND status <> 'declined' AND user_id <> organizer_id
+			) AS others FROM occurrence WHERE jam_id = ?`
+		)
+		.all(jamId);
+	const single = series.recurrence ? undefined : series.first_start.slice(0, 10);
+	for (const row of rows) {
+		// A jam with one date can be changed while it goes on; the rest, before they start.
+		if ((single === undefined ? row.starts_at : row.ends_at) <= now) continue;
+		// Its only date moves with the people who were going.
+		const target =
+			single !== undefined && row.date === previousFirst && !rows.some((r) => r.date === single)
+				? single
+				: row.date;
+		if (wanted.has(target)) {
+			if (row.moved) continue;
+			const t = timesOf(target + time, series.end_time, series.tz);
+			move.run(target, t.starts, t.ends, t.startsAt, t.endsAt, row.id);
+		} else if (row.others)
+			db.prepare('UPDATE occurrence SET cancelled = 1 WHERE id = ?').run(row.id);
+		else db.prepare('DELETE FROM occurrence WHERE id = ?').run(row.id);
+	}
+	writeDates(db, jamId, now);
 }
 
 const BATCH = 100;

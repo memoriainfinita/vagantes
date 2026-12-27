@@ -67,6 +67,14 @@
 		{/if}
 	</section>
 
+	{#if data.newUntil}
+		<section>
+			<h2>{m.newAccount}</h2>
+			<p>{i18n.m.form.limits(day(data.newUntil), data.limits.jams, data.limits.venues)}</p>
+			<p>{m.newVenues}</p>
+		</section>
+	{/if}
+
 	<section>
 		<h2>{m.sessions}</h2>
 		<ul class="rows">

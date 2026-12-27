@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import CityHead from '#lib/components/CityHead.svelte';
 	import Filters from '#lib/components/Filters.svelte';
 	import JamCard from '#lib/components/JamCard.svelte';
@@ -71,7 +72,12 @@
 {:else}
 	<div class="empty">
 		<p>{m.list.empty(data.city.name)}</p>
-		<a class="button" href={page.url.pathname}>{m.filters.clear}</a>
+		<div class="buttons">
+			<a class="button primary" href={resolve('/c/[city]/new', { city: data.city.slug })}>
+				{m.form.createFirst}
+			</a>
+			<a class="button" href={page.url.pathname}>{m.filters.clear}</a>
+		</div>
 	</div>
 {/if}
 {#if data.pages > 1}

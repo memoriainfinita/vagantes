@@ -16,6 +16,7 @@ import {
 } from '#lib/server/accounts.ts';
 import { db } from '#lib/server/db.ts';
 import { textOf } from '#lib/server/form.ts';
+import { NEW_JAMS, NEW_VENUE_JAMS } from '#lib/server/venues.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = (event) => {
@@ -29,6 +30,7 @@ export const load: PageServerLoad = (event) => {
 		sessionId,
 		sessions: listSessions(db(), user.id, now),
 		newUntil: isNew(user, now) && user.role !== 'admin' ? user.createdAt + NEW_FOR : null,
+		limits: { jams: NEW_JAMS, venues: NEW_VENUE_JAMS },
 		invitesTotal: INVITES,
 		invitesLeft: invitesLeft(db(), user, now),
 		invites: openInvites(db(), user.id, now).map(({ id, code, expiresAt }) => ({

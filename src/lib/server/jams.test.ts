@@ -69,7 +69,7 @@ test('status', () => {
 test('nothing public carries the exact point or the address of a jam with approval', () => {
 	const id = ids[2];
 	const card = list().jams.find((j) => j.id === id)!;
-	const detail = getJam(db, id, undefined, NOW)!;
+	const detail = getJam(db, id, undefined, null, NOW)!;
 	expect(detail.address).toBeNull();
 	for (const text of [JSON.stringify(card), JSON.stringify(detail)]) {
 		expect(text).not.toContain('Calle de ejemplo 40');
@@ -77,26 +77,26 @@ test('nothing public carries the exact point or the address of a jam with approv
 		expect(text).not.toContain('9.1664');
 	}
 	// The other kind does carry it, so the check above looks in the right place.
-	expect(JSON.stringify(getJam(db, ids[0], undefined, NOW))).toContain('portal 14');
+	expect(JSON.stringify(getJam(db, ids[0], undefined, null, NOW))).toContain('portal 14');
 });
 
 test('names of the people who go are not sent', () => {
-	expect(JSON.stringify(getJam(db, ids[2], undefined, NOW))).not.toContain('Olga');
+	expect(JSON.stringify(getJam(db, ids[2], undefined, null, NOW))).not.toContain('Olga');
 });
 
 test('a jam for chosen people does not exist for anyone else', () => {
 	const id = createJam(db, { ...base, visibility: 'list' }, NOW);
 	expect(titles()).not.toContain('X');
-	expect(getJam(db, id, undefined, NOW)).toBeUndefined();
+	expect(getJam(db, id, undefined, null, NOW)).toBeUndefined();
 	const shown = createJam(db, base, NOW);
-	expect(getJam(db, shown, undefined, NOW)?.title).toBe('X');
+	expect(getJam(db, shown, undefined, null, NOW)?.title).toBe('X');
 });
 
 test('venue jams leave the listing after six months or three doubts, and can still be opened', () => {
 	const blues = ids[5];
 	db.prepare('UPDATE jam SET confirmed_at = ? WHERE id = ?').run(NOW - 180 * DAY, blues);
 	expect(titles()).not.toContain('Blues de la casa');
-	expect(getJam(db, blues, undefined, NOW)?.hidden).toBe(true);
+	expect(getJam(db, blues, undefined, null, NOW)?.hidden).toBe(true);
 	db.prepare('UPDATE jam SET confirmed_at = ?, doubts = 2 WHERE id = ?').run(NOW, blues);
 	expect(titles()).toContain('Blues de la casa');
 	db.prepare('UPDATE jam SET doubts = 3 WHERE id = ?').run(blues);
@@ -115,10 +115,10 @@ test('each date has its own seats, and later dates are written as time passes', 
 	const count = () =>
 		(db.prepare('SELECT count(*) n FROM occurrence WHERE jam_id = ?').get(id) as { n: number }).n;
 	const before = count();
-	const first = getJam(db, id, undefined, NOW)!;
+	const first = getJam(db, id, undefined, null, NOW)!;
 	db.prepare(`INSERT INTO seat VALUES (?, 2, 'approved', 0)`).run(first.occurrenceId);
-	expect(getJam(db, id, '2027-01-15', NOW)?.status).toBe('full');
-	expect(getJam(db, id, '2027-01-22', NOW)).toMatchObject({ status: 'nearlyFull', taken: 1 });
+	expect(getJam(db, id, '2027-01-15', null, NOW)?.status).toBe('full');
+	expect(getJam(db, id, '2027-01-22', null, NOW)).toMatchObject({ status: 'nearlyFull', taken: 1 });
 	await extendRecurring(db, NOW);
 	expect(count()).toBe(before);
 	await extendRecurring(db, NOW + 14 * DAY);
@@ -137,8 +137,8 @@ test('cancelled date', () => {
 		'2027-01-15'
 	);
 	expect(titles()).not.toContain('Jazz en el Sótano');
-	expect(getJam(db, ids[1], '2027-01-15', NOW)?.cancelled).toBe(true);
-	expect(getJam(db, ids[1], undefined, NOW)).toMatchObject({
+	expect(getJam(db, ids[1], '2027-01-15', null, NOW)?.cancelled).toBe(true);
+	expect(getJam(db, ids[1], undefined, null, NOW)).toMatchObject({
 		cancelled: false,
 		starts: '2027-01-22T21:00'
 	});

@@ -41,6 +41,26 @@ export const EQUIPMENT = [
 ] as const;
 export const COSTS = ['free', 'drink', 'paid'] as const;
 export const RECURRENCES = ['weekly', 'biweekly', 'monthly'] as const;
+/** Languages that people can say are spoken at a jam. */
+export const SPOKEN = [
+	'es',
+	'en',
+	'pt',
+	'fr',
+	'it',
+	'de',
+	'nl',
+	'ca',
+	'eu',
+	'gl',
+	'pl',
+	'uk',
+	'ru',
+	'tr',
+	'ar',
+	'zh',
+	'ja'
+] as const;
 export const LANGS = ['es', 'en'] as const;
 export const THEMES = ['system', 'light', 'dark'] as const;
 export const VIEWS = ['posters', 'lines'] as const;

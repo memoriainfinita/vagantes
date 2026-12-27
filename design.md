@@ -32,7 +32,32 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 ### Plazas
 
-- La comprobación y la reserva van en una sola instrucción de la base de datos
+- La comprobación y la reserva van en la misma transacción
+- Entre 2 y 40 contando a quien organiza, o sin límite. La aprobación viene activada al crear
+- Aprobar vale también para las demás fechas de esa jam. Quitar una plaza retira a esa persona de esa jam en las fechas que quedan
+- Quien es rechazado no puede volver a pedir plaza en esa fecha
+- Quien organiza no deja su plaza: cancela
+- Los nombres de quienes organizan y van solo se ven con cuenta; las peticiones, solo quien organiza
+
+### Crear y cambiar
+
+- El punto del mapa tiene que estar a 50 km o menos de la ciudad; la fecha, dentro de un año como mucho
+- Una jam improvisada empieza al publicarla, exige hora de fin y no se repite
+- Cambiar la hora de una jam periódica respeta las fechas cambiadas por separado. Cambiar el día o la repetición cancela las que tenían gente y quita las demás
+- Una sola fecha cancelada se puede recuperar; la jam periódica cancelada entera, no
+- Crear, unirse y corregir funcionan sin JavaScript
+
+### Jams de locales
+
+- Parecida: otra de un local a 250 m o menos. Se avisa antes de publicar y se puede publicar igualmente
+- Unir dos deja una fuera de la cartelera y su enlace lleva a la otra. Se puede separar desde el historial
+- Deshacer devuelve la jam a como estaba antes de ese cambio, incluido lo que vino después, y queda como otro cambio más
+
+### Cuentas nuevas
+
+- Durante los primeros 30 días: tres jams propias activas a la vez y tres de locales por semana. Unirse no tiene límite
+- Sus avisos de que una jam ya no existe se ven, pero no cuentan para retirarla, y no pueden unir dos repetidas
+- Los límites se ven al crear y en la cuenta
 
 ### Acceso
 
