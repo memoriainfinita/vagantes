@@ -99,5 +99,49 @@ CREATE TABLE seat (
 	created_at INTEGER NOT NULL,
 	PRIMARY KEY (occurrence_id, user_id)
 ) STRICT, WITHOUT ROWID;
+`,
+	`
+ALTER TABLE user ADD COLUMN email TEXT;
+ALTER TABLE user ADD COLUMN role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin'));
+CREATE UNIQUE INDEX user_email ON user(email);
+
+CREATE TABLE invite (
+	id INTEGER PRIMARY KEY,
+	code TEXT NOT NULL UNIQUE,
+	inviter_id INTEGER REFERENCES user(id) ON DELETE CASCADE,
+	role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin')),
+	created_at INTEGER NOT NULL,
+	expires_at INTEGER NOT NULL,
+	used_at INTEGER
+) STRICT;
+CREATE INDEX invite_by_inviter ON invite(inviter_id);
+
+-- Only hashes: whoever reads the database cannot enter with what it holds.
+CREATE TABLE session (
+	id INTEGER PRIMARY KEY,
+	token_hash TEXT NOT NULL UNIQUE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	device TEXT NOT NULL,
+	created_at INTEGER NOT NULL,
+	seen_at INTEGER NOT NULL
+) STRICT;
+CREATE INDEX session_by_user ON session(user_id);
+
+-- An email waiting to be confirmed. 'unknown' and 'taken' can never be: they
+-- exist so that the answer is the same whether or not an account exists.
+CREATE TABLE challenge (
+	id INTEGER PRIMARY KEY,
+	purpose TEXT NOT NULL CHECK (purpose IN ('login', 'signup', 'change', 'unknown', 'taken')),
+	browser_hash TEXT NOT NULL UNIQUE,
+	link_hash TEXT UNIQUE,
+	code_hash TEXT NOT NULL,
+	attempts INTEGER NOT NULL DEFAULT 0,
+	email TEXT NOT NULL,
+	name TEXT,
+	invite_id INTEGER REFERENCES invite(id) ON DELETE CASCADE,
+	user_id INTEGER REFERENCES user(id) ON DELETE CASCADE,
+	back TEXT NOT NULL,
+	expires_at INTEGER NOT NULL
+) STRICT;
 `
 ];

@@ -1,0 +1,121 @@
+import type { Lang } from '#lib/keys.ts';
+import type { Issued } from './accounts.ts';
+import type { Letter } from './mail.ts';
+
+const paragraphs = (...parts: string[]) => parts.join('\n\n') + '\n';
+const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
+
+interface Letters {
+	/** The answer to someone who typed an email in the app. */
+	challenge(issued: Issued, origin: string): Letter;
+	/** To the old address, once it is no longer the one of the account. */
+	replaced(): Letter;
+}
+
+const es: Letters = {
+	challenge({ purpose, code, link }, origin) {
+		const ignore = 'Si no lo has pedido tú, no hace falta que hagas nada.';
+		const how = `Escríbelo donde lo has pedido. También puedes abrir este enlace y confirmar:\n${origin}/enter/${link}`;
+		const lasts = 'Valen 15 minutos.';
+		switch (purpose) {
+			case 'login':
+				return {
+					subject: `${spaced(code)} es tu código para entrar en Vagantes`,
+					text: paragraphs(`Tu código es ${spaced(code)}`, how, lasts, ignore)
+				};
+			case 'signup':
+				return {
+					subject: `${spaced(code)} es tu código para crear tu cuenta en Vagantes`,
+					text: paragraphs(`Tu código es ${spaced(code)}`, how, lasts, ignore)
+				};
+			case 'change':
+				return {
+					subject: `${spaced(code)} es tu código para cambiar de correo en Vagantes`,
+					text: paragraphs(
+						`Tu código es ${spaced(code)}`,
+						'Escríbelo donde lo has pedido. Vale 15 minutos.',
+						ignore
+					)
+				};
+			case 'unknown':
+				return {
+					subject: 'No hay ninguna cuenta de Vagantes con este correo',
+					text: paragraphs(
+						'Alguien ha intentado entrar en Vagantes con esta dirección, y no tiene cuenta.',
+						'Si has sido tú, prueba con otro correo. Para crear una cuenta hace falta una invitación de alguien que ya la tenga.',
+						ignore
+					)
+				};
+			case 'taken':
+				return {
+					subject: 'Este correo ya tiene cuenta en Vagantes',
+					text: paragraphs(
+						'Alguien ha intentado poner esta dirección en otra cuenta de Vagantes. No se ha cambiado nada: cada correo sirve para una sola cuenta.',
+						ignore
+					)
+				};
+		}
+	},
+	replaced: () => ({
+		subject: 'Tu cuenta de Vagantes tiene otro correo',
+		text: paragraphs(
+			'Se ha cambiado el correo de tu cuenta. A partir de ahora se entra con el nuevo, y esta dirección ya no sirve.',
+			'Si no has sido tú, avisa a quien administra esta instancia.'
+		)
+	})
+};
+
+const en: Letters = {
+	challenge({ purpose, code, link }, origin) {
+		const ignore = 'If you did not ask for this, there is nothing you need to do.';
+		const how = `Type it where you asked for it. You can also open this link and confirm:\n${origin}/enter/${link}`;
+		const lasts = 'They last 15 minutes.';
+		switch (purpose) {
+			case 'login':
+				return {
+					subject: `${spaced(code)} is your code to sign in to Vagantes`,
+					text: paragraphs(`Your code is ${spaced(code)}`, how, lasts, ignore)
+				};
+			case 'signup':
+				return {
+					subject: `${spaced(code)} is your code to create your Vagantes account`,
+					text: paragraphs(`Your code is ${spaced(code)}`, how, lasts, ignore)
+				};
+			case 'change':
+				return {
+					subject: `${spaced(code)} is your code to change your email in Vagantes`,
+					text: paragraphs(
+						`Your code is ${spaced(code)}`,
+						'Type it where you asked for it. It lasts 15 minutes.',
+						ignore
+					)
+				};
+			case 'unknown':
+				return {
+					subject: 'There is no Vagantes account with this email',
+					text: paragraphs(
+						'Someone tried to sign in to Vagantes with this address, and it has no account.',
+						'If it was you, try another email. To create an account you need an invitation from someone who has one.',
+						ignore
+					)
+				};
+			case 'taken':
+				return {
+					subject: 'This email already has a Vagantes account',
+					text: paragraphs(
+						'Someone tried to use this address for another Vagantes account. Nothing has changed: each email works for one account only.',
+						ignore
+					)
+				};
+		}
+	},
+	replaced: () => ({
+		subject: 'Your Vagantes account has another email',
+		text: paragraphs(
+			'The email of your account has been changed. From now on you sign in with the new one, and this address no longer works.',
+			'If it was not you, tell whoever runs this instance.'
+		)
+	})
+};
+
+export const letters: Record<Lang, Letters> = { es, en };

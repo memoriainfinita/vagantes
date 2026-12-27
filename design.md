@@ -36,8 +36,13 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 ### Acceso
 
-- Intentos limitados por correo y por dirección. La respuesta es la misma exista o no la cuenta
-- La sesión se puede cerrar desde otro dispositivo. El correo se puede cambiar confirmando el nuevo
+- Código de 6 cifras y enlace: 15 minutos y un solo uso. El código solo vale en el navegador que lo pidió y se gasta a los cinco fallos
+- La respuesta es la misma exista o no la cuenta: siempre se envía un correo, y a quien no la tiene le dice que no la tiene
+- Límites por hora: 5 correos por dirección de correo; 30 correos y 60 códigos por red. Se cuentan en memoria; las IP no se guardan
+- La base de datos guarda solo el resumen criptográfico de códigos, enlaces y sesiones
+- La sesión termina a los 90 días sin usarla y se puede cerrar desde otro dispositivo. De cada una se guarda el navegador, el sistema y el último uso
+- El correo se cambia con un código enviado al nuevo; al anterior se le avisa
+- Invitaciones: un enlace por persona, 30 días. Con un mes de cuenta, cinco; quien administra la instancia, sin límite. La primera cuenta sale de `pnpm invite --admin`
 
 ### Avisos
 
@@ -85,7 +90,8 @@ En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
 | Jueves a las 21:00 en Madrid, antes y después del cambio de hora | 21:00 las tres semanas |
 
 - Se usó `node:sqlite`. La app usa `better-sqlite3`, porque Node 24.9 aún marca el suyo como experimental
-- Avisos y correo: comparados en documentación, sin probar
+- Avisos: comparados en documentación, sin probar
+- Correo: enviado a un servidor SMTP falso en el mismo equipo. Sin probar con un proveedor real
 
 Con el código de la app, 300.000 jams en 300 ciudades, el 2026-12-27:
 

@@ -31,6 +31,11 @@ export default defineConfig({
 	webServer: {
 		command: 'node e2e/server.ts',
 		port,
-		env: { PORT: String(port), ORIGIN: `http://localhost:${port}`, DATABASE_FILE: 'data/e2e.db' }
+		env: {
+			PORT: String(port),
+			ORIGIN: `http://localhost:${port}`,
+			DATABASE_FILE: 'data/e2e.db',
+			MAIL_DIR: 'data/e2e-mail'
+		}
 	}
 });

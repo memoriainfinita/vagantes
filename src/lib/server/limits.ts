@@ -1,0 +1,34 @@
+const HOUR = 3_600_000;
+
+/** Counts in memory: addresses of visitors are never written to the database. */
+export function limiter(max: number, length: number) {
+	const windows = new Map<string, { count: number; until: number }>();
+	return (key: string, now = Date.now()): boolean => {
+		if (windows.size > 10_000)
+			for (const [old, { until }] of windows) if (until <= now) windows.delete(old);
+		const current = windows.get(key);
+		if (!current || current.until <= now) {
+			windows.set(key, { count: 1, until: now + length });
+			return true;
+		}
+		current.count++;
+		return current.count <= max;
+	};
+}
+
+/** One person usually has a whole /64 in IPv6, so that is what counts as one address. */
+export function network(address: string): string {
+	if (!address.includes(':') || address.includes('.')) return address.replace(/^.*:/, '');
+	const [head, tail] = address.split('::');
+	const start = head ? head.split(':') : [];
+	const end = tail ? tail.split(':') : [];
+	const middle = tail === undefined ? [] : Array<string>(8 - start.length - end.length).fill('0');
+	return [...start, ...middle, ...end]
+		.slice(0, 4)
+		.map((group) => parseInt(group, 16).toString(16))
+		.join(':');
+}
+
+export const mailsPerEmail = limiter(5, HOUR);
+export const mailsPerNetwork = limiter(30, HOUR);
+export const codesPerNetwork = limiter(60, HOUR);

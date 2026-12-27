@@ -1,0 +1,77 @@
+import { fail, redirect } from '@sveltejs/kit';
+import { askToConfirm, dropSession, publicOrigin, signedIn } from '#lib/server/access.ts';
+import {
+	INVITES,
+	NEW_FOR,
+	cancelInvite,
+	closeOtherSessions,
+	closeSession,
+	createInvite,
+	invitesLeft,
+	isNew,
+	listSessions,
+	openInvites,
+	parseEmail,
+	startChange
+} from '#lib/server/accounts.ts';
+import { db } from '#lib/server/db.ts';
+import { textOf } from '#lib/server/form.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = (event) => {
+	const { user, sessionId } = signedIn(event);
+	const now = Date.now();
+	const origin = publicOrigin(event.url);
+	return {
+		now,
+		name: user.name,
+		email: user.email,
+		sessionId,
+		sessions: listSessions(db(), user.id, now),
+		newUntil: isNew(user, now) && user.role !== 'admin' ? user.createdAt + NEW_FOR : null,
+		invitesTotal: INVITES,
+		invitesLeft: invitesLeft(db(), user, now),
+		invites: openInvites(db(), user.id, now).map(({ id, code, expiresAt }) => ({
+			id,
+			url: `${origin}/join/${code}`,
+			expiresAt
+		}))
+	};
+};
+
+const idIn = async (request: Request) => Number((await request.formData()).get('id')) || 0;
+
+export const actions: Actions = {
+	email: async (event) => {
+		const { user } = signedIn(event);
+		const typed = textOf(await event.request.formData(), 'email');
+		const email = parseEmail(typed);
+		if (!email) return fail(400, { problem: 'email' as const, email: typed });
+		if (email === user.email) return fail(400, { problem: 'same' as const, email: typed });
+		const problem = await askToConfirm(event, email, () => startChange(db(), user, email));
+		if (problem) return fail(problem === 'tooMany' ? 429 : 502, { problem, email: typed });
+		redirect(303, '/code');
+	},
+	close: async (event) => {
+		const { user } = signedIn(event);
+		closeSession(db(), user.id, await idIn(event.request));
+	},
+	closeOthers: (event) => {
+		const { user, sessionId } = signedIn(event);
+		closeOtherSessions(db(), user.id, sessionId);
+	},
+	leave: (event) => {
+		const { user, sessionId } = signedIn(event);
+		closeSession(db(), user.id, sessionId);
+		dropSession(event.cookies);
+		redirect(303, '/');
+	},
+	invite: (event) => {
+		const { user } = signedIn(event);
+		if (!createInvite(db(), { user })) return fail(403);
+	},
+	cancel: async (event) => {
+		const { user } = signedIn(event);
+		cancelInvite(db(), user.id, await idIn(event.request));
+	}
+};

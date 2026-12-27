@@ -1,6 +1,8 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
 import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
+import { dropSession, sessionToken, setSession } from '#lib/server/access.ts';
+import { cleanAccounts, readSession } from '#lib/server/accounts.ts';
 import { closeDb, db } from '#lib/server/db.ts';
 import { extendRecurring } from '#lib/server/jams.ts';
 import { mapOrigins } from '#lib/server/config.ts';
@@ -12,6 +14,8 @@ export function init() {
 	};
 	extend();
 	setInterval(extend, 6 * 3_600_000).unref();
+	cleanAccounts(db());
+	setInterval(() => cleanAccounts(db()), 3_600_000).unref();
 	process.once('sveltekit:shutdown', closeDb);
 }
 
@@ -37,6 +41,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	locals.theme = oneOf(THEMES, cookies.get('theme')) ?? 'system';
 	locals.view = oneOf(VIEWS, cookies.get('view')) ?? 'posters';
 
+	const token = sessionToken(cookies);
+	const current = token ? readSession(db(), token) : null;
+	locals.session = current;
+	if (token && !current) dropSession(cookies);
+	else if (token && current?.renewed) setSession(cookies, token);
+
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
 			html.replace('%lang%', locals.lang).replace('%theme%', locals.theme)
@@ -50,7 +60,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		);
 	}
 	response.headers.set('x-content-type-options', 'nosniff');
-	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	// Links to sign in and invitations carry their secret in the address.
+	response.headers.set('referrer-policy', 'same-origin');
 	response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(self)');
 	if (response.headers.get('content-type')?.startsWith('text/html')) {
 		response.headers.append('vary', 'accept-language, cookie');

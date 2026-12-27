@@ -90,7 +90,7 @@ button:hover,
 	background: color-mix(in srgb, var(--accent) 85%, var(--fg));
 }
 select,
-input:not([type='hidden']) {
+input:not([type='hidden'], [type='checkbox']) {
 	width: 100%;
 	min-height: 44px;
 	background: var(--paper);
@@ -231,6 +231,85 @@ footer p a {
 	display: block;
 	color: var(--soft);
 	font-size: 0.92em;
+}
+
+.stack {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+	max-width: 30rem;
+}
+.stack > .field,
+.stack > .stack {
+	width: 100%;
+}
+.field > label:not(.check) {
+	display: block;
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+}
+.field [aria-invalid] {
+	border-color: var(--accent);
+	border-width: 3px;
+}
+.check {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 44px;
+	font-weight: 600;
+}
+.check input {
+	width: 1.5rem;
+	height: 1.5rem;
+	flex: none;
+	accent-color: var(--accent);
+}
+.soft {
+	color: var(--soft);
+}
+.field input.code {
+	max-width: 11rem;
+	font: 400 2rem/1 var(--display);
+	letter-spacing: 0.12em;
+}
+.sections {
+	display: grid;
+	gap: 2.5rem;
+	max-width: 42rem;
+}
+.sections h2 {
+	font: 400 2rem/1 var(--display);
+}
+.sections .stack {
+	width: 100%;
+}
+.sections section {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+.rows {
+	width: 100%;
+}
+.rows li {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.9rem 0;
+	border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+}
+.rows .session {
+	grid-template-columns: 1fr auto;
+	align-items: center;
+}
+.rows .session .soft {
+	display: block;
+}
+.url {
+	overflow-wrap: anywhere;
+}
+.said {
+	align-self: center;
 }
 
 .filter-box {

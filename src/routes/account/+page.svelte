@@ -1,0 +1,100 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import Field from '#lib/components/Field.svelte';
+	import { getI18n } from '#lib/i18n/index.ts';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	const i18n = getI18n();
+	const m = $derived(i18n.m.account);
+	const problem = $derived.by(() => {
+		if (!form || !('problem' in form) || !form.problem) return null;
+		return form.problem === 'same' ? m.sameEmail : i18n.m.access.problems[form.problem];
+	});
+	const day = (at: number) =>
+		i18n.date(new Date(at).toISOString().slice(0, 10), { day: 'numeric', month: 'long' });
+</script>
+
+<svelte:head><title>{m.title} · Vagantes</title></svelte:head>
+
+<h1 class="title">{data.name}</h1>
+<div class="sections">
+	<section>
+		<h2>{m.email}</h2>
+		<p>{m.emailNow(data.email)}</p>
+		<form method="POST" action="?/email" class="stack" novalidate {@attach enhance()}>
+			<Field
+				name="email"
+				label={m.newEmail}
+				type="email"
+				autocomplete="email"
+				value={problem && form && 'email' in form ? form.email : ''}
+				{problem}
+			/>
+			<button>{m.changeEmail}</button>
+		</form>
+	</section>
+
+	<section>
+		<h2>{m.invites}</h2>
+		{#if data.newUntil}
+			<p>{m.newUntil(day(data.newUntil), data.invitesTotal)}</p>
+		{:else}
+			<p>{data.invitesLeft === null ? m.noLimit : `${m.left(data.invitesLeft)} ${m.inviteNote}`}</p>
+			{#if data.invites.length}
+				<ul class="rows">
+					{#each data.invites as invite (invite.id)}
+						<li>
+							<span class="url">{invite.url}</span>
+							<span class="soft">{m.until(day(invite.expiresAt))}</span>
+							<div class="buttons">
+								<form method="POST" action="?/cancel" {@attach enhance()}>
+									<input type="hidden" name="id" value={invite.id} />
+									<button>{m.cancel}</button>
+								</form>
+								<CopyButton text={invite.url} />
+							</div>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			{#if data.invitesLeft !== 0}
+				<form method="POST" action="?/invite" {@attach enhance()}>
+					<button class="primary">{m.invite}</button>
+				</form>
+			{/if}
+		{/if}
+	</section>
+
+	<section>
+		<h2>{m.sessions}</h2>
+		<ul class="rows">
+			{#each data.sessions as session (session.id)}
+				{const device = $derived(session.device || m.unknownDevice)}
+				{const here = $derived(session.id === data.sessionId)}
+				<li class="session">
+					<div>
+						<b>{device}</b>
+						<span class="soft">
+							{here ? m.thisOne : m.used(i18n.ago(session.seenAt, data.now))}
+						</span>
+					</div>
+					{#if here}
+						<form method="POST" action="?/leave"><button>{m.leave}</button></form>
+					{:else}
+						<form method="POST" action="?/close" {@attach enhance()}>
+							<input type="hidden" name="id" value={session.id} />
+							<button aria-label={m.closeOf(device)}>{m.close}</button>
+						</form>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+		{#if data.sessions.length > 1}
+			<form method="POST" action="?/closeOthers" {@attach enhance()}>
+				<button>{m.closeOthers}</button>
+			</form>
+		{/if}
+	</section>
+</div>

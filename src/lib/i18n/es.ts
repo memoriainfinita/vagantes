@@ -1,6 +1,13 @@
 export const es = {
 	tagline: 'Jams para músicos, en cualquier ciudad',
-	nav: { label: 'Principal', skip: 'Ir al contenido', listing: 'Cartelera', map: 'Mapa' },
+	nav: {
+		label: 'Principal',
+		skip: 'Ir al contenido',
+		listing: 'Cartelera',
+		map: 'Mapa',
+		signIn: 'Entrar',
+		account: 'Cuenta'
+	},
 	cities: {
 		title: '¿Dónde quieres tocar?',
 		label: 'Ciudad',
@@ -152,6 +159,70 @@ export const es = {
 		biweekly: (weekday: string) => `Un ${weekday} de cada dos`,
 		monthly: (weekday: string, week: number) =>
 			`${['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Último'][week - 1]} ${weekday} del mes`
+	},
+	access: {
+		title: 'Entrar',
+		how: 'Te llegará un correo con un código y un enlace. No hay contraseña.',
+		email: 'Correo',
+		send: 'Enviar',
+		inviteOnly: 'Para crear una cuenta hace falta una invitación de alguien que ya la tenga.',
+		codeTitle: 'Mira tu correo',
+		sentTo: (email: string) => `Hemos escrito a ${email}. Pon aquí el código que te ha llegado.`,
+		code: 'Código de 6 cifras',
+		confirm: 'Confirmar',
+		wait: 'Puede tardar unos minutos, y a veces acaba en la carpeta de correo no deseado.',
+		again: 'Enviar otro código',
+		sentAgain: 'Enviado. El código anterior ya no vale.',
+		enterAs: (email: string) => `Vas a entrar como ${email}.`,
+		linkExpired: 'Este enlace ya no vale: dura 15 minutos y sirve una sola vez.',
+		askAnother: 'Pedir otro',
+		joinTitle: 'Crear cuenta',
+		invited: 'Tienes una invitación.',
+		invitedBy: (name: string) => `Te invita ${name}.`,
+		inviteExpired:
+			'Esta invitación ya no vale: dura 30 días y sirve una sola vez. Pide otra a quien te la dio.',
+		alreadyIn: 'Ya has entrado con tu cuenta. Esta invitación sirve para otra persona.',
+		name: 'Nombre, como quieras que te vean los demás',
+		adult: 'Tengo 18 años o más',
+		adultNote: 'No lo comprobamos, así que alguien puede haber mentido.',
+		create: 'Crear cuenta',
+		problems: {
+			email: 'Escribe un correo completo, como nombre@ejemplo.org',
+			name: 'Escribe un nombre de 40 letras como mucho',
+			age: 'La cuenta es solo para mayores de 18 años',
+			tooMany: 'Demasiados intentos seguidos. Prueba dentro de una hora.',
+			mail: 'No se ha podido enviar el correo. Prueba dentro de un rato.',
+			code: 'Ese código no vale. Revísalo o pide otro: tras cinco fallos deja de servir.',
+			invite: 'Esta invitación ya no vale. Pide otra a quien te la dio.'
+		}
+	},
+	account: {
+		title: 'Tu cuenta',
+		email: 'Correo',
+		emailNow: (email: string) => `Entras con ${email}. Los demás no lo ven.`,
+		newEmail: 'Correo nuevo',
+		changeEmail: 'Cambiar',
+		sameEmail: 'Ese es el correo que ya tienes',
+		invites: 'Invitaciones',
+		newUntil: (day: string, n: number) =>
+			`Podrás invitar a ${n} personas a partir del ${day}, cuando tu cuenta tenga un mes. Es igual para todas las cuentas.`,
+		noLimit: 'Puedes invitar sin límite. Cada enlace sirve para una persona.',
+		left: (n: number) =>
+			n === 0
+				? 'No te quedan invitaciones.'
+				: `Puedes invitar a ${n === 1 ? '1 persona' : `${n} personas`} más.`,
+		inviteNote: 'Cada enlace sirve para una sola. Si lo anulas o caduca, lo recuperas.',
+		invite: 'Crear invitación',
+		until: (day: string) => `Vale hasta el ${day}`,
+		cancel: 'Anular',
+		sessions: 'Dónde has entrado',
+		unknownDevice: 'Navegador desconocido',
+		thisOne: 'Este navegador',
+		used: (when: string) => `Último uso: ${when}`,
+		leave: 'Salir',
+		close: 'Cerrar',
+		closeOf: (device: string) => `Cerrar ${device}`,
+		closeOthers: 'Cerrar todas las demás'
 	},
 	settings: {
 		theme: 'Aspecto',

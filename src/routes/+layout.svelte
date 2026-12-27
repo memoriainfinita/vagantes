@@ -13,6 +13,13 @@
 
 	const LANGUAGE_NAMES = { es: 'Español', en: 'English' };
 	const city = $derived(page.params.city ?? data.lastCity);
+	const ACCESS = ['/login', '/code', '/enter/[token]', '/join/[code]'];
+	const signIn = $derived(
+		resolve('/login') +
+			(ACCESS.includes(page.route.id ?? '')
+				? ''
+				: `?back=${encodeURIComponent(page.url.pathname + page.url.search)}`)
+	);
 	const onMap = $derived(page.route.id === '/c/[city]/map');
 </script>
 
@@ -23,8 +30,8 @@
 <a class="skip" href="#main">{m.nav.skip}</a>
 <header class="top">
 	<a class="brand" href={resolve('/')}>Vagantes</a>
-	{#if city}
-		<nav aria-label={m.nav.label}>
+	<nav aria-label={m.nav.label}>
+		{#if city}
 			<a
 				href={resolve('/c/[city]', { city })}
 				aria-current={page.route.id === '/c/[city]' ? 'page' : undefined}
@@ -34,8 +41,20 @@
 			<a href={resolve('/c/[city]/map', { city })} aria-current={onMap ? 'page' : undefined}>
 				{m.nav.map}
 			</a>
-		</nav>
-	{/if}
+		{/if}
+		{#if data.signedIn}
+			<a
+				href={resolve('/account')}
+				aria-current={page.route.id === '/account' ? 'page' : undefined}
+			>
+				{m.nav.account}
+			</a>
+		{:else}
+			<a href={signIn} aria-current={page.route.id === '/login' ? 'page' : undefined}>
+				{m.nav.signIn}
+			</a>
+		{/if}
+	</nav>
 </header>
 <main id="main" tabindex="-1">
 	{@render children()}

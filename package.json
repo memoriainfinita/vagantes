@@ -20,7 +20,8 @@
 		"test:e2e": "playwright test --trace off",
 		"start": "node build",
 		"cities": "node scripts/import-cities.ts",
-		"seed": "node scripts/seed.ts"
+		"seed": "node scripts/seed.ts",
+		"invite": "node --env-file-if-exists=.env scripts/invite.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
@@ -31,6 +32,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/better-sqlite3": "^9.6.0",
 		"@types/node": "^22",
+		"@types/nodemailer": "^8.0.2",
 		"eslint": "^10.15.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.24.1",
@@ -53,6 +55,7 @@
 	"dependencies": {
 		"better-sqlite3": "^13.2.0",
 		"fflate": "^0.8.4",
+		"nodemailer": "^11.3.0",
 		"temporal-polyfill": "^1.0.9"
 	}
 }

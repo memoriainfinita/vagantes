@@ -2,7 +2,7 @@
 
 Listings of music jams in any city. Free, without telemetry, and made to be self-hosted.
 
-In development: for now it shows jams, but they cannot be created yet.
+In development: for now it shows jams and has accounts, but jams cannot be created yet.
 
 ## Development
 
@@ -13,7 +13,10 @@ pnpm install
 pnpm cities   # downloads the list of cities from GeoNames, about 220 MB
 pnpm seed     # invented jams in Lisbon
 pnpm dev
+pnpm invite --admin   # prints the link to create the first account
 ```
+
+In development emails are not sent: they are saved in `data/mail`.
 
 ## Checks
 
@@ -32,6 +35,8 @@ node --env-file=.env build
 ```
 
 Settings are in `.env.example`. `ORIGIN` must be the public address, or forms are rejected.
+Signing in needs an SMTP server. Run `pnpm invite --admin` for the first account; the rest are
+created with invitations.
 
 ## Licence
 
