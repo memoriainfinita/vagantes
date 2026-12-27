@@ -201,5 +201,43 @@ CREATE TABLE revision (
 ) STRICT;
 CREATE INDEX revision_by_jam ON revision(jam_id, id);
 CREATE INDEX revision_by_user ON revision(user_id, created_at);
+`,
+	`
+-- What a person says about themselves. Of where they are, only the city.
+CREATE TABLE profile (
+	user_id INTEGER PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
+	city_id INTEGER REFERENCES city(id),
+	level TEXT CHECK (level IN ('beginner', 'intermediate', 'advanced')),
+	bio TEXT NOT NULL DEFAULT '',
+	links TEXT NOT NULL DEFAULT '[]'
+) STRICT;
+CREATE INDEX profile_by_city ON profile(city_id);
+CREATE TABLE user_tag (
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	kind TEXT NOT NULL CHECK (kind IN ('instrument', 'genre', 'language')),
+	key TEXT NOT NULL,
+	position INTEGER NOT NULL,
+	PRIMARY KEY (user_id, kind, key)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE trip (
+	id INTEGER PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	city_id INTEGER NOT NULL REFERENCES city(id),
+	first_day TEXT NOT NULL,
+	last_day TEXT NOT NULL,
+	note TEXT NOT NULL DEFAULT '',
+	CHECK (first_day <= last_day)
+) STRICT;
+CREATE INDEX trip_by_city ON trip(city_id, last_day);
+CREATE INDEX trip_by_user ON trip(user_id);
+
+-- Who may see a jam that is not for everyone.
+CREATE TABLE guest (
+	jam_id INTEGER NOT NULL REFERENCES jam(id) ON DELETE CASCADE,
+	user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (jam_id, user_id)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX guest_by_user ON guest(user_id);
 `
 ];

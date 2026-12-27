@@ -5,6 +5,7 @@ export const es = {
 		skip: 'Ir al contenido',
 		listing: 'Cartelera',
 		map: 'Mapa',
+		musicians: 'Músicos',
 		mine: 'Mis jams',
 		signIn: 'Entrar',
 		account: 'Cuenta'
@@ -149,7 +150,9 @@ export const es = {
 			confirmed: 'Confirmada. Gracias.',
 			doubted: 'Aviso apuntado. Con tres, de cuentas de más de un mes, sale de la cartelera.',
 			undone: 'Deshecho.',
-			merged: 'Unidas.'
+			merged: 'Unidas.',
+			shared: 'Hecho: ya puede verla.',
+			unshared: 'Hecho: ya no puede verla.'
 		}
 	},
 	mine: {
@@ -158,6 +161,7 @@ export const es = {
 			organizer: 'Organizas',
 			approved: 'Vas',
 			requested: 'Has pedido plaza',
+			invited: 'Te han invitado',
 			saved: 'Guardadas'
 		},
 		waiting: (n: number) => (n === 1 ? '1 persona pide plaza' : `${n} personas piden plaza`),
@@ -187,7 +191,8 @@ export const es = {
 			address: 'dirección',
 			point: 'punto del mapa',
 			capacity: 'plazas',
-			approval: 'aprobación'
+			approval: 'aprobación',
+			visibility: 'quién la ve'
 		}
 	},
 	form: {
@@ -244,6 +249,10 @@ export const es = {
 		approval: 'Apruebo yo cada plaza',
 		addressHidden: 'La dirección solo la ven las personas que apruebes. El resto ve la zona.',
 		addressShown: 'Cualquiera puede unirse y ver la dirección, también sin cuenta.',
+		addressToGuests: 'Las personas que elijas pueden unirse y ver la dirección.',
+		visibility: 'Quién la ve',
+		visibilities: { public: 'Cualquiera', list: 'Solo quienes yo elija' },
+		guestsLater: 'Las eliges en la página de la jam, después de guardarla.',
 		preview: 'Así queda el cartel',
 		publish: 'Publicar',
 		publishAnyway: 'Es otra: publicar',
@@ -265,6 +274,69 @@ export const es = {
 			farAway: 'Está a más de 50 km de esta ciudad',
 			capacity: 'Entre 2 y 40',
 			taken: 'Ya va más gente. Quita a alguien antes o deja más plazas'
+		}
+	},
+	guests: {
+		title: 'Quién puede verla',
+		only: 'Solo las personas invitadas',
+		none: 'Todavía no has elegido a nadie.',
+		search: 'Buscar por nombre',
+		nobody: (q: string) =>
+			`No aparece nadie que se llame «${q}». Solo salen quienes tienen instrumentos en su perfil o han tocado contigo.`,
+		add: 'Invitar',
+		addOf: (name: string) => `Invitar a ${name}`,
+		forget: 'No me interesa'
+	},
+	musicians: {
+		title: (city: string) => `Músicos en ${city}`,
+		back: 'Volver a músicos',
+		instrument: 'Instrumento',
+		show: 'Mostrar',
+		passing: 'Con fechas anunciadas',
+		results: (n: number) => (n === 1 ? '1 músico' : `${n} músicos`),
+		empty: (city: string) => `Nadie así en ${city} ahora mismo.`,
+		level: (level: string) => `Nivel ${level.toLowerCase()}`,
+		from: (city: string) => `De ${city}`,
+		away: (km: number) => (km < 1 ? 'En la ciudad' : `A unos ${km} km`),
+		trip: (city: string, dates: string) => `En ${city}, ${dates}.`,
+		noProfile: 'No ha escrito su perfil.',
+		goesTo: 'Va a'
+	},
+	profile: {
+		title: 'Perfil',
+		edit: 'Editar perfil',
+		see: 'Ver cómo queda',
+		listed: 'Sales en la lista de músicos de tu ciudad y de las que visites.',
+		unlisted: 'No sales en la lista de músicos: para salir, pon un instrumento y una ciudad.',
+		shown: 'Cómo te ven',
+		who: 'Solo lo ve quien tiene cuenta. Para no salir en la lista de músicos, deja los instrumentos sin marcar.',
+		name: 'Nombre',
+		instruments: 'Instrumentos. El primero que marques va delante',
+		noInstrument: 'Instrumento',
+		noLevel: 'Sin decir',
+		city: 'Ciudad',
+		which: '¿Cuál de ellas?',
+		bio: 'Sobre ti',
+		links: 'Enlaces',
+		linksLabel: 'Enlaces, uno por línea',
+		saved: 'Guardado.',
+		preview: 'Así te ven',
+		trips: 'Dónde y cuándo quieres tocar',
+		tripsNote:
+			'De viaje o en tu propia ciudad. Durante esas fechas, y antes, sales entre los músicos de allí. Se borra al pasar.',
+		first: 'Desde',
+		last: 'Hasta',
+		note: 'Qué buscas',
+		addTrip: 'Añadir fechas',
+		problems: {
+			name: 'Escribe un nombre de 40 letras como mucho',
+			city: 'No encontramos esa ciudad',
+			which: 'Hay varias con ese nombre. Elige una aquí debajo',
+			links: 'Cinco como mucho, y cada uno una dirección web, como ejemplo.org/yo',
+			date: 'No es válido',
+			past: 'Ya ha pasado',
+			order: 'Tiene que ser después del primer día',
+			farAhead: 'Como mucho, dentro de un año'
 		}
 	},
 	map: {
@@ -394,7 +466,19 @@ export const es = {
 		leave: 'Salir',
 		close: 'Cerrar',
 		closeOf: (device: string) => `Cerrar ${device}`,
-		closeOthers: 'Cerrar todas las demás'
+		closeOthers: 'Cerrar todas las demás',
+		data: 'Tus datos',
+		dataNote: 'Puedes llevarte todo lo que hay guardado sobre ti, o borrarlo.',
+		export: 'Descargar mis datos',
+		erase: 'Borrar la cuenta',
+		eraseNotes: [
+			'Se borra ahora mismo y no se puede deshacer: tu perfil, tus fechas, tus plazas y lo que tienes guardado.',
+			'Tus jams se borran. Si alguien iba a alguna, la verá cancelada, sin descripción ni dirección, hasta que pase la fecha.',
+			'Lo que corregiste en jams de locales se queda, sin tu nombre.'
+		],
+		eraseConfirm: (email: string) => `Para confirmarlo, escribe tu correo: ${email}`,
+		eraseWrong: 'No es el correo de esta cuenta',
+		eraseYes: 'Borrar para siempre'
 	},
 	settings: {
 		theme: 'Aspecto',

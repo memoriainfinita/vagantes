@@ -38,9 +38,21 @@
 			>
 				{m.nav.listing}
 			</a>
-			<a href={resolve('/c/[city]/map', { city })} aria-current={onMap ? 'page' : undefined}>
+			<a
+				class="wide"
+				href={resolve('/c/[city]/map', { city })}
+				aria-current={onMap ? 'page' : undefined}
+			>
 				{m.nav.map}
 			</a>
+			{#if data.signedIn}
+				<a
+					href={resolve('/c/[city]/musicians', { city })}
+					aria-current={page.route.id === '/c/[city]/musicians' ? 'page' : undefined}
+				>
+					{m.nav.musicians}
+				</a>
+			{/if}
 		{/if}
 		{#if data.signedIn}
 			<a href={resolve('/jams')} aria-current={page.route.id === '/jams' ? 'page' : undefined}>

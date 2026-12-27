@@ -7,6 +7,7 @@ export const en: Messages = {
 		skip: 'Skip to content',
 		listing: 'Listings',
 		map: 'Map',
+		musicians: 'Musicians',
 		mine: 'My jams',
 		signIn: 'Sign in',
 		account: 'Account'
@@ -144,7 +145,9 @@ export const en: Messages = {
 			confirmed: 'Confirmed. Thank you.',
 			doubted: 'Noted. With three, from accounts over a month old, it leaves the listings.',
 			undone: 'Undone.',
-			merged: 'Joined.'
+			merged: 'Joined.',
+			shared: 'Done: they can see it now.',
+			unshared: 'Done: they can no longer see it.'
 		}
 	},
 	mine: {
@@ -153,6 +156,7 @@ export const en: Messages = {
 			organizer: 'You organise',
 			approved: 'You are going',
 			requested: 'You asked for a seat',
+			invited: 'You are invited',
 			saved: 'Saved'
 		},
 		waiting: (n) => (n === 1 ? '1 person asks for a seat' : `${n} people ask for a seat`),
@@ -182,7 +186,8 @@ export const en: Messages = {
 			address: 'address',
 			point: 'point on the map',
 			capacity: 'seats',
-			approval: 'approval'
+			approval: 'approval',
+			visibility: 'who sees it'
 		}
 	},
 	form: {
@@ -238,6 +243,10 @@ export const en: Messages = {
 		approval: 'I approve each seat',
 		addressHidden: 'Only the people you approve see the address. Everyone else sees the area.',
 		addressShown: 'Anyone can join and see the address, even without an account.',
+		addressToGuests: 'The people you choose can join and see the address.',
+		visibility: 'Who sees it',
+		visibilities: { public: 'Anyone', list: 'Only people I choose' },
+		guestsLater: 'You choose them on the page of the jam, after saving it.',
 		preview: 'How the poster looks',
 		publish: 'Publish',
 		publishAnyway: 'It is another one: publish',
@@ -259,6 +268,69 @@ export const en: Messages = {
 			farAway: 'It is more than 50 km from this city',
 			capacity: 'Between 2 and 40',
 			taken: 'More people are already going. Remove someone first or leave more seats'
+		}
+	},
+	guests: {
+		title: 'Who can see it',
+		only: 'Only the people invited',
+		none: 'You have not chosen anyone yet.',
+		search: 'Search by name',
+		nobody: (q) =>
+			`Nobody called “${q}” shows up. Only people with instruments in their profile, or who have played with you, are listed.`,
+		add: 'Invite',
+		addOf: (name) => `Invite ${name}`,
+		forget: 'Not interested'
+	},
+	musicians: {
+		title: (city) => `Musicians in ${city}`,
+		back: 'Back to musicians',
+		instrument: 'Instrument',
+		show: 'Show',
+		passing: 'With dates announced',
+		results: (n) => (n === 1 ? '1 musician' : `${n} musicians`),
+		empty: (city) => `Nobody like that in ${city} right now.`,
+		level: (level) => `${level} level`,
+		from: (city) => `From ${city}`,
+		away: (km) => (km < 1 ? 'In the city' : `About ${km} km away`),
+		trip: (city, dates) => `In ${city}, ${dates}.`,
+		noProfile: 'They have not written their profile.',
+		goesTo: 'Going to'
+	},
+	profile: {
+		title: 'Profile',
+		edit: 'Edit profile',
+		see: 'See how it looks',
+		listed: 'You are listed among the musicians of your city and of those you visit.',
+		unlisted: 'You are not listed among musicians: to be there, add an instrument and a city.',
+		shown: 'How others see you',
+		who: 'Only people with an account see it. To stay out of the list of musicians, leave the instruments unticked.',
+		name: 'Name',
+		instruments: 'Instruments. The first one you tick goes first',
+		noInstrument: 'Instrument',
+		noLevel: 'Not said',
+		city: 'City',
+		which: 'Which one?',
+		bio: 'About you',
+		links: 'Links',
+		linksLabel: 'Links, one per line',
+		saved: 'Saved.',
+		preview: 'How others see you',
+		trips: 'Where and when you want to play',
+		tripsNote:
+			'Travelling or in your own city. During those dates, and before them, you are listed among the musicians there. Erased once they pass.',
+		first: 'From',
+		last: 'Until',
+		note: 'What you are looking for',
+		addTrip: 'Add dates',
+		problems: {
+			name: 'Write a name of 40 letters at most',
+			city: 'We cannot find that city',
+			which: 'There are several with that name. Choose one below',
+			links: 'Five at most, each one a web address, like example.org/me',
+			date: 'Not valid',
+			past: 'It has already passed',
+			order: 'It must come after the first day',
+			farAhead: 'Within a year at most'
 		}
 	},
 	map: {
@@ -388,7 +460,19 @@ export const en: Messages = {
 		leave: 'Sign out',
 		close: 'Close',
 		closeOf: (device) => `Close ${device}`,
-		closeOthers: 'Close all the others'
+		closeOthers: 'Close all the others',
+		data: 'Your data',
+		dataNote: 'You can take everything kept about you, or erase it.',
+		export: 'Download my data',
+		erase: 'Erase the account',
+		eraseNotes: [
+			'It is erased right now and cannot be undone: your profile, dates, seats and what you have saved.',
+			'Your jams are erased. If someone was going to one, they will see it cancelled, without description or address, until its date passes.',
+			'What you corrected in venue jams stays, without your name.'
+		],
+		eraseConfirm: (email) => `To confirm, write your email: ${email}`,
+		eraseWrong: 'That is not the email of this account',
+		eraseYes: 'Erase for good'
 	},
 	settings: {
 		theme: 'Appearance',

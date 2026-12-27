@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+
 	interface Props {
 		name: string;
 		label: string;
@@ -8,6 +10,12 @@
 		problem?: string;
 	}
 	let { name, label, options, chosen = $bindable(), problem }: Props = $props();
+	// Checkboxes are sent in the order of the page: these go before, in the one chosen. Only once
+	// there is JavaScript, or they would send what was unticked.
+	let live = $state(false);
+	onMount(() => {
+		live = true;
+	});
 	const toggle = (key: string, on: boolean) => {
 		const others = chosen.filter((k) => k !== key);
 		chosen = on ? [...others, key] : others;
@@ -17,6 +25,9 @@
 <div class="field">
 	<span id="{name}-label" class="label">{label}</span>
 	<div role="group" aria-labelledby="{name}-label" class="choices">
+		{#if live}
+			{#each chosen as key (key)}<input type="hidden" {name} value={key} />{/each}
+		{/if}
 		{#each options as [key, text] (key)}
 			<label>
 				<input

@@ -10,6 +10,7 @@ insertExamples(db);
 db.exec(
 	`INSERT INTO city VALUES (2735943, 'Porto', 'Porto', 'PT', 41.14961, -8.61099, 'Europe/Lisbon', 249633)`
 );
+db.exec(`INSERT INTO city_alias VALUES ('porto', 2735943)`);
 // One account per browser and test, so that they can run at once.
 const add = db.prepare('INSERT INTO user (name, email, created_at) VALUES (?, ?, ?)');
 const twoMonthsAgo = Date.now() - 60 * 86_400_000;
@@ -26,7 +27,13 @@ for (const browser of ['chrome', 'firefox'])
 		'series',
 		'venue',
 		'plain',
-		'jams'
+		'jams',
+		'profile',
+		'private',
+		'chosen',
+		'leaving',
+		'unscripted',
+		'people'
 	])
 		add.run(use === 'guest1' ? 'Bo' : 'Ada', `${use}.${browser}@example.org`, twoMonthsAgo);
 for (const browser of ['chrome', 'firefox'])

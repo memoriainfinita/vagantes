@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const FOLDER = 'data/e2e-mail';
@@ -33,3 +33,24 @@ export const withoutMap = (page: Page) =>
 	page.route('https://tiles.openfreemap.org/**', (route) =>
 		route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
 	);
+
+export const inDays = (n: number) =>
+	new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+export const title = (text: string) => `${text} ${test.info().project.name}`;
+export const press = (page: Page, name: string | RegExp) =>
+	page.getByRole('button', { name, exact: typeof name === 'string' }).click();
+export const said = (page: Page, text: string) =>
+	expect(page.getByRole('status').filter({ hasText: text })).toBeVisible();
+
+export async function person(browser: Browser, use: string) {
+	// Each from a network of their own, for the limit on emails.
+	const part = () => Math.floor(Math.random() * 250) + 1;
+	const context = await browser.newContext({
+		locale: 'es-ES',
+		extraHTTPHeaders: { 'x-address': `10.${part()}.${part()}.${part()}` }
+	});
+	const page = await context.newPage();
+	await withoutMap(page);
+	await enter(page, address(use));
+	return page;
+}

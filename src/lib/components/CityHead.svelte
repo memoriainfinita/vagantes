@@ -5,7 +5,11 @@
 	import { getI18n } from '#lib/i18n/index.ts';
 	import type { City } from '#lib/server/cities.ts';
 
-	let { city, measured }: { city: City; measured: boolean } = $props();
+	let {
+		city,
+		measured,
+		onMap = false
+	}: { city: City; measured: boolean; onMap?: boolean } = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m);
 	let problem = $state('');
@@ -41,6 +45,12 @@
 <div class="city">
 	<h1>{city.name}</h1>
 	<div class="buttons">
+		<a
+			class="button narrow"
+			href={resolve(onMap ? '/c/[city]' : '/c/[city]/map', { city: city.slug })}
+		>
+			{onMap ? m.nav.listing : m.nav.map}
+		</a>
 		<button type="button" onclick={measure}>{measured ? m.near.stop : m.near.use}</button>
 		<a class="button" href={resolve('/cities')}>{m.cities.change}</a>
 		<a class="button primary" href={resolve('/c/[city]/new', { city: city.slug })}>

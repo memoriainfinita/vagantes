@@ -83,15 +83,7 @@
 		const found = problems[field];
 		return found ? m.form.problems[found] : '';
 	};
-	const byName = (keys: readonly string[], names: Record<string, string>) =>
-		keys
-			.map((key) => [key, names[key]] as const)
-			.sort((a, b) => a[1].localeCompare(b[1], i18n.lang));
-	const spoken = $derived(
-		SPOKEN.map((key) => [key, capital(i18n.language(key))] as const).toSorted((a, b) =>
-			a[1].localeCompare(b[1], i18n.lang)
-		)
-	);
+	const spoken = $derived(i18n.byName(SPOKEN, i18n.spoken));
 
 	const preview = $derived.by((): Card => {
 		const day = improvised || !v.day ? today : v.day;
@@ -161,14 +153,14 @@
 			<Choices
 				name="genres"
 				label={m.form.genres}
-				options={byName(GENRES, m.genres)}
+				options={i18n.byName(GENRES, m.genres)}
 				bind:chosen={v.genres}
 				problem={problem('genres')}
 			/>
 			<Choices
 				name="needs"
 				label={m.form.needs}
-				options={byName(INSTRUMENTS, m.instruments)}
+				options={i18n.byName(INSTRUMENTS, m.instruments)}
 				bind:chosen={v.needs}
 			/>
 			<div class="pair">
@@ -189,7 +181,7 @@
 			<Choices
 				name="equipment"
 				label={m.form.equipment}
-				options={byName(EQUIPMENT, m.equipment)}
+				options={i18n.byName(EQUIPMENT, m.equipment)}
 				bind:chosen={v.equipment}
 			/>
 			<Choices
@@ -299,7 +291,25 @@
 					<input type="checkbox" name="approval" bind:checked={v.approval} />
 					{m.form.approval}
 				</label>
-				<p class="soft">{v.approval ? m.form.addressHidden : m.form.addressShown}</p>
+				<p class="soft">
+					{v.approval
+						? m.form.addressHidden
+						: v.visibility === 'list'
+							? m.form.addressToGuests
+							: m.form.addressShown}
+				</p>
+				<div class="field">
+					<span id="visibility-label" class="label">{m.form.visibility}</span>
+					<div class="choices" role="radiogroup" aria-labelledby="visibility-label">
+						{#each ['public', 'list'] as const as key (key)}
+							<label>
+								<input type="radio" name="visibility" value={key} bind:group={v.visibility} />
+								<span>{m.form.visibilities[key]}</span>
+							</label>
+						{/each}
+					</div>
+				</div>
+				{#if v.visibility === 'list'}<p class="soft">{m.form.guestsLater}</p>{/if}
 			</fieldset>
 		{/if}
 

@@ -1,5 +1,5 @@
 import { createContext } from 'svelte';
-import type { Lang, Recurrence } from '#lib/keys.ts';
+import { SPOKEN, type Lang, type Recurrence } from '#lib/keys.ts';
 import { en } from './en.ts';
 import { es, type Messages } from './es.ts';
 
@@ -13,7 +13,13 @@ export interface I18n {
 	/** Weekday and number, as in 'Monday 28'. Asked for together, English gives '28 Monday'. */
 	weekday(day: string, width?: 'long' | 'short'): string;
 	list(items: string[]): string;
+	/** Keys with their names, in alphabetical order. */
+	byName(keys: readonly string[], names: Record<string, string>): (readonly [string, string])[];
+	/** From one day to another, without repeating the month. */
+	range(first: string, last: string): string;
 	country(code: string): string;
+	/** Names of the languages people can say they speak. */
+	readonly spoken: Record<string, string>;
 	language(code: string): string;
 	ago(from: number, now: number): string;
 	recurrence(rule: Recurrence, day: string): string;
@@ -34,9 +40,23 @@ export function createI18n(lang: () => Lang): I18n {
 		get m() {
 			return MESSAGES[lang()];
 		},
+		get spoken() {
+			const names = new Intl.DisplayNames(lang(), { type: 'language' });
+			return Object.fromEntries(SPOKEN.map((key) => [key, capital(names.of(key) ?? key)]));
+		},
 		date,
 		weekday: (day, width = 'long') => `${date(day, { weekday: width })} ${Number(day.slice(8))}`,
 		list: (items) => new Intl.ListFormat(lang()).format(items),
+		byName: (keys, names) =>
+			keys
+				.map((key) => [key, names[key]] as const)
+				.sort((a, b) => a[1].localeCompare(b[1], lang())),
+		range: (first, last) =>
+			new Intl.DateTimeFormat(lang(), {
+				day: 'numeric',
+				month: 'long',
+				timeZone: 'UTC'
+			}).formatRange(new Date(`${first}T12:00Z`), new Date(`${last}T12:00Z`)),
 		country: (code) => new Intl.DisplayNames(lang(), { type: 'region' }).of(code) ?? code,
 		language: (code) => new Intl.DisplayNames(lang(), { type: 'language' }).of(code) ?? code,
 		ago(from, now) {

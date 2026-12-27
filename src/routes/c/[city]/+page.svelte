@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import CityHead from '#lib/components/CityHead.svelte';
 	import Filters from '#lib/components/Filters.svelte';
+	import Pages from '#lib/components/Pages.svelte';
 	import JamCard from '#lib/components/JamCard.svelte';
 	import { capital, getI18n } from '#lib/i18n/index.ts';
 	import { VIEWS } from '#lib/keys.ts';
@@ -80,20 +81,4 @@
 		</div>
 	</div>
 {/if}
-{#if data.pages > 1}
-	<nav class="pages" aria-label={m.list.pages}>
-		{#if data.filters.page > 1}<a
-				class="button"
-				href={withParams(page.url, { page: String(data.filters.page - 1) })}
-			>
-				{m.list.previous}
-			</a>{/if}
-		<span>{data.filters.page} / {data.pages}</span>
-		{#if data.filters.page < data.pages}<a
-				class="button"
-				href={withParams(page.url, { page: String(data.filters.page + 1) })}
-			>
-				{m.list.next}
-			</a>{/if}
-	</nav>
-{/if}
+<Pages current={data.filters.page} total={data.pages} />

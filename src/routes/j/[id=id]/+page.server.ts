@@ -1,4 +1,4 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { signedIn } from '#lib/server/access.ts';
 import { isNew } from '#lib/server/accounts.ts';
 import { cityById } from '#lib/server/cities.ts';
@@ -6,6 +6,7 @@ import { localNow } from '#lib/server/dates.ts';
 import { db } from '#lib/server/db.ts';
 import { cancelAll, readData, readDate, writeDate } from '#lib/server/editing.ts';
 import { textOf } from '#lib/server/form.ts';
+import { addGuest, removeGuest, searchPeople } from '#lib/server/guests.ts';
 import { editableJam, isClosed, jamOf } from '#lib/server/jam-page.ts';
 import * as seats from '#lib/server/seats.ts';
 import * as venues from '#lib/server/venues.ts';
@@ -16,6 +17,7 @@ export const load: PageServerLoad = (event) => {
 	const jam = jamOf(event, now);
 	const city = cityById(db(), jam.cityId, event.locals.lang)!;
 	const user = event.locals.session?.user;
+	const who = (event.url.searchParams.get('who') ?? '').trim().slice(0, 40);
 	const venue = user !== undefined && jam.kind === 'venue';
 	return {
 		jam,
@@ -24,6 +26,11 @@ export const load: PageServerLoad = (event) => {
 		today: localNow(city.tz, now).slice(0, 10),
 		signedIn: user !== undefined,
 		closed: isClosed(jam),
+		who,
+		found:
+			user && jam.private && jam.role === 'organizer'
+				? searchPeople(db(), who, user.id, jam.id)
+				: [],
 		history: venue ? venues.history(db(), jam.id) : [],
 		similar:
 			venue && (user.role === 'admin' || !isNew(user, now))
@@ -69,6 +76,22 @@ export const actions: Actions = {
 		const { user } = signedIn(event);
 		seats.leave(db(), jamOf(event).occurrenceId, user.id);
 		return { said: 'left' as const };
+	},
+	share: async (event) => {
+		const { jam } = organized(event);
+		if (!addGuest(db(), jam.id, await numberIn(event, 'user'))) return fail(409);
+		return { said: 'shared' as const };
+	},
+	unshare: async (event) => {
+		const { jam } = organized(event);
+		removeGuest(db(), jam.id, await numberIn(event, 'user'));
+		return { said: 'unshared' as const };
+	},
+	/** Whoever was invited takes it out of their own list. */
+	forget: (event) => {
+		const { user } = signedIn(event);
+		removeGuest(db(), jamOf(event).id, user.id);
+		redirect(303, '/jams');
 	},
 	save: (event) => {
 		const { user } = signedIn(event);

@@ -18,7 +18,7 @@
 
 <svelte:head><title>{m.map.title(data.city.name)} · Vagantes</title></svelte:head>
 
-<CityHead city={data.city} measured={data.measured} />
+<CityHead onMap city={data.city} measured={data.measured} />
 <Filters filters={data.filters} />
 <div class="split">
 	<div>

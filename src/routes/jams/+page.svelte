@@ -7,7 +7,7 @@
 	let { data }: PageProps = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m);
-	const PARTS = ['organizer', 'approved', 'requested', 'saved'] as const;
+	const PARTS = ['organizer', 'approved', 'requested', 'invited', 'saved'] as const;
 	const groups = $derived(
 		PARTS.map((part) => ({ part, jams: data.jams.filter((j) => j.part === part) })).filter(
 			(group) => group.jams.length

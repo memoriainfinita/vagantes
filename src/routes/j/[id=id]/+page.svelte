@@ -39,7 +39,9 @@
 			[f.level, m.levels[jam.level]],
 			[
 				f.place,
-				jam.address === null ? m.jam.addressHidden(jam.area) : `${jam.address}, ${jam.area}`
+				jam.address === null
+					? m.jam.addressHidden(jam.area)
+					: [jam.address, jam.area].filter(Boolean).join(', ')
 			]
 		);
 		if (jam.equipment.length) list.push([f.equipment, names(jam.equipment, m.equipment)]);
@@ -48,12 +50,6 @@
 		list.push([f.cost, m.costs[jam.cost]]);
 		if (jam.confirmedAt === null) {
 			if (!jam.people) list.push([f.going, m.jam.people(jam.taken)]);
-			else {
-				if (jam.people.organizer) list.push([f.organizer, jam.people.organizer.name]);
-				// Whoever organises has the list below, with what can be done.
-				if (jam.people.going.length && jam.role !== 'organizer')
-					list.push([f.going, i18n.list(jam.people.going.map((p) => p.name))]);
-			}
 		} else {
 			const ago = capital(i18n.ago(jam.confirmedAt, data.now));
 			list.push([f.confirmed, jam.doubted ? `${ago}. ${m.jam.doubts}` : ago]);
@@ -124,6 +120,25 @@
 					<dd>{value}</dd>
 				</div>
 			{/each}
+			{#if jam.people?.organizer}
+				<div>
+					<dt>{m.jam.fields.organizer}</dt>
+					<dd>{@render named([jam.people.organizer])}</dd>
+				</div>
+			{/if}
+			<!-- Whoever organises has the list below, with what can be done. -->
+			{#if jam.people?.going.length && jam.role !== 'organizer'}
+				<div>
+					<dt>{m.jam.fields.going}</dt>
+					<dd>{@render named(jam.people.going)}</dd>
+				</div>
+			{/if}
+			{#if jam.private}
+				<div>
+					<dt>{m.form.visibility}</dt>
+					<dd>{m.guests.only}</dd>
+				</div>
+			{/if}
 			{#if jam.otherDates.length}
 				<div>
 					<dt>{m.jam.fields.dates}</dt>
@@ -142,6 +157,66 @@
 			{#if jam.people?.going.length}
 				{@render people(m.jam.fields.going, jam.people.going, false)}
 			{/if}
+		{/if}
+
+		{#if jam.role === 'organizer' && jam.private && !data.closed}
+			<section class="people" id="guests">
+				<h2>{m.guests.title}</h2>
+				{#if jam.guests.length}
+					<ul class="rows">
+						{#each jam.guests as person (person.id)}
+							<li class="session">
+								<b>{@render named([person])}</b>
+								<form method="POST" action={act('unshare')} {@attach enhance()}>
+									<input type="hidden" name="user" value={person.id} />
+									<button aria-label={m.jam.removeOf(person.name)}>{m.jam.remove}</button>
+								</form>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p>{m.guests.none}</p>
+				{/if}
+				<form class="city-search" role="search" data-sveltekit-reset="false">
+					{#if jam.recurrence}<input type="hidden" name="date" value={jam.seriesDate} />{/if}
+					<label>
+						<span>{m.guests.search}</span><input
+							type="search"
+							name="who"
+							value={data.who}
+							required
+							minlength="2"
+							maxlength="40"
+							autocomplete="off"
+						/>
+					</label>
+					<button>{m.cities.search}</button>
+				</form>
+				<div aria-live="polite">
+					{#if data.found.length}
+						<ul class="rows">
+							{#each data.found as person (person.id)}
+								<li class="session">
+									<div>
+										<b>{person.name}</b>
+										<span class="soft">{names(person.instruments, m.instruments)}</span>
+									</div>
+									<form
+										method="POST"
+										action="{act('share')}&who={encodeURIComponent(data.who)}"
+										{@attach enhance()}
+									>
+										<input type="hidden" name="user" value={person.id} />
+										<button aria-label={m.guests.addOf(person.name)}>{m.guests.add}</button>
+									</form>
+								</li>
+							{/each}
+						</ul>
+					{:else if data.who}
+						<p>{m.guests.nobody(data.who)}</p>
+					{/if}
+				</div>
+			</section>
 		{/if}
 
 		<p class="said" role="status">{form?.said ? m.jam.said[form.said] : ''}</p>
@@ -184,6 +259,11 @@
 				</form>
 			{:else if !data.signedIn}
 				<a class="button" href={signIn}>{m.jam.save}</a>
+			{/if}
+			{#if jam.invited && jam.private}
+				<form method="POST" action={act('forget')} {@attach enhance()}>
+					<button>{m.guests.forget}</button>
+				</form>
 			{/if}
 			<button type="button" onclick={copy}>{m.jam.copy}</button>
 			<a
@@ -267,13 +347,21 @@
 	</div>
 </article>
 
+{#snippet named(list: Person[])}
+	{#each list as person, i (person.id)}{i ? ', ' : ''}<a
+			href={resolve('/m/[id=id]', { id: person.id })}
+		>
+			{person.name}
+		</a>{/each}
+{/snippet}
+
 {#snippet people(title: string, list: Person[], asking: boolean)}
 	<section class="people">
 		<h2>{title}</h2>
 		<ul class="rows">
 			{#each list as person (person.id)}
 				<li class="session">
-					<b>{person.name}</b>
+					<b>{@render named([person])}</b>
 					<div class="buttons">
 						{#if asking}
 							<form method="POST" action={act('approve')} {@attach enhance()}>

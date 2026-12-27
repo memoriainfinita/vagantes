@@ -65,6 +65,8 @@ export interface JamDetail extends Omit<JamCard, 'km'> {
 	/** Cancelled as a whole: no more dates will come. */
 	ended: boolean;
 	approval: boolean;
+	/** Only for the people chosen by whoever organises. */
+	private: boolean;
 	otherDates: string[];
 	role: Role;
 	/** Already approved for another date, so joining does not need it again. */
@@ -74,6 +76,10 @@ export interface JamDetail extends Omit<JamCard, 'km'> {
 	people: { organizer: Person | null; going: Person[] } | null;
 	/** Only for whoever organises. */
 	requests: Person[];
+	/** Who may see it when it is private. Only for whoever organises. */
+	guests: Person[];
+	/** The viewer is one of them. */
+	invited: boolean;
 }
 
 export interface Filters {
@@ -242,6 +248,8 @@ export function getJam(
 				description: string;
 				level: Level | 'all';
 				cost: Cost;
+				visibility: 'public' | 'list';
+				invited: number;
 				doubts: number;
 				doubted: number;
 				last_date: string | null;
@@ -251,7 +259,8 @@ export function getJam(
 				address: string | null;
 			}
 		>(
-			`SELECT ${PUBLIC_COLUMNS}, j.city_id, j.organizer_id, j.description, j.level, j.cost, j.doubts, j.last_date,
+			`SELECT ${PUBLIC_COLUMNS}, j.city_id, j.organizer_id, j.description, j.level, j.cost, j.doubts, j.last_date, j.visibility,
+				EXISTS (SELECT 1 FROM guest WHERE jam_id = j.id AND user_id = @viewer) AS invited,
 				EXISTS (SELECT 1 FROM doubt WHERE jam_id = j.id) AS doubted,
 				EXISTS (SELECT 1 FROM trusted WHERE jam_id = j.id AND user_id = @viewer) AS trusted,
 				EXISTS (SELECT 1 FROM saved WHERE jam_id = j.id AND user_id = @viewer) AS saved,
@@ -260,7 +269,8 @@ export function getJam(
 			FROM jam j JOIN occurrence o ON o.jam_id = j.id
 				LEFT JOIN seat mine ON mine.occurrence_id = o.id AND mine.user_id = @viewer
 			WHERE j.id = @id AND j.merged_into IS NULL AND (@date IS NULL OR o.series_date = @date)
-				AND (j.visibility = 'public' OR j.organizer_id = @viewer OR mine.status = 'approved')
+				AND (j.visibility = 'public' OR j.organizer_id = @viewer
+					OR EXISTS (SELECT 1 FROM guest WHERE jam_id = j.id AND user_id = @viewer))
 			ORDER BY (o.ends_at > @now AND (o.cancelled = 0 OR @date IS NOT NULL)) DESC, abs(o.starts_at - @now) LIMIT 1`
 		)
 		.get({ id, date: date ?? null, viewer, now });
@@ -293,6 +303,8 @@ export function getJam(
 		past: row.ends_at <= now,
 		ended: row.last_date !== null,
 		approval: row.approval === 1,
+		private: row.visibility === 'list',
+		invited: row.invited === 1,
 		otherDates: db
 			.prepare<[number, number, number], { series_date: string }>(
 				`SELECT series_date FROM occurrence WHERE jam_id = ? AND ends_at > ? AND id <> ? AND cancelled = 0
@@ -307,7 +319,15 @@ export function getJam(
 			organizer: going.find((p) => p.id === row.organizer_id) ?? null,
 			going: going.filter((p) => p.id !== row.organizer_id)
 		},
-		requests: organizes ? withSeat('requested') : []
+		requests: organizes ? withSeat('requested') : [],
+		guests: organizes
+			? db
+					.prepare<[number], Person>(
+						`SELECT user.id, user.name FROM guest JOIN user ON user.id = user_id
+						WHERE jam_id = ? ORDER BY guest.created_at, user.id`
+					)
+					.all(id)
+			: []
 	};
 }
 

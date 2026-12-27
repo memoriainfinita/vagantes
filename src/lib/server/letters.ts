@@ -10,6 +10,7 @@ interface Letters {
 	challenge(issued: Issued, origin: string): Letter;
 	/** To the old address, once it is no longer the one of the account. */
 	replaced(): Letter;
+	erased(): Letter;
 }
 
 const es: Letters = {
@@ -62,6 +63,10 @@ const es: Letters = {
 			'Se ha cambiado el correo de tu cuenta. A partir de ahora se entra con el nuevo, y esta dirección ya no sirve.',
 			'Si no has sido tú, avisa a quien administra esta instancia.'
 		)
+	}),
+	erased: () => ({
+		subject: 'Tu cuenta de Vagantes está borrada',
+		text: paragraphs('Hemos borrado tu cuenta y tus datos. No recibirás más correos.')
 	})
 };
 
@@ -115,6 +120,10 @@ const en: Letters = {
 			'The email of your account has been changed. From now on you sign in with the new one, and this address no longer works.',
 			'If it was not you, tell whoever runs this instance.'
 		)
+	}),
+	erased: () => ({
+		subject: 'Your Vagantes account is erased',
+		text: paragraphs('We have erased your account and your data. You will not get more emails.')
 	})
 };
 

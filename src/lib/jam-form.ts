@@ -20,6 +20,7 @@ export interface JamValues {
 	capacity: string;
 	unlimited: boolean;
 	approval: boolean;
+	visibility: string;
 }
 
 export const TITLE_LENGTH = 60;
@@ -72,5 +73,6 @@ export const emptyValues = (today: string): JamValues => ({
 	point: '',
 	capacity: '5',
 	unlimited: false,
-	approval: true
+	approval: true,
+	visibility: 'public'
 });

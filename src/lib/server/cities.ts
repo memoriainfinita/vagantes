@@ -27,6 +27,23 @@ const withSlug = (row: Row): City => ({
 	slug: `${normalize(row.name).replaceAll(' ', '-')}-${row.id}`
 });
 
+/** What someone typed as a city: the one it is, or those it could be, if any. */
+export function resolveCity(
+	db: Db,
+	typed: string,
+	chosen: string,
+	lang: Lang,
+	current?: City | null
+): { city: City } | { options: City[] } {
+	if (current && !chosen && normalize(typed) === normalize(current.name)) return { city: current };
+	const found = searchCities(db, typed, lang, 20);
+	const picked = found.find((c) => String(c.id) === chosen);
+	if (picked) return { city: picked };
+	const exact = found.filter((c) => normalize(c.name) === normalize(typed));
+	if (exact.length === 1) return { city: exact[0] };
+	return { options: exact.length ? exact : found };
+}
+
 const COLUMNS = `c.id, coalesce(n.name, c.name) AS name, c.region, c.country, c.lat, c.lon, c.tz`;
 
 export function cityById(db: Db, id: number, lang: Lang): City | undefined {

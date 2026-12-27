@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { normalize } from './cities.ts';
 import { MIGRATIONS } from './schema.ts';
 
 export type Db = Database.Database;
@@ -11,6 +12,8 @@ export function openDb(file: string): Db {
 	db.pragma('journal_mode = WAL');
 	db.pragma('synchronous = FULL');
 	db.pragma('foreign_keys = ON');
+	// To look for names without minding accents or capitals.
+	db.function('plain', { deterministic: true }, (text) => normalize(String(text)));
 	migrate(db);
 	return db;
 }

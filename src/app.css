@@ -469,7 +469,8 @@ fieldset > * {
 fieldset > button {
 	justify-self: start;
 }
-legend {
+legend,
+.legend {
 	padding: 0;
 	margin-bottom: 1rem;
 	font: 400 2rem/1 var(--display);
@@ -598,6 +599,90 @@ summary {
 }
 .jam.cancelled h3 {
 	text-decoration: line-through;
+}
+
+/* Musicians are paper notices without colour, headed by the instrument. */
+.notices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+	gap: 1.25rem;
+	align-items: start;
+}
+.notice-card {
+	position: relative;
+	display: grid;
+	gap: 0.35rem;
+	padding: 1rem 1.1rem;
+	background: var(--paper);
+	box-shadow: 0 1px 2px #0004;
+	overflow-wrap: anywhere;
+}
+.notice-card h2 {
+	font: 400 2.6rem/1 var(--display);
+	text-transform: uppercase;
+}
+.notice-card h2 a {
+	text-decoration: none;
+}
+.notice-card h2 a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.notice-card h2 a:focus-visible {
+	outline: none;
+}
+.notice-card:has(h2 a:focus-visible) {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}
+.notice-card .name {
+	font-weight: 800;
+	font-size: 1.1rem;
+}
+.bio {
+	white-space: pre-line;
+}
+.trip {
+	padding: 0.6rem 1.1rem;
+	background: var(--fg);
+	color: var(--wall);
+	overflow-wrap: anywhere;
+}
+.trip b {
+	display: block;
+}
+.notice-card .trip {
+	margin: 0.5rem -1.1rem -1rem;
+}
+.musician {
+	display: grid;
+	gap: 1.25rem;
+	max-width: 45rem;
+}
+.musician .title {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.trade {
+	color: var(--accent);
+	font: 400 2rem/1.1 var(--display);
+}
+h2.legend {
+	margin: 0;
+}
+#guests .city-search {
+	margin-top: 1rem;
+}
+.fields {
+	display: grid;
+	gap: 1rem;
+}
+.fields > button {
+	justify-self: start;
+}
+.narrow {
+	display: none;
 }
 
 /* Each seat is a strip to tear off; the taken ones are gone. */
@@ -940,6 +1025,12 @@ dd {
 }
 
 @media (max-width: 760px) {
+	.top nav .wide {
+		display: none;
+	}
+	.narrow {
+		display: inline-flex;
+	}
 	/* The main sections are within reach of the thumb. */
 	html {
 		scroll-padding-bottom: 5rem;

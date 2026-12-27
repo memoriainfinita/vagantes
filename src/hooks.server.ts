@@ -5,6 +5,8 @@ import { dropSession, sessionToken, setSession } from '#lib/server/access.ts';
 import { cleanAccounts, readSession } from '#lib/server/accounts.ts';
 import { closeDb, db } from '#lib/server/db.ts';
 import { extendRecurring } from '#lib/server/jams.ts';
+import { cleanLeft } from '#lib/server/leaving.ts';
+import { cleanTrips } from '#lib/server/musicians.ts';
 import { mapOrigins } from '#lib/server/config.ts';
 
 export function init() {
@@ -14,8 +16,13 @@ export function init() {
 	};
 	extend();
 	setInterval(extend, 6 * 3_600_000).unref();
-	cleanAccounts(db());
-	setInterval(() => cleanAccounts(db()), 3_600_000).unref();
+	const clean = () => {
+		cleanAccounts(db());
+		cleanTrips(db());
+		cleanLeft(db());
+	};
+	clean();
+	setInterval(clean, 3_600_000).unref();
 	process.once('sveltekit:shutdown', closeDb);
 }
 

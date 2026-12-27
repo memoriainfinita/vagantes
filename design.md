@@ -69,6 +69,27 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 - El correo se cambia con un código enviado al nuevo; al anterior se le avisa
 - Invitaciones: un enlace por persona, 30 días. Con un mes de cuenta, cinco; quien administra la instancia, sin límite. La primera cuenta sale de `pnpm invite --admin`
 
+### Músicos
+
+- De cada persona se guarda la ciudad, nada más preciso. La distancia es entre ciudades
+- Sale en la lista quien tiene un instrumento y una ciudad, o fechas anunciadas en ella. Sin instrumentos no sale, y la app lo dice
+- Hasta cinco anuncios de fechas, cada uno con ciudad y una nota. Se borran al pasar
+- La ficha enseña las jams públicas a las que va, nunca las privadas
+
+### Jams para quien elijas
+
+- Solo las de usuario. Las ven quien organiza y las personas invitadas; para el resto no existen, ni con el enlace
+- Se invita buscando por nombre. Solo salen quienes tienen instrumentos en su perfil o han tocado con quien busca
+- Quitar a alguien le quita también la plaza. Cada persona invitada puede quitársela de «Mis jams»
+- Al pasar una jam pública a privada, quienes ya van o lo pidieron quedan invitados
+
+### Exportar y borrar
+
+- La descarga es un archivo JSON con lo propio, sin nombres de otras personas
+- Borrar es inmediato y se confirma escribiendo el correo
+- Las jams con más gente quedan canceladas, sin descripción, dirección ni autor, hasta que pasa la fecha. Las demás se borran
+- Las correcciones en jams de locales quedan sin nombre
+
 ### Avisos
 
 - Cola en la base de datos: sobrevive a los reinicios y no repite un aviso ya enviado

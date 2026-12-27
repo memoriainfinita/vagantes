@@ -15,6 +15,7 @@ import {
 	startChange
 } from '#lib/server/accounts.ts';
 import { db } from '#lib/server/db.ts';
+import { readProfile } from '#lib/server/musicians.ts';
 import { textOf } from '#lib/server/form.ts';
 import { NEW_JAMS, NEW_VENUE_JAMS } from '#lib/server/venues.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -25,7 +26,9 @@ export const load: PageServerLoad = (event) => {
 	const origin = publicOrigin(event.url);
 	return {
 		now,
+		id: user.id,
 		name: user.name,
+		listed: readProfile(db(), user.id).instruments.length > 0,
 		email: user.email,
 		sessionId,
 		sessions: listSessions(db(), user.id, now),

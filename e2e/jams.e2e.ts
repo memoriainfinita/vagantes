@@ -1,22 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { address, enter, withoutMap } from './helpers.ts';
+import { expect, test, type Page } from '@playwright/test';
+import { address, enter, inDays, person, press, said, title } from './helpers.ts';
 
 const LISBON = '/c/lisboa-2267057';
 const PORTO = '/c/porto-2735943';
-const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
-const title = (text: string) => `${text} ${test.info().project.name}`;
-const press = (page: Page, name: string | RegExp) =>
-	page.getByRole('button', { name, exact: typeof name === 'string' }).click();
-const said = (page: Page, text: string) =>
-	expect(page.getByRole('status').filter({ hasText: text })).toBeVisible();
-
-async function person(browser: Browser, use: string) {
-	const page = await (await browser.newContext({ locale: 'es-ES' })).newPage();
-	await withoutMap(page);
-	await enter(page, address(use));
-	return page;
-}
 async function fill(page: Page, name: string, day = inDays(6)) {
 	await page.getByLabel('Título').fill(name);
 	await page.getByRole('checkbox', { name: 'Funk' }).check();

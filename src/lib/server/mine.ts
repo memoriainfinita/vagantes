@@ -3,7 +3,7 @@ import type { Db } from './db.ts';
 import { localNow } from './dates.ts';
 import { PUBLIC_COLUMNS, toCard, type JamCard, type Row } from './jams.ts';
 
-export type Part = 'organizer' | 'approved' | 'requested' | 'saved';
+export type Part = 'organizer' | 'approved' | 'requested' | 'saved' | 'invited';
 export type MyJam = Omit<JamCard, 'km'> & {
 	part: Part;
 	city: string;
@@ -17,7 +17,8 @@ export function myJams(db: Db, userId: number, lang: Lang, now = Date.now()): My
 	return db
 		.prepare<unknown[], Row & { part: Part; city: string; tz: string; waiting: number }>(
 			`SELECT ${PUBLIC_COLUMNS}, coalesce(n.name, c.name) AS city, c.tz,
-				CASE WHEN j.organizer_id = @user THEN 'organizer' ELSE coalesce(mine.status, 'saved') END AS part,
+				CASE WHEN j.organizer_id = @user THEN 'organizer' ELSE coalesce(mine.status, CASE WHEN EXISTS (
+					SELECT 1 FROM saved WHERE jam_id = j.id AND user_id = @user) THEN 'saved' ELSE 'invited' END) END AS part,
 				CASE WHEN j.organizer_id = @user THEN (
 					SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'requested') ELSE 0 END AS waiting
 			FROM occurrence o JOIN jam j ON j.id = o.jam_id JOIN city c ON c.id = j.city_id
@@ -31,11 +32,14 @@ export function myJams(db: Db, userId: number, lang: Lang, now = Date.now()): My
 					o.id = (SELECT id FROM occurrence WHERE jam_id = j.id AND ends_at > @now
 						ORDER BY cancelled, starts_at LIMIT 1)
 					OR EXISTS (SELECT 1 FROM seat WHERE occurrence_id = o.id AND status = 'requested')))
-				-- Of a saved one, only the next date.
-				OR (o.id IN (
-					SELECT (SELECT id FROM occurrence WHERE jam_id = saved.jam_id AND ends_at > @now
-						ORDER BY cancelled, starts_at LIMIT 1) FROM saved WHERE user_id = @user
-				) AND j.visibility = 'public')
+				-- Of one saved or shared with them, only the next date.
+				OR o.id IN (
+					SELECT (SELECT id FROM occurrence WHERE jam_id = shown.id AND ends_at > @now
+						ORDER BY cancelled, starts_at LIMIT 1)
+					FROM jam shown
+					WHERE (visibility = 'public' AND id IN (SELECT jam_id FROM saved WHERE user_id = @user))
+						OR (visibility = 'list' AND id IN (SELECT jam_id FROM guest WHERE user_id = @user))
+				)
 			) ORDER BY o.starts_at, o.id`
 		)
 		.all({ user: userId, lang, now })

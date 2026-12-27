@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';
@@ -20,6 +21,15 @@
 
 <h1 class="title">{data.name}</h1>
 <div class="sections">
+	<section>
+		<h2>{i18n.m.profile.title}</h2>
+		<p>{data.listed ? i18n.m.profile.listed : i18n.m.profile.unlisted}</p>
+		<div class="buttons">
+			<a class="button primary" href={resolve('/account/profile')}>{i18n.m.profile.edit}</a>
+			<a class="button" href={resolve('/m/[id=id]', { id: data.id })}>{i18n.m.profile.see}</a>
+		</div>
+	</section>
+
 	<section>
 		<h2>{m.email}</h2>
 		<p>{m.emailNow(data.email)}</p>
@@ -104,5 +114,16 @@
 				<button>{m.closeOthers}</button>
 			</form>
 		{/if}
+	</section>
+
+	<section>
+		<h2>{m.data}</h2>
+		<p>{m.dataNote}</p>
+		<div class="buttons">
+			<a class="button" href={resolve('/account/export')} download data-sveltekit-reload>
+				{m.export}
+			</a>
+			<a class="button" href={resolve('/account/erase')}>{m.erase}</a>
+		</div>
 	</section>
 </div>

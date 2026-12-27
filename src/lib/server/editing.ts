@@ -13,6 +13,7 @@ export interface JamData {
 	lat: number;
 	lon: number;
 	approval: boolean;
+	visibility: 'public' | 'list';
 	level: Level | 'all';
 	cost: Cost;
 	capacity: number | null;
@@ -39,7 +40,8 @@ export type ChangedField =
 	| 'address'
 	| 'point'
 	| 'capacity'
-	| 'approval';
+	| 'approval'
+	| 'visibility';
 
 export function readData(db: Db, id: number): JamData {
 	const { approval, ...row } = db
@@ -49,7 +51,7 @@ export function readData(db: Db, id: number): JamData {
 				approval: number;
 			}
 		>(
-			`SELECT title, description, area, address, lat, lon, approval, level, cost, capacity,
+			`SELECT title, description, area, address, lat, lon, approval, visibility, level, cost, capacity,
 				first_start AS starts, end_time AS endTime, recurrence FROM jam WHERE id = ?`
 		)
 		.get(id)!;
@@ -91,7 +93,8 @@ function changes(a: JamData, b: JamData): ChangedField[] {
 		address: d.address,
 		point: [d.lat, d.lon],
 		capacity: d.capacity,
-		approval: d.approval
+		approval: d.approval,
+		visibility: d.visibility
 	});
 	const [before, after] = [parts(a), parts(b)];
 	return (Object.keys(before) as ChangedField[]).filter(
@@ -124,7 +127,7 @@ export const writeData = (
 			const point = data.approval ? cellOf(data.lat, data.lon) : data;
 			db.prepare(
 				`UPDATE jam SET title = ?, description = ?, area = ?, address = ?, lat = ?, lon = ?,
-					public_lat = ?, public_lon = ?, approval = ?, level = ?, cost = ?, capacity = ?,
+					public_lat = ?, public_lon = ?, approval = ?, visibility = ?, level = ?, cost = ?, capacity = ?,
 					first_start = ?, end_time = ?, recurrence = ? WHERE id = ?`
 			).run(
 				data.title,
@@ -136,6 +139,7 @@ export const writeData = (
 				point.lat,
 				point.lon,
 				data.approval ? 1 : 0,
+				data.visibility,
 				data.level,
 				data.cost,
 				data.capacity,
@@ -145,6 +149,13 @@ export const writeData = (
 				id
 			);
 			writeTags(db, id, data);
+			// Those who already go or asked keep seeing it when it stops being for everyone.
+			if (before.visibility === 'public' && data.visibility === 'list')
+				db.prepare(
+					`INSERT OR IGNORE INTO guest SELECT DISTINCT jam_id, user_id, ? FROM seat
+					JOIN occurrence ON occurrence.id = occurrence_id JOIN jam ON jam.id = jam_id
+					WHERE jam_id = ? AND ends_at > ? AND status <> 'declined' AND user_id <> organizer_id`
+				).run(now, id, now);
 			if (changed.includes('schedule')) rewriteDates(db, id, before.starts.slice(0, 10), now);
 			return changed;
 		})

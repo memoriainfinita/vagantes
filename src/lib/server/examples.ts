@@ -2,6 +2,7 @@ import type { Db } from './db.ts';
 import { addDays, localNow } from './dates.ts';
 import { normalize } from './cities.ts';
 import { createJam, type NewJam } from './jams.ts';
+import { addTrip, writeProfile, type Profile } from './musicians.ts';
 
 export const LISBON = 2267057;
 const DAY = 86_400_000;
@@ -39,6 +40,62 @@ export function insertExamples(db: Db, now = Date.now()) {
 	const ago = localNow('Europe/Lisbon', now - 600_000);
 	const later = localNow('Europe/Lisbon', now + 7_200_000).slice(11);
 	const on = (days: number, time: string) => `${addDays(today, days)}T${time}`;
+
+	const describe = (name: string, profile: Partial<Profile>) =>
+		writeProfile(db, people.get(name)!, name, {
+			cityId: LISBON,
+			level: null,
+			bio: '',
+			links: [],
+			instruments: [],
+			genres: [],
+			languages: [],
+			...profile
+		});
+	describe('Olga', {
+		instruments: ['doubleBass', 'bass'],
+		genres: ['jazz', 'bossa'],
+		level: 'advanced',
+		bio: 'Contrabajo de jazz. Leo cifrado y me gusta tocar bajito.',
+		links: ['https://example.org/olga'],
+		languages: ['pt', 'es']
+	});
+	describe('Teo', {
+		instruments: ['piano', 'percussion'],
+		genres: ['son', 'funk'],
+		level: 'advanced',
+		bio: 'Organizo descargas en Arroios.'
+	});
+	describe('Sam', {
+		instruments: ['synth', 'drumMachine'],
+		genres: ['electronic'],
+		level: 'intermediate',
+		bio: 'Máquinas sin ordenador.'
+	});
+	describe('Nuno', {
+		instruments: ['drums'],
+		genres: ['rock', 'blues'],
+		level: 'beginner',
+		bio: 'Dos años tocando. Busco gente con paciencia.'
+	});
+	describe('Aiko', {
+		cityId: null,
+		instruments: ['violin'],
+		genres: ['folk'],
+		level: 'intermediate',
+		bio: 'Violín de conservatorio aprendiendo a tocar sin partitura.'
+	});
+	addTrip(
+		db,
+		people.get('Aiko')!,
+		{
+			cityId: LISBON,
+			first: addDays(today, -2),
+			last: addDays(today, 6),
+			note: 'Busco sesiones de folk por las tardes'
+		},
+		now
+	);
 
 	const jams: (Omit<NewJam, 'cityId' | 'kind' | 'organizerId'> & {
 		who?: string[];

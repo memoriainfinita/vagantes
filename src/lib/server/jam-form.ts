@@ -27,7 +27,9 @@ import { textOf } from './form.ts';
 import { timesOf } from './jams.ts';
 
 export function readValues(form: FormData): JamValues {
-	const all = (name: string) => form.getAll(name).filter((v) => typeof v === 'string');
+	const all = (name: string) => [
+		...new Set(form.getAll(name).filter((v) => typeof v === 'string'))
+	];
 	// The browser sends the boxes in the order of the page. The first genre chosen gives the
 	// poster its colours, so the order travels apart.
 	const order = textOf(form, 'order').split(',');
@@ -51,7 +53,8 @@ export function readValues(form: FormData): JamValues {
 		point: textOf(form, 'point'),
 		capacity: textOf(form, 'capacity'),
 		unlimited: form.has('unlimited'),
-		approval: form.has('approval')
+		approval: form.has('approval'),
+		visibility: textOf(form, 'visibility')
 	};
 }
 
@@ -74,17 +77,18 @@ export const toValues = (data: JamData, starts: string): JamValues => ({
 	point: writePoint(data),
 	capacity: String(data.capacity ?? 5),
 	unlimited: data.capacity === null,
-	approval: data.approval
+	approval: data.approval,
+	visibility: data.visibility
 });
 
 /** Text without control characters. Lines are kept only where they make sense. */
-function clean(text: string, length: number, lines = false): string {
+export function clean(text: string, length: number, lines = false): string {
 	const plain = text.normalize('NFC').replace(/\r\n?/g, '\n');
 	const allowed = lines ? /[^\P{Cc}\n]|\p{Bidi_Control}/gu : /\p{Cc}|\p{Bidi_Control}/gu;
 	return [...plain.replace(allowed, ' ').trim()].slice(0, length).join('');
 }
 
-const isDay = (text: string) =>
+export const isDay = (text: string) =>
 	/^\d{4}-\d{2}-\d{2}$/.test(text) &&
 	!Number.isNaN(Date.parse(text)) &&
 	new Date(text).toISOString().startsWith(text);
@@ -110,6 +114,10 @@ export function checkTimes(
 	return problems;
 }
 
+/** Those that exist, once each and in the same order. */
+export const known = <T extends string>(list: readonly T[], keys: string[]) =>
+	[...new Set(keys)].map((key) => oneOf(list, key)).filter((key) => key !== undefined);
+
 export interface FormContext {
 	kind: 'user' | 'venue';
 	city: Point & { tz: string };
@@ -130,8 +138,6 @@ export function parseJam(
 	if (!area) problems.area = 'missing';
 	if (!address) problems.address = 'missing';
 
-	const known = <T extends string>(list: readonly T[], keys: string[]) =>
-		[...new Set(keys)].map((key) => oneOf(list, key)).filter((key) => key !== undefined);
 	const genres = known(GENRES, values.genres);
 	if (!genres.length) problems.genres = 'genres';
 
@@ -174,6 +180,7 @@ export function parseJam(
 			lat: point.lat,
 			lon: point.lon,
 			approval: kind === 'user' && values.approval,
+			visibility: kind === 'user' && values.visibility === 'list' ? 'list' : 'public',
 			level: oneOf(LEVELS, values.level) ?? 'all',
 			cost: oneOf(COSTS, values.cost) ?? 'free',
 			capacity,
