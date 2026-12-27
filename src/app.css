@@ -1,0 +1,757 @@
+@font-face {
+	font-family: 'League Gothic';
+	font-display: swap;
+	src: url('./lib/fonts/league-gothic-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+	font-family: Archivo;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('./lib/fonts/archivo-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+	color-scheme: light dark;
+	--text: Archivo, sans-serif;
+	--display: 'League Gothic', Impact, sans-serif;
+	--wall: light-dark(#c9ccc6, #141617);
+	--fg: light-dark(#17191c, #ebe8dd);
+	--soft: light-dark(#43484a, #a9adab);
+	--paper: light-dark(#f3f2ec, #212426);
+	--line: light-dark(#17191c, #6b7173);
+	--accent: light-dark(#b92c1a, #ff7f68);
+	--on-accent: light-dark(#fff, #17191c);
+}
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+html {
+	background: var(--wall);
+	color: var(--fg);
+	font: 400 1rem/1.45 var(--text);
+}
+body {
+	margin: 0;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+	margin: 0;
+	padding: 0;
+}
+ul {
+	list-style: none;
+}
+a {
+	color: inherit;
+}
+button,
+select,
+input {
+	font: inherit;
+	color: inherit;
+	border-radius: 0;
+}
+button,
+.button,
+.segment a {
+	min-height: 44px;
+	padding: 0.45rem 0.9rem;
+	border: 1.5px solid var(--line);
+	background: transparent;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+button:hover,
+.button:hover,
+.segment a:hover {
+	background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+	font-weight: 700;
+}
+.primary:hover {
+	background: color-mix(in srgb, var(--accent) 85%, var(--fg));
+}
+select,
+input:not([type='hidden']) {
+	width: 100%;
+	min-height: 44px;
+	background: var(--paper);
+	border: 1.5px solid var(--line);
+	padding: 0.45rem 0.6rem;
+}
+label span {
+	display: block;
+	font-size: 0.88em;
+	color: var(--soft);
+}
+:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}
+main:focus {
+	outline: none;
+}
+.hidden,
+.posters h2 {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.skip {
+	position: absolute;
+	left: -999rem;
+	z-index: 9;
+	background: var(--fg);
+	color: var(--wall);
+	padding: 0.7rem 1rem;
+}
+.skip:focus {
+	left: 0;
+}
+
+.top,
+main,
+footer {
+	max-width: 1180px;
+	margin: auto;
+	padding: 1rem clamp(1rem, 3vw, 2rem);
+}
+main {
+	min-height: 75vh;
+	padding-bottom: 3rem;
+}
+.top {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem 1.5rem;
+}
+.brand {
+	font: 400 2.4rem/1 var(--display);
+	text-decoration: none;
+	text-transform: uppercase;
+}
+nav {
+	display: flex;
+	gap: 0.25rem;
+}
+.top nav a {
+	padding: 0.65rem 0.6rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.top nav a[aria-current] {
+	box-shadow: inset 0 -3px var(--accent);
+}
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: end;
+	gap: 1rem 2rem;
+	border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+	font-size: 0.92rem;
+}
+footer form,
+footer p,
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.75rem;
+}
+footer p a {
+	padding: 0.6rem 0;
+}
+
+.title {
+	font: 400 clamp(3rem, 8vw, 5rem)/0.95 var(--display);
+	text-transform: uppercase;
+	margin-bottom: 1.25rem;
+	text-wrap: balance;
+}
+.city {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.city h1 {
+	font: 400 clamp(3.5rem, 11vw, 7rem)/0.9 var(--display);
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}
+.problem:not(:empty) {
+	padding: 0.6rem 0;
+	font-weight: 700;
+}
+.city-search {
+	display: flex;
+	gap: 0.6rem;
+	align-items: end;
+	max-width: 34rem;
+	margin-bottom: 1.5rem;
+}
+.city-search label {
+	flex: 1;
+}
+.places {
+	max-width: 34rem;
+}
+.places a {
+	display: block;
+	padding: 0.7rem 0;
+	border-bottom: 1px solid var(--line);
+	text-decoration: none;
+}
+.places a:hover b {
+	text-decoration: underline;
+}
+.places span {
+	display: block;
+	color: var(--soft);
+	font-size: 0.92em;
+}
+
+.filter-box {
+	margin: 1.25rem 0;
+}
+.filter-toggle {
+	display: none;
+}
+.filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 0.75rem;
+	align-items: end;
+}
+.modes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 1.5rem;
+}
+.count {
+	color: var(--soft);
+}
+.segment {
+	display: flex;
+}
+.segment a {
+	white-space: nowrap;
+}
+.segment a + a {
+	margin-left: -1.5px;
+}
+.segment [aria-current] {
+	background: var(--fg);
+	color: var(--wall);
+}
+.empty {
+	padding: 3rem 0;
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+.empty p {
+	font-size: 1.3rem;
+}
+.pages {
+	gap: 1rem;
+	align-items: center;
+	justify-content: center;
+	margin-top: 2rem;
+}
+
+/* The first genre gives the poster its colours: ink on a sheet of paper. In the dark they are the same posters with less light. */
+.jam,
+.sheet {
+	--ink: light-dark(#b02a1a, #8a1d10);
+	--sheet: light-dark(#f3f2ec, #cdc8b9);
+	position: relative;
+}
+.g-jazz {
+	--ink: light-dark(#f3f2ec, #e6e4da);
+	--sheet: light-dark(#1c4e9c, #1b4283);
+}
+.g-funk {
+	--ink: light-dark(#17191c, #17191c);
+	--sheet: light-dark(#f2b51d, #cf9717);
+}
+.g-bossa {
+	--ink: light-dark(#f6f3e4, #e9e5d3);
+	--sheet: light-dark(#0b6b4f, #0a573f);
+}
+.g-electronic {
+	--ink: light-dark(#ffd9ec, #ffc4e2);
+	--sheet: light-dark(#17191c, #30242f);
+}
+.g-blues {
+	--ink: light-dark(#1c3f7d, #152f5c);
+	--sheet: light-dark(#cfdcea, #a5b7c9);
+}
+.g-rock {
+	--ink: light-dark(#fff4e6, #f3e5d3);
+	--sheet: light-dark(#b02a1a, #8f2114);
+}
+.g-son {
+	--ink: light-dark(#4a1509, #35100a);
+	--sheet: light-dark(#f08a4b, #cc7340);
+}
+.g-flamenco {
+	--ink: light-dark(#ffe3c2, #f0d2b0);
+	--sheet: light-dark(#7a1f4f, #641a41);
+}
+.g-classical {
+	--ink: light-dark(#3a2a1c, #33251a);
+	--sheet: light-dark(#e0d3ae, #b9ac88);
+}
+.jam h3 a {
+	text-decoration: none;
+}
+.jam h3 a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.jam h3 a:focus-visible {
+	outline: none;
+}
+.jam:has(a:focus-visible) {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}
+.now {
+	background: var(--ink);
+	color: var(--sheet);
+	padding: 0.12em 0.4em;
+	font-size: 0.75em;
+}
+
+/* Each seat is a strip to tear off; the taken ones are gone. */
+.seats p {
+	font-weight: 600;
+}
+.tabs {
+	display: flex;
+	border-top: 2px dashed var(--ink);
+}
+.tabs i {
+	flex: 1;
+	height: 64px;
+	font: 700 0.8rem/1 var(--text);
+	display: grid;
+	place-items: center;
+	border-left: 2px dashed var(--ink);
+	overflow: hidden;
+}
+.tabs i:first-child {
+	border-left: 0;
+}
+.tabs b {
+	writing-mode: vertical-rl;
+}
+.tabs.many b {
+	display: none;
+}
+.tabs .taken {
+	height: 76px;
+	margin: 0 -1px -12px;
+	border: 0;
+	background: var(--wall);
+	clip-path: polygon(0 6px, 18% 2px, 37% 8px, 58% 3px, 79% 9px, 100% 4px, 100% 100%, 0 100%);
+}
+.tabs .taken b {
+	visibility: hidden;
+}
+
+.posters {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+	gap: 1.5rem;
+	align-items: start;
+}
+.posters section {
+	display: contents;
+}
+.posters .jam {
+	background: var(--sheet);
+	color: var(--ink);
+	display: flex;
+	flex-direction: column;
+	box-shadow:
+		0 1px 2px #0005,
+		0 6px 14px -8px #0008;
+}
+.posters .jam > :not(.seats) {
+	padding-inline: 1.1rem;
+}
+.posters .time {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	padding-top: 0.9rem;
+	font: 400 2rem/1 var(--display);
+}
+.posters h3 {
+	font: 400 clamp(3.2rem, 5vw, 4.1rem)/1 var(--display);
+	text-transform: uppercase;
+	padding-block: 0.5rem 0.8rem;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.posters .genres {
+	font-weight: 800;
+	font-size: 1.1rem;
+}
+.posters .jam > .status {
+	align-self: start;
+	margin: 0.6rem 1.1rem 0;
+	padding: 0.2rem 0.55rem;
+	border: 2px solid;
+	font-weight: 800;
+}
+.posters .jam.open > .status {
+	display: none;
+}
+.posters .seats {
+	margin-top: 1rem;
+}
+.posters .seats p {
+	padding: 0 1.1rem 0.6rem;
+}
+.posters .seats p:last-child {
+	padding-bottom: 0.9rem;
+}
+
+.lines section {
+	margin-bottom: 1.75rem;
+}
+.lines h2:not(.hidden) {
+	font: 400 1.8rem/1 var(--display);
+	margin-bottom: 0.5rem;
+}
+.lines .jam {
+	display: grid;
+	grid-template-columns: 6.5rem minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1.5fr) 11.5rem;
+	grid-template-areas: 'time title genres place status' 'time note genres place seats';
+	column-gap: 1.1rem;
+	align-items: center;
+	background: var(--paper);
+	margin-bottom: 4px;
+	padding-right: 1rem;
+	min-height: 4.4rem;
+}
+.lines .jam:hover h3 {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+.lines .time {
+	grid-area: time;
+	align-self: stretch;
+	background: var(--sheet);
+	color: var(--ink);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: start;
+	gap: 0.25rem;
+	padding: 0.5rem 0.8rem;
+	font: 400 2rem/1 var(--display);
+}
+.lines .now {
+	font-size: 1.1rem;
+}
+.lines.by-date .day {
+	display: none;
+}
+.lines.by-near .jam {
+	grid-template-columns: 8.5rem minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1.5fr) 11.5rem;
+}
+.lines.by-near .time {
+	font-size: 1.55rem;
+}
+.lines.by-near .day {
+	display: block;
+}
+.lines h3 {
+	grid-area: title;
+	align-self: end;
+	font: 400 1.75rem/1.1 var(--display);
+	padding-top: 0.5rem;
+	overflow-wrap: anywhere;
+}
+.lines .jam:not(:has(.note)) h3 {
+	grid-row: 1/3;
+	align-self: center;
+	padding-block: 0.5rem;
+}
+.lines .note {
+	grid-area: note;
+	align-self: start;
+	color: var(--soft);
+	font-size: 0.92rem;
+	padding-bottom: 0.55rem;
+}
+.lines .genres {
+	grid-area: genres;
+	font-weight: 700;
+}
+.lines .place {
+	grid-area: place;
+	color: var(--soft);
+	font-size: 0.95rem;
+}
+.lines .status {
+	grid-area: status;
+	align-self: end;
+	font-weight: 800;
+}
+.lines .seats {
+	grid-area: seats;
+	align-self: start;
+	font-size: 0.88rem;
+	color: var(--soft);
+}
+.lines .seats p {
+	font-weight: 400;
+}
+.lines .tabs,
+.lines .full .seats {
+	display: none;
+}
+.lines .full .status {
+	grid-row: 1/3;
+	align-self: center;
+}
+
+.back {
+	display: inline-block;
+	padding: 0.6rem 0;
+	margin-bottom: 0.75rem;
+}
+.sheet {
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	gap: 0 2rem;
+	align-items: start;
+}
+.headline {
+	background: var(--sheet);
+	color: var(--ink);
+	padding: 1.5rem 1.5rem 2rem;
+}
+.headline .time {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	font: 400 2rem/1 var(--display);
+}
+.headline h1 {
+	font: 400 clamp(4rem, 9vw, 8rem)/0.98 var(--display);
+	text-transform: uppercase;
+	padding: 1rem 0 1.5rem;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.headline .date {
+	font-weight: 700;
+	font-size: 1.15rem;
+}
+.sheet > .seats {
+	grid-column: 1;
+	background: var(--sheet);
+	color: var(--ink);
+}
+.sheet > .seats p {
+	padding: 0 1.5rem 0.8rem;
+}
+.sheet > .seats p:last-child {
+	padding-bottom: 1.25rem;
+}
+.sheet .tabs i {
+	height: 96px;
+	font-size: 1rem;
+}
+.sheet .tabs .taken {
+	height: 100px;
+	margin-bottom: -4px;
+}
+.body {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	background: var(--paper);
+	padding: 1.5rem;
+}
+.body .buttons {
+	margin-top: 1.25rem;
+}
+.notice {
+	border: 2px solid var(--accent);
+	padding: 0.6rem 0.8rem;
+	font-weight: 700;
+	margin-bottom: 1.25rem;
+}
+.text {
+	font-size: 1.2em;
+	max-width: 55ch;
+	margin-bottom: 1.5rem;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+dl > div {
+	display: grid;
+	grid-template-columns: 7.5rem 1fr;
+	padding: 0.55rem 0;
+	border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+}
+dt {
+	color: var(--soft);
+}
+dd {
+	overflow-wrap: anywhere;
+}
+.dates {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+}
+
+.split {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 1.25rem;
+}
+.map-frame {
+	position: relative;
+	height: min(68vh, 640px);
+	background: var(--paper);
+	border: 1.5px solid var(--line);
+}
+.map {
+	height: 100%;
+	color: var(--accent);
+}
+.map-frame > p {
+	position: absolute;
+	inset: 0 auto auto 0;
+	padding: 1.5rem;
+}
+.pin {
+	text-decoration: none;
+	min-width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+}
+.pin span {
+	background: var(--accent);
+	color: var(--on-accent);
+	padding: 0.25rem 0.45rem;
+	font: 700 0.85rem/1.2 var(--text);
+}
+.pin.approximate span {
+	background: var(--paper);
+	color: var(--fg);
+	outline: 2px dashed var(--accent);
+}
+.maplibregl-ctrl-group button {
+	display: block;
+	padding: 0;
+	min-height: 0;
+	border-width: 0;
+}
+.maplibregl-ctrl-attrib {
+	color: #222;
+}
+
+@media (max-width: 760px) {
+	.filter-box {
+		margin: 0.75rem 0;
+	}
+	/* Without JavaScript the button does nothing, so the filters stay open. */
+	@media (scripting: enabled) {
+		.filter-toggle {
+			display: inline-flex;
+		}
+		.filters:not(.open) {
+			display: none;
+		}
+	}
+	.filters {
+		grid-template-columns: 1fr 1fr;
+		margin-top: 0.75rem;
+	}
+	.modes {
+		gap: 0.5rem;
+	}
+	.modes .count {
+		order: 1;
+		flex-basis: 100%;
+	}
+	.segment a {
+		padding-inline: 0.5rem;
+		font-size: 0.92rem;
+	}
+	.split,
+	.sheet {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.map-frame {
+		height: 55vh;
+	}
+	dl > div {
+		grid-template-columns: 6rem 1fr;
+	}
+	.body {
+		grid-column: 1;
+		grid-row: auto;
+		margin-top: 1rem;
+	}
+	.lines .jam,
+	.lines.by-near .jam {
+		grid-template-columns: 5.6rem minmax(0, 1fr) auto;
+		grid-template-areas: 'time title title' 'time note note' 'time place place' 'time status seats';
+		padding-right: 0.8rem;
+		column-gap: 0.8rem;
+	}
+	.lines .genres {
+		display: none;
+	}
+	.lines .place {
+		font-size: 0.9rem;
+	}
+	.lines .status,
+	.lines .seats {
+		font-size: 0.88rem;
+		align-self: center;
+		padding: 0.1rem 0 0.5rem;
+	}
+	.lines .full .status {
+		grid-row: auto;
+	}
+}

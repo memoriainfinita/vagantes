@@ -1,0 +1,5 @@
+allowBuilds:
+  better-sqlite3: false
+overrides:
+  # One copy, the same as @playwright/test: axe brings its own otherwise.
+  playwright-core: 1.66.0

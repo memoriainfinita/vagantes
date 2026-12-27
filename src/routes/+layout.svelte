@@ -1,0 +1,72 @@
+<script lang="ts">
+	import '../app.css';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { createI18n, setI18n } from '#lib/i18n/index.ts';
+	import { LANGS, THEMES } from '#lib/keys.ts';
+	import type { LayoutProps } from './$types';
+
+	let { data, children }: LayoutProps = $props();
+	const i18n = createI18n(() => data.lang);
+	setI18n(i18n);
+	const m = $derived(i18n.m);
+
+	const LANGUAGE_NAMES = { es: 'Español', en: 'English' };
+	const city = $derived(page.params.city ?? data.lastCity);
+	const onMap = $derived(page.route.id === '/c/[city]/map');
+</script>
+
+<svelte:head>
+	<link rel="icon" href="data:," />
+</svelte:head>
+
+<a class="skip" href="#main">{m.nav.skip}</a>
+<header class="top">
+	<a class="brand" href={resolve('/')}>Vagantes</a>
+	{#if city}
+		<nav aria-label={m.nav.label}>
+			<a
+				href={resolve('/c/[city]', { city })}
+				aria-current={page.route.id === '/c/[city]' ? 'page' : undefined}
+			>
+				{m.nav.listing}
+			</a>
+			<a href={resolve('/c/[city]/map', { city })} aria-current={onMap ? 'page' : undefined}>
+				{m.nav.map}
+			</a>
+		</nav>
+	{/if}
+</header>
+<main id="main" tabindex="-1">
+	{@render children()}
+</main>
+<footer>
+	<form method="POST" action={resolve('/preferences')} data-sveltekit-reload>
+		<input type="hidden" name="back" value={page.url.pathname + page.url.search} />
+		<label>
+			<span>{m.settings.theme}</span><select
+				name="theme"
+				value={data.theme}
+				onchange={(e) => e.currentTarget.form?.requestSubmit()}
+			>
+				{#each THEMES as theme (theme)}<option value={theme}>
+						{m.settings.themes[theme]}
+					</option>{/each}
+			</select>
+		</label>
+		<label>
+			<span>{m.settings.language}</span><select
+				name="lang"
+				value={data.lang}
+				onchange={(e) => e.currentTarget.form?.requestSubmit()}
+			>
+				{#each LANGS as lang (lang)}<option value={lang}>{LANGUAGE_NAMES[lang]}</option>{/each}
+			</select>
+		</label>
+		<noscript><button>{m.settings.save}</button></noscript>
+	</form>
+	<p>
+		<a href="https://www.geonames.org" rel="noreferrer">{m.footer.cities}</a>
+		{#if data.sourceUrl}<a href={data.sourceUrl} rel="noreferrer">{m.footer.source}</a>{/if}
+	</p>
+</footer>

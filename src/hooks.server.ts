@@ -1,0 +1,65 @@
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
+import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
+import { closeDb, db } from '#lib/server/db.ts';
+import { extendRecurring } from '#lib/server/jams.ts';
+import { mapOrigins } from '#lib/server/config.ts';
+
+export function init() {
+	if (building) return;
+	const extend = () => {
+		extendRecurring(db()).catch((error: unknown) => console.error(error));
+	};
+	extend();
+	setInterval(extend, 6 * 3_600_000).unref();
+	process.once('sveltekit:shutdown', closeDb);
+}
+
+function preferred(header: string | null): Lang {
+	const wanted = (header ?? '')
+		.split(',')
+		.map((part) => {
+			const [tag, q] = part.trim().split(/;\s*q=/);
+			return { lang: tag.slice(0, 2).toLowerCase(), q: q === undefined ? 1 : Number(q) };
+		})
+		.sort((a, b) => b.q - a.q);
+	for (const { lang } of wanted) {
+		const known = oneOf(LANGS, lang);
+		if (known) return known;
+	}
+	return 'en';
+}
+
+export const handle: Handle = async ({ event, resolve }) => {
+	const { cookies, locals, request } = event;
+	locals.lang =
+		oneOf(LANGS, cookies.get('lang')) ?? preferred(request.headers.get('accept-language'));
+	locals.theme = oneOf(THEMES, cookies.get('theme')) ?? 'system';
+	locals.view = oneOf(VIEWS, cookies.get('view')) ?? 'posters';
+
+	const response = await resolve(event, {
+		transformPageChunk: ({ html }) =>
+			html.replace('%lang%', locals.lang).replace('%theme%', locals.theme)
+	});
+	const policy = response.headers.get('content-security-policy');
+	if (policy) {
+		const origins = mapOrigins().join(' ');
+		response.headers.set(
+			'content-security-policy',
+			policy.replace(/(connect-src|img-src) /g, `$1 ${origins} `)
+		);
+	}
+	response.headers.set('x-content-type-options', 'nosniff');
+	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(self)');
+	if (response.headers.get('content-type')?.startsWith('text/html')) {
+		response.headers.append('vary', 'accept-language, cookie');
+		response.headers.set('cache-control', 'private, no-cache');
+	}
+	return response;
+};
+
+export const handleError: HandleServerError = ({ kind, error }) => {
+	// Without the address, which can hold what someone searched for.
+	if (kind === 'unknown') console.error(error);
+};

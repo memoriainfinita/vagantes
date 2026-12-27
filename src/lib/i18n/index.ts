@@ -1,0 +1,57 @@
+import { createContext } from 'svelte';
+import type { Lang, Recurrence } from '#lib/keys.ts';
+import { en } from './en.ts';
+import { es, type Messages } from './es.ts';
+
+const MESSAGES: Record<Lang, Messages> = { es, en };
+
+export interface I18n {
+	readonly lang: Lang;
+	readonly m: Messages;
+	/** Formats a local 'YYYY-MM-DD', whatever the zone of the browser. */
+	date(day: string, options: Intl.DateTimeFormatOptions): string;
+	/** Weekday and number, as in 'Monday 28'. Asked for together, English gives '28 Monday'. */
+	weekday(day: string, width?: 'long' | 'short'): string;
+	list(items: string[]): string;
+	country(code: string): string;
+	language(code: string): string;
+	ago(from: number, now: number): string;
+	recurrence(rule: Recurrence, day: string): string;
+}
+
+export const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+
+/** `lang` is a function so that everything reading it follows a change of language. */
+export function createI18n(lang: () => Lang): I18n {
+	const date: I18n['date'] = (day, options) =>
+		new Intl.DateTimeFormat(lang(), { ...options, timeZone: 'UTC' }).format(
+			new Date(`${day}T12:00Z`)
+		);
+	return {
+		get lang() {
+			return lang();
+		},
+		get m() {
+			return MESSAGES[lang()];
+		},
+		date,
+		weekday: (day, width = 'long') => `${date(day, { weekday: width })} ${Number(day.slice(8))}`,
+		list: (items) => new Intl.ListFormat(lang()).format(items),
+		country: (code) => new Intl.DisplayNames(lang(), { type: 'region' }).of(code) ?? code,
+		language: (code) => new Intl.DisplayNames(lang(), { type: 'language' }).of(code) ?? code,
+		ago(from, now) {
+			const days = Math.round((from - now) / 86_400_000);
+			const relative = new Intl.RelativeTimeFormat(lang(), { numeric: 'auto' });
+			if (days > -14) return relative.format(days, 'day');
+			if (days > -60) return relative.format(Math.round(days / 7), 'week');
+			return relative.format(Math.round(days / 30), 'month');
+		},
+		recurrence: (rule, day) =>
+			MESSAGES[lang()].recurrences[rule](
+				date(day, { weekday: 'long' }),
+				Math.ceil(Number(day.slice(8)) / 7)
+			)
+	};
+}
+
+export const [getI18n, setI18n] = createContext<I18n>();

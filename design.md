@@ -9,7 +9,7 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 | Aplicación | SvelteKit 3 con TypeScript y `adapter-node`: un solo proceso sirve web y datos | React: la cartelera debe llegar escrita desde el servidor |
 | Base de datos | SQLite en un archivo, con `better-sqlite3` | PostgreSQL: otro servicio que mantener. Compensa con varios servidores a la vez |
 | Mapa | MapLibre con OpenFreeMap, cargado solo al abrirlo. Dirección configurable por instancia | Alojar el mapa entero: unos 300 GB |
-| Ciudades | GeoNames `cities500` en el servidor, 185.000, CC BY 4.0 con atribución. El punto exacto se marca a mano | Buscador de direcciones externo |
+| Ciudades | GeoNames `cities500` en el servidor, unas 238.000, con nombres en español e inglés, CC BY 4.0 con atribución. El punto exacto se marca a mano | Buscador de direcciones externo |
 | Chat | SSE para recibir y peticiones normales para enviar | WebSocket |
 | Avisos | Web Push con VAPID, y correo como reserva | OneSignal y similares |
 | Correo | SMTP configurable, proveedor europeo | Envío desde el propio servidor |
@@ -85,7 +85,16 @@ En el equipo de desarrollo, con Node 24.9 y SQLite 3.50.4, el 2026-12-26:
 | Jueves a las 21:00 en Madrid, antes y después del cambio de hora | 21:00 las tres semanas |
 
 - Se usó `node:sqlite`. La app usa `better-sqlite3`, porque Node 24.9 aún marca el suyo como experimental
-- SvelteKit, mapa, avisos y correo: comparados en documentación, sin probar
+- Avisos y correo: comparados en documentación, sin probar
+
+Con el código de la app, 300.000 jams en 300 ciudades, el 2026-12-27:
+
+| Prueba | Resultado |
+|---|---|
+| Cartelera de 7 días, 25 km | mediana 16 ms, p99 113 ms |
+| Cartelera de 30 días, 50 km, por cercanía | mediana 21 ms, p99 197 ms |
+
+- Escribir las fechas de 15.000 jams periódicas tardaba 4,4 s seguidos. Ahora va en tandas de 100
 
 ## Pendiente
 
