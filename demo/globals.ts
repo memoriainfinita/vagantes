@@ -5,7 +5,8 @@ const settings: Record<string, string> = {
 	SMTP_URL: 'demo',
 	MAIL_FROM: 'demo',
 	OPERATOR_NAME: 'Demo',
-	OPERATOR_EMAIL: 'demo@example.org'
+	OPERATOR_EMAIL: 'demo@example.org',
+	SOURCE_URL: 'https://github.com/memoriainfinita/vagantes'
 };
 Object.assign(globalThis, {
 	process: { env: settings, once: () => {} },

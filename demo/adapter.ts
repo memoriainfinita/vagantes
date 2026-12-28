@@ -7,6 +7,9 @@ import { rolldown } from 'rolldown';
 const here = import.meta.dirname;
 const local = (name: string) => join(here, name);
 
+/** Where it is published. Links shared elsewhere need the whole address. */
+const SITE = process.env.DEMO_SITE ?? 'https://memoriainfinita.github.io';
+
 /** Writes the whole app as static files: its server goes in a service worker. */
 export default function adapter(): Adapter {
 	return {
@@ -20,6 +23,8 @@ export default function adapter(): Adapter {
 				copyFileSync(local(`static/${name}`), join(out, name));
 				files.push(name);
 			}
+			// Only other sites ask for it, to show it with a link here.
+			copyFileSync(local('static/social.png'), join(out, 'social.png'));
 			copyFileSync(
 				createRequire(import.meta.url).resolve('@sqlite.org/sqlite-wasm/sqlite3.wasm'),
 				join(out, 'sqlite3.wasm')
@@ -73,7 +78,9 @@ export default function adapter(): Adapter {
 			await bundle.close();
 
 			// Any address opens this page until the service worker answers. GitHub Pages looks for 404.html.
-			const boot = readFileSync(local('boot.html'), 'utf8').replaceAll('%base%', base);
+			const boot = readFileSync(local('boot.html'), 'utf8')
+				.replaceAll('%site%', SITE)
+				.replaceAll('%base%', base);
 			for (const name of ['index.html', '404.html']) writeFileSync(join(out, name), boot);
 			writeFileSync(join(out, '.nojekyll'), '');
 		}

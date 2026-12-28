@@ -14,12 +14,14 @@ Requisitos y decisiones: `PRD.md`.
 
 ## Status
 
-- **Retomar por:** publicar el código y la demo en GitHub Pages, cuando el usuario lo diga. Falta el workflow que la construye y la sube. Decidir dónde se aloja la app. Después, las pruebas reales pendientes (móvil, también con su lector de pantalla, correo y avisos por los servicios reales)
-- **Fase:** draft
-- PRD y diseño (`design.md`) aprobados el 2026-12-26. Repo local, sin remoto
+- **Retomar por:** probar la demo publicada en un móvil real. Decidir dónde se aloja la app. Después, las pruebas reales pendientes (móvil, también con su lector de pantalla, correo y avisos por los servicios reales)
+- **Fase:** publicado (código y demo, 2026-12-28; sin instancia pública)
+- PRD y diseño (`design.md`) aprobados el 2026-12-26. Repo público `memoriainfinita/vagantes`; demo en https://memoriainfinita.github.io/vagantes/
 - Orden aprobado: 1 base, 2 cartelera sin cuenta, 3 acceso, 4 jams, 5 músicos y perfil, 6 chat, bloqueos y denuncias, 7 avisos, 8 instalación. Commit local al terminar cada uno
 - Hechos los ocho: cartelera sin cuenta, acceso, jams (crear, plazas, aprobación, repeticiones, locales, historial y «Mis jams»), músicos (perfil, fechas anunciadas, jams para personas elegidas, exportar y borrar la cuenta), chat con bloqueos y denuncias, avisos en dispositivos o por correo, e instalación con página sin conexión, copias cifradas y contenedores para autoalojarla. Cómo arrancarla: `README.md`
-- Preparada para publicar el 2026-12-28: páginas `/privacy` y `/rules`, responsable de la instancia (`OPERATOR_NAME`, `OPERATOR_EMAIL`; sin ellos no se crean cuentas), motivo «contenido ilegal», acuse de recibo, norma en cada medida, HTTPS obligatorio, `/health`, README con capturas (`node scripts/screenshots.ts`), guías y CI. El CI no se ha ejecutado: no hay remoto
+- Preparada para publicar el 2026-12-28: páginas `/privacy` y `/rules`, responsable de la instancia (`OPERATOR_NAME`, `OPERATOR_EMAIL`; sin ellos no se crean cuentas), motivo «contenido ilegal», acuse de recibo, norma en cada medida, HTTPS obligatorio, `/health`, README, `CONTRIBUTING.md`, `SECURITY.md` y CI. El CI no se ha ejecutado: no hay remoto
+- Guía por objetivos en inglés y español, en `docs/guide/`. Sus capturas, las del README y la imagen que sale al compartir la demo las hace `node scripts/screenshots.ts`, tras `pnpm build` y `pnpm demo:build`
+- El CI publica la demo en Pages con cada push a `main`, si pasa todo lo demás. Lo que está sin comprobar es ese paso
 - Demo sin servidor, en `demo/`, desde el 2026-12-28: la misma app en un service worker, con SQLite en el navegador, probada en Chrome y Firefox. Órdenes en `README.md`. Permite verla como cualquier persona inventada y enseña los correos. Sin avisos a dispositivos ni copias. Irá en GitHub Pages (decidido el 2026-12-28). Sin probar en Safari, en móvil real ni en GitHub Pages
 - Las direcciones internas pasan por `resolve()`: la app puede colgar de una carpeta. Su service worker (`/offline` y avisos) sigue suponiendo la raíz
 - Mapa de reserva, VersaTiles: probado en claro y oscuro. Se activa en `.env`
