@@ -23,7 +23,7 @@ Requisitos y decisiones: `PRD.md`.
 - Guía por objetivos en inglés y español, en `docs/guide/`. Sus capturas, las del README y la imagen que sale al compartir la demo las hace `node scripts/screenshots.ts`, tras `pnpm build` y `pnpm demo:build`
 - El CI publica la demo en Pages con cada push a `main`, si pasa todo lo demás. Firefox va ahí con pantalla virtual: sin ella no tiene WebGL, y el mapa lo necesita
 - Demo sin servidor, en `demo/`, desde el 2026-12-28: la misma app en un service worker, con SQLite en el navegador, probada en Chrome y Firefox. Órdenes en `README.md`. Permite verla como cualquier persona inventada y enseña los correos. Sin avisos a dispositivos ni copias. Publicada en GitHub Pages. Sin probar en Safari ni en móvil real
-- La primera apertura de la demo es la más pesada: prepara la base de datos en el navegador. Con el ordenador muy cargado, el 2026-12-28 pasó de 15 s en Chrome 11 de 30 veces. Las ciudades entran ahora en bloque, que era lo que más tardaba
+- La primera apertura de la demo es la más pesada: prepara la base de datos en el navegador. Las ciudades, que eran lo que más tardaba, entran en bloque desde el 2026-12-28. No medirla ni probarla con la grabación de Playwright (`--trace`): en Chrome hace que la primera apertura pase de 15 s la mitad de las veces, y sin ella 0 de 32
 - Las direcciones internas pasan por `resolve()`: la app puede colgar de una carpeta. Su service worker (`/offline` y avisos) sigue suponiendo la raíz
 - Mapa de reserva, VersaTiles: probado en claro y oscuro. Se activa en `.env`
 - Playwright se queda en 1.66.0: la 1.66.1 pide descargar otro Firefox. TypeScript se queda en 6
