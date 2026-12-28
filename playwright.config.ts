@@ -30,6 +30,8 @@ export default defineConfig({
 			use: {
 				...devices['Desktop Firefox'],
 				extraHTTPHeaders: { 'x-address': '198.51.100.1' },
+				// Without a display it has no WebGL on Linux, which the map needs. CI gives it a virtual one.
+				headless: !process.env.CI,
 				launchOptions: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } }
 			}
 		}
