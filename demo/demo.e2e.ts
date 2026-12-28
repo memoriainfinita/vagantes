@@ -177,6 +177,8 @@ test('what the demo adds can be read by everyone', async ({ page }) => {
 	for (const theme of ['light', 'dark']) {
 		await page.locator('footer select[name=theme]').selectOption(theme);
 		await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+		// The page may still be arriving, and this is the last of it.
+		await expect(page.locator('footer select[name=theme]')).toHaveValue(theme);
 		const { violations } = await new AxeBuilder({ page }).analyze();
 		expect(violations).toEqual([]);
 	}

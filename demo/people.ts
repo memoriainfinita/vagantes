@@ -63,11 +63,9 @@ export function prepare(db: Db, now = Date.now()) {
 	}).immediate();
 }
 
+/** All at once: one by one they took most of the time it needs to open for the first time. */
 function insertCities(db: Db) {
-	const city = db.prepare('INSERT OR IGNORE INTO city VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-	const named = db.prepare('INSERT OR IGNORE INTO city_name VALUES (?, ?, ?)');
-	const alias = db.prepare('INSERT OR IGNORE INTO city_alias VALUES (?, ?)');
-	for (const [id, name, region, country, lat, lon, zone, population, es, en] of cities.cities as [
+	const rows = cities.cities as [
 		number,
 		string,
 		string,
@@ -78,10 +76,34 @@ function insertCities(db: Db) {
 		number,
 		string | null,
 		string | null
-	][]) {
-		city.run(id, name, region, country, lat, lon, cities.zones[zone], population);
-		if (es) named.run(id, 'es', es);
-		if (en) named.run(id, 'en', en);
-		for (const text of [name, es, en]) if (text) alias.run(normalize(text), id);
-	}
+	][];
+	const insert = (into: string, columns: number, values: unknown[][]) => {
+		const each = Array.from({ length: columns }, (_, i) => `value ->> ${i}`).join(', ');
+		db.prepare(`INSERT OR IGNORE INTO ${into} SELECT ${each} FROM json_each(?)`).run(
+			JSON.stringify(values)
+		);
+	};
+	insert(
+		'city',
+		8,
+		rows.map(([id, name, region, country, lat, lon, zone, population]) => [
+			...[id, name, region, country, lat, lon],
+			...[cities.zones[zone], population]
+		])
+	);
+	insert(
+		'city_name',
+		3,
+		rows.flatMap(([id, , , , , , , , es, en]) => [
+			...(es ? [[id, 'es', es]] : []),
+			...(en ? [[id, 'en', en]] : [])
+		])
+	);
+	insert(
+		'city_alias',
+		2,
+		rows.flatMap(([id, name, , , , , , , es, en]) =>
+			[name, es, en].flatMap((text) => (text ? [[normalize(text), id]] : []))
+		)
+	);
 }

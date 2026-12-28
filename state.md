@@ -19,10 +19,11 @@ Requisitos y decisiones: `PRD.md`.
 - PRD y diseño (`design.md`) aprobados el 2026-12-26. Repo público `memoriainfinita/vagantes`; demo en https://memoriainfinita.github.io/vagantes/
 - Orden aprobado: 1 base, 2 cartelera sin cuenta, 3 acceso, 4 jams, 5 músicos y perfil, 6 chat, bloqueos y denuncias, 7 avisos, 8 instalación. Commit local al terminar cada uno
 - Hechos los ocho: cartelera sin cuenta, acceso, jams (crear, plazas, aprobación, repeticiones, locales, historial y «Mis jams»), músicos (perfil, fechas anunciadas, jams para personas elegidas, exportar y borrar la cuenta), chat con bloqueos y denuncias, avisos en dispositivos o por correo, e instalación con página sin conexión, copias cifradas y contenedores para autoalojarla. Cómo arrancarla: `README.md`
-- Preparada para publicar el 2026-12-28: páginas `/privacy` y `/rules`, responsable de la instancia (`OPERATOR_NAME`, `OPERATOR_EMAIL`; sin ellos no se crean cuentas), motivo «contenido ilegal», acuse de recibo, norma en cada medida, HTTPS obligatorio, `/health`, README, `CONTRIBUTING.md`, `SECURITY.md` y CI. El CI no se ha ejecutado: no hay remoto
+- Preparada para publicar el 2026-12-28: páginas `/privacy` y `/rules`, responsable de la instancia (`OPERATOR_NAME`, `OPERATOR_EMAIL`; sin ellos no se crean cuentas), motivo «contenido ilegal», acuse de recibo, norma en cada medida, HTTPS obligatorio, `/health`, README, `CONTRIBUTING.md`, `SECURITY.md` y CI. Los avisos privados de seguridad están activados en GitHub
 - Guía por objetivos en inglés y español, en `docs/guide/`. Sus capturas, las del README y la imagen que sale al compartir la demo las hace `node scripts/screenshots.ts`, tras `pnpm build` y `pnpm demo:build`
-- El CI publica la demo en Pages con cada push a `main`, si pasa todo lo demás. Lo que está sin comprobar es ese paso
-- Demo sin servidor, en `demo/`, desde el 2026-12-28: la misma app en un service worker, con SQLite en el navegador, probada en Chrome y Firefox. Órdenes en `README.md`. Permite verla como cualquier persona inventada y enseña los correos. Sin avisos a dispositivos ni copias. Irá en GitHub Pages (decidido el 2026-12-28). Sin probar en Safari, en móvil real ni en GitHub Pages
+- El CI publica la demo en Pages con cada push a `main`, si pasa todo lo demás. Firefox va ahí con pantalla virtual: sin ella no tiene WebGL, y el mapa lo necesita
+- Demo sin servidor, en `demo/`, desde el 2026-12-28: la misma app en un service worker, con SQLite en el navegador, probada en Chrome y Firefox. Órdenes en `README.md`. Permite verla como cualquier persona inventada y enseña los correos. Sin avisos a dispositivos ni copias. Publicada en GitHub Pages. Sin probar en Safari ni en móvil real
+- La primera apertura de la demo es la más pesada: prepara la base de datos en el navegador. Con el ordenador muy cargado, el 2026-12-28 pasó de 15 s en Chrome 11 de 30 veces. Las ciudades entran ahora en bloque, que era lo que más tardaba
 - Las direcciones internas pasan por `resolve()`: la app puede colgar de una carpeta. Su service worker (`/offline` y avisos) sigue suponiendo la raíz
 - Mapa de reserva, VersaTiles: probado en claro y oscuro. Se activa en `.env`
 - Playwright se queda en 1.66.0: la 1.66.1 pide descargar otro Firefox. TypeScript se queda en 6
@@ -42,4 +43,3 @@ Requisitos y decisiones: `PRD.md`.
 - [ ] Consulta legal antes de abrir el registro: si la ley europea de servicios digitales alcanza a un servicio sin actividad económica. La española (LSSI) solo cubre actividades económicas
 - [ ] Nombre y correo público del responsable, y segundo administrador
 - [ ] Marca: consultar los registros oficiales. `vagantes.org` y `vagantes.app` sin registrar el 2026-12-28
-- [ ] Al publicar el repositorio: activar los avisos privados de seguridad, que `SECURITY.md` da por activos, y ver pasar el CI
