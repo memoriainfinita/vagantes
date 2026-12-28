@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { askToConfirm, pendingToken, welcome } from '#lib/server/access.ts';
 import { confirmCode, pendingEmail, reissue } from '#lib/server/accounts.ts';
 import { db } from '#lib/server/db.ts';
@@ -10,7 +11,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ cookies, locals }) => {
 	const email = pendingEmail(db(), pendingToken(cookies));
-	if (!email) redirect(303, locals.session ? '/account' : '/login');
+	if (!email) redirect(303, resolve(locals.session ? '/account' : '/login'));
 	return { email };
 };
 
@@ -32,7 +33,7 @@ export const actions: Actions = {
 	again: async (event) => {
 		const pending = pendingToken(event.cookies);
 		const email = pendingEmail(db(), pending);
-		if (!email) redirect(303, '/login');
+		if (!email) redirect(303, resolve('/login'));
 		const problem = await askToConfirm(event, email, () => reissue(db(), pending));
 		if (problem) return fail(problem === 'tooMany' ? 429 : 502, { problem });
 		return { sent: true };

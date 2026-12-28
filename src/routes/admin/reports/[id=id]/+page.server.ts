@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { oneOf } from '#lib/keys.ts';
 import { ACTIONS, needsRule, REPORT_LENGTH, RULES } from '#lib/reports.ts';
 import { asAdmin, publicOrigin } from '#lib/server/access.ts';
@@ -55,6 +56,6 @@ export const actions: Actions = {
 				reported: person.reported,
 				link: `${origin}/reports${person.code ? `/${person.code}` : ''}`
 			});
-		redirect(303, '/admin/reports');
+		redirect(303, resolve('/admin/reports'));
 	}
 };

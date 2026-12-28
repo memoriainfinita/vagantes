@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { GENRES } from '#lib/keys.ts';
 import { signedIn } from '#lib/server/access.ts';
 import { resolveCity } from '#lib/server/cities.ts';
@@ -39,7 +40,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		setWants(db(), user.id, new Set(strings(form, 'kinds')));
 		setFollowedGenres(db(), user.id, known(GENRES, strings(form, 'genres')));
-		redirect(303, '/account/notices?saved');
+		redirect(303, resolve('/account/notices?saved'));
 	},
 	follow: async (event) => {
 		const { user } = signedIn(event);

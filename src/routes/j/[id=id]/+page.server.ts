@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { signedIn } from '#lib/server/access.ts';
 import { isNew } from '#lib/server/accounts.ts';
 import { cityById } from '#lib/server/cities.ts';
@@ -96,7 +97,7 @@ export const actions: Actions = {
 	forget: (event) => {
 		const { user } = signedIn(event);
 		removeGuest(db(), jamOf(event).id, user.id);
-		redirect(303, '/jams');
+		redirect(303, resolve('/jams'));
 	},
 	save: (event) => {
 		const { user } = signedIn(event);

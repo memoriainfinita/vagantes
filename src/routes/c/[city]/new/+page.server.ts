@@ -1,4 +1,5 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { emptyValues } from '#lib/jam-form.ts';
 import { signedIn } from '#lib/server/access.ts';
 import { NEW_FOR, isNew } from '#lib/server/accounts.ts';
@@ -55,6 +56,6 @@ export const actions: Actions = {
 		const id = publish(db(), user, { ...data, kind, cityId: city.id });
 		if (id === 'limit') return fail(403, { values, limit: true });
 		if (id === 'withdrawn') return fail(409, { values, withdrawn: true });
-		redirect(303, `/j/${id}`);
+		redirect(303, resolve('/j/[id=id]', { id }));
 	}
 };

@@ -106,6 +106,21 @@ To write code, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability
 
 In development emails are not sent: they are saved in `data/mail`.
 
+## Demo
+
+The whole app as static files, with invented people and jams: its server runs in a service worker, in
+the browser of whoever visits it. Nothing is sent anywhere, except that the map asks OpenFreeMap for
+its tiles. It starts again from nothing after a week. It takes about 6,000 cities, not all of them.
+
+```sh
+pnpm demo:build   # writes demo/build, to be served from /vagantes/
+pnpm demo:serve   # opens it at http://localhost:4185/vagantes/
+pnpm demo:test
+```
+
+For another folder, set `DEMO_BASE` when building; empty, for the root of a site. The server has to
+answer with `404.html` when a file does not exist, as GitHub Pages does.
+
 ## Checks
 
 ```sh

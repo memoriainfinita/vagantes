@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { dropSession, signedIn } from '#lib/server/access.ts';
 import { parseEmail } from '#lib/server/accounts.ts';
 import { noteErased } from '#lib/server/backup.ts';
@@ -23,6 +24,6 @@ export const actions: Actions = {
 		eraseAccount(db(), user);
 		dropSession(event.cookies);
 		postLetter(db(), { email: user.email, lang: event.locals.lang }, 'erased');
-		redirect(303, '/');
+		redirect(303, resolve('/'));
 	}
 };

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Vagantes: demo</title>
+		<link rel="icon" href="%base%/icon.svg" type="image/svg+xml" />
+		<style>
+			:root {
+				color-scheme: light dark;
+				background: light-dark(#c9ccc6, #141617);
+				color: light-dark(#17191c, #ebe8dd);
+				font: 400 1.1rem/1.5 sans-serif;
+			}
+			main {
+				max-width: 34rem;
+				margin: 20vh auto 0;
+				padding: 0 1.25rem;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Vagantes</h1>
+			<p id="es" role="status">Preparando la demo en tu navegador…</p>
+			<p id="en" lang="en">Setting up the demo in your browser…</p>
+			<noscript>
+				<p>La demo necesita JavaScript, porque funciona entera en tu navegador. La app no.</p>
+				<p lang="en">
+					The demo needs JavaScript, since all of it runs in your browser. The app does not.
+				</p>
+			</noscript>
+		</main>
+		<script>
+			(async () => {
+				const say = (es, en) => {
+					document.getElementById('es').textContent = es;
+					document.getElementById('en').textContent = en;
+				};
+				try {
+					if (!navigator.serviceWorker) throw new Error('No service workers');
+					// Without this, a browser that never lets it answer would reload for ever.
+					const tries = Number(sessionStorage.getItem('vagantes-demo') || 0);
+					if (tries > 3) {
+						sessionStorage.removeItem('vagantes-demo');
+						throw new Error('It does not answer');
+					}
+					const registration = await navigator.serviceWorker.register('%base%/sw.js', {
+						scope: '%base%/'
+					});
+					const worker = registration.installing || registration.waiting;
+					if (worker)
+						await new Promise((done, fail) => {
+							const look = () => {
+								if (worker.state === 'activated') done();
+								if (worker.state === 'redundant') fail(new Error('Not installed'));
+							};
+							worker.addEventListener('statechange', look);
+							look();
+						});
+					sessionStorage.setItem('vagantes-demo', tries + 1);
+					location.reload();
+				} catch (error) {
+					console.error(error);
+					say(
+						'Este navegador no deja funcionar la demo. Suele pasar en las ventanas privadas.',
+						'This browser does not let the demo run. It is usual in private windows.'
+					);
+				}
+			})();
+		</script>
+	</body>
+</html>

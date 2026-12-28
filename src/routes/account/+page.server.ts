@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { askToConfirm, dropSession, publicOrigin, signedIn } from '#lib/server/access.ts';
 import {
 	INVITES,
@@ -61,7 +62,7 @@ export const actions: Actions = {
 		if (email === user.email) return fail(400, { problem: 'same' as const, email: typed });
 		const problem = await askToConfirm(event, email, () => startChange(db(), user, email));
 		if (problem) return fail(problem === 'tooMany' ? 429 : 502, { problem, email: typed });
-		redirect(303, '/code');
+		redirect(303, resolve('/code'));
 	},
 	close: async (event) => {
 		const { user } = signedIn(event);
@@ -77,7 +78,7 @@ export const actions: Actions = {
 		const { user, sessionId } = signedIn(event);
 		closeSession(db(), user.id, sessionId);
 		dropSession(event.cookies);
-		redirect(303, '/');
+		redirect(303, resolve('/'));
 	},
 	unblock: async (event) => {
 		const { user } = signedIn(event);

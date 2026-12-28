@@ -3,7 +3,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { app, listenForInstall } from '#lib/browser.svelte.ts';
 	import { keepFilled } from '#lib/forms.ts';
 	import { createI18n, setI18n } from '#lib/i18n/index.ts';
@@ -50,9 +50,9 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href="/icon.svg" type="image/svg+xml" />
-	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-	<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+	<link rel="icon" href={asset('icon.svg')} type="image/svg+xml" />
+	<link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+	<link rel="manifest" href={resolve('/manifest.webmanifest')} crossorigin="use-credentials" />
 	{#if data.theme === 'system'}
 		<meta name="theme-color" content={WALLS.light} media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content={WALLS.dark} media="(prefers-color-scheme: dark)" />

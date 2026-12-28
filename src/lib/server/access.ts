@@ -1,5 +1,6 @@
 import { error, redirect, type Cookies, type RequestEvent } from '@sveltejs/kit';
 import { dev } from '$app/env';
+import { resolve } from '$app/paths';
 import {
 	CHALLENGE_LENGTH,
 	SESSION_LENGTH,
@@ -16,11 +17,14 @@ const SESSION = 'session';
 
 export type AccessProblem = 'tooMany' | 'mail' | 'code';
 
+/** Where the app hangs from in its site. Empty when it is at the root. */
+export const BASE = resolve('/').replace(/\/$/, '');
+
 /** The address in emails. Never the one the request claims, which anyone can forge. */
 export function publicOrigin(url: URL): string {
 	const { ORIGIN } = process.env;
-	if (ORIGIN) return new URL(ORIGIN).origin;
-	if (dev) return url.origin;
+	if (ORIGIN) return new URL(ORIGIN).origin + BASE;
+	if (dev) return url.origin + BASE;
 	throw new Error('ORIGIN is needed to write links to this instance');
 }
 
@@ -60,20 +64,21 @@ export const dropSession = (cookies: Cookies) => cookies.delete(SESSION);
 export function welcome({ cookies }: RequestEvent, confirmed: Confirmed): never {
 	cookies.delete(PENDING);
 	if (confirmed.session) setSession(cookies, confirmed.session);
-	redirect(303, confirmed.back);
+	const { back } = confirmed;
+	redirect(303, BASE && !back.startsWith(`${BASE}/`) ? BASE + back : back);
 }
 
-export function signedIn({ locals, url }: RequestEvent): { user: User; sessionId: number } {
+export function signedIn({ locals, route, url }: RequestEvent): { user: User; sessionId: number } {
 	if (locals.session) {
-		if (locals.session.suspended && !/^\/(account|reports)(\/|$)/.test(url.pathname))
-			redirect(303, '/reports');
+		if (locals.session.suspended && !/^\/(account|reports)(\/|$)/.test(route.id ?? ''))
+			redirect(303, resolve('/reports'));
 		return locals.session;
 	}
 	const back = new URL(url);
 	// The name of a form action, which is not an address to go back to.
 	for (const name of [...back.searchParams.keys()])
 		if (name.startsWith('/')) back.searchParams.delete(name);
-	redirect(303, `/login?back=${encodeURIComponent(back.pathname + back.search)}`);
+	redirect(303, `${resolve('/login')}?back=${encodeURIComponent(back.pathname + back.search)}`);
 }
 
 /** Whoever attends reports. For the rest, those pages do not exist. */

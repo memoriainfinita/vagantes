@@ -11,4 +11,7 @@ bun.lockb
 /maqueta/
 /data/
 /build/
+/demo/build/
+/demo/.svelte-kit/
+/demo/cities.json
 *.md

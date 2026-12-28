@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { refreshAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { isApplePhone } from '#lib/browser.svelte.ts';
 	import { getI18n } from '#lib/i18n/index.ts';
 
@@ -9,7 +10,7 @@
 	const i18n = getI18n();
 	const m = $derived(i18n.m.notices);
 
-	const DEVICE = '/account/notices/device';
+	const DEVICE = resolve('/account/notices/device');
 	let can = $state<'unknown' | 'unsupported' | 'home' | 'denied' | 'yes'>('unknown');
 	let receiving = $state(false);
 	let busy = $state(false);

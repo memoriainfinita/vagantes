@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { dev } from '$app/env';
+import { resolve } from '$app/paths';
 import { askToConfirm } from '#lib/server/access.ts';
 import { parseEmail, parseName, readInvite, startSignup } from '#lib/server/accounts.ts';
 import { db } from '#lib/server/db.ts';
@@ -40,6 +41,6 @@ export const actions: Actions = {
 			startSignup(db(), { email, name, inviteId: invite.id })
 		);
 		if (problem) return fail(problem === 'tooMany' ? 429 : 502, { problem, ...typed });
-		redirect(303, '/code');
+		redirect(303, resolve('/code'));
 	}
 };

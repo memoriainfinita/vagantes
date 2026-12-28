@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { signedIn } from '#lib/server/access.ts';
 import { sendTyped } from '#lib/server/chat-form.ts';
 import { db } from '#lib/server/db.ts';
@@ -34,6 +35,6 @@ export const actions: Actions = {
 		const { user, room } = roomOf(event);
 		if (room.jamId === null) error(400, 'Bad request');
 		leaveRoom(db(), room.jamId, user.id);
-		redirect(303, '/chats');
+		redirect(303, resolve('/chats'));
 	}
 };

@@ -14,12 +14,14 @@ Requisitos y decisiones: `PRD.md`.
 
 ## Status
 
-- **Retomar por:** decidir dónde se aloja y si se hace la demo sin servidor (Aparcado). Después, publicar el código y las pruebas reales pendientes (móvil, también con su lector de pantalla, correo y avisos por los servicios reales)
+- **Retomar por:** publicar el código y la demo en GitHub Pages, cuando el usuario lo diga. Falta el workflow que la construye y la sube. Decidir dónde se aloja la app. Después, las pruebas reales pendientes (móvil, también con su lector de pantalla, correo y avisos por los servicios reales)
 - **Fase:** draft
 - PRD y diseño (`design.md`) aprobados el 2026-12-26. Repo local, sin remoto
 - Orden aprobado: 1 base, 2 cartelera sin cuenta, 3 acceso, 4 jams, 5 músicos y perfil, 6 chat, bloqueos y denuncias, 7 avisos, 8 instalación. Commit local al terminar cada uno
 - Hechos los ocho: cartelera sin cuenta, acceso, jams (crear, plazas, aprobación, repeticiones, locales, historial y «Mis jams»), músicos (perfil, fechas anunciadas, jams para personas elegidas, exportar y borrar la cuenta), chat con bloqueos y denuncias, avisos en dispositivos o por correo, e instalación con página sin conexión, copias cifradas y contenedores para autoalojarla. Cómo arrancarla: `README.md`
 - Preparada para publicar el 2026-12-28: páginas `/privacy` y `/rules`, responsable de la instancia (`OPERATOR_NAME`, `OPERATOR_EMAIL`; sin ellos no se crean cuentas), motivo «contenido ilegal», acuse de recibo, norma en cada medida, HTTPS obligatorio, `/health`, README con capturas (`node scripts/screenshots.ts`), guías y CI. El CI no se ha ejecutado: no hay remoto
+- Demo sin servidor, en `demo/`, desde el 2026-12-28: la misma app en un service worker, con SQLite en el navegador, probada en Chrome y Firefox. Órdenes en `README.md`. Permite verla como cualquier persona inventada y enseña los correos. Sin avisos a dispositivos ni copias. Irá en GitHub Pages (decidido el 2026-12-28). Sin probar en Safari, en móvil real ni en GitHub Pages
+- Las direcciones internas pasan por `resolve()`: la app puede colgar de una carpeta. Su service worker (`/offline` y avisos) sigue suponiendo la raíz
 - Mapa de reserva, VersaTiles: probado en claro y oscuro. Se activa en `.env`
 - Playwright se queda en 1.66.0: la 1.66.1 pide descargar otro Firefox. TypeScript se queda en 6
 - Lo que se rellena antes de que arranque el JavaScript se perdía al hidratar (casillas, opciones y campos con `value` sin `bind`). Lo conserva `keepFilled` de `src/lib/forms.ts`, desde el layout. Varios fallos intermitentes de las pruebas venían de ahí; los demás se atribuyen a la carga de la máquina, y las esperas pasan a 15 s
@@ -39,7 +41,3 @@ Requisitos y decisiones: `PRD.md`.
 - [ ] Nombre y correo público del responsable, y segundo administrador
 - [ ] Marca: consultar los registros oficiales. `vagantes.org` y `vagantes.app` sin registrar el 2026-12-28
 - [ ] Al publicar el repositorio: activar los avisos privados de seguridad, que `SECURITY.md` da por activos, y ver pasar el CI
-
-## Aparcado
-
-- Demo sin servidor para GitHub Pages: la app entera en el navegador, con datos inventados. Probado que el esquema, los ejemplos y crear una cuenta funcionan con `@sqlite.org/sqlite-wasm`; sin probar el servidor de SvelteKit dentro de un service worker

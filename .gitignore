@@ -8,6 +8,8 @@ node_modules
 .cloudflare
 /.svelte-kit
 /build
+/demo/build
+/demo/.svelte-kit
 
 # OS
 .DS_Store

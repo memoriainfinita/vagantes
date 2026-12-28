@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { signedIn } from '#lib/server/access.ts';
 import { cityById } from '#lib/server/cities.ts';
 import { db } from '#lib/server/db.ts';
@@ -42,7 +43,7 @@ export const actions: Actions = {
 		if (!parsed.profile)
 			return fail(400, { values, problems: parsed.problems, cities: parsed.cities });
 		writeProfile(db(), user.id, parsed.name, parsed.profile);
-		redirect(303, '/account/profile?saved');
+		redirect(303, resolve('/account/profile?saved'));
 	},
 	trip: async (event) => {
 		const { user } = signedIn(event);

@@ -1,0 +1,9 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"lib": ["ESNext", "DOM", "DOM.Iterable", "WebWorker"],
+		"resolveJsonModule": true
+	},
+	"include": [".", "../src/*.d.ts"],
+	"exclude": ["static", "build", ".svelte-kit"]
+}

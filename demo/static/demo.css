@@ -1,0 +1,60 @@
+.demo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	padding: 0.5rem 1rem;
+	background: var(--fg);
+	color: var(--wall);
+	font-size: 0.9rem;
+}
+.demo > p {
+	flex: 1 1 18rem;
+}
+.demo form {
+	display: flex;
+	max-width: 100%;
+	align-items: center;
+	gap: 0.5rem;
+}
+.demo select {
+	flex: 1;
+	min-width: 0;
+	width: auto;
+	color: var(--fg);
+}
+.demo label {
+	flex: none;
+}
+.demo button {
+	border-color: currentColor;
+}
+.demo button:hover {
+	background: color-mix(in srgb, var(--wall) 20%, transparent);
+}
+.demo summary {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	text-decoration: underline;
+}
+.demo details[open] {
+	order: 1;
+	flex-basis: 100%;
+}
+.demo ul {
+	max-height: 40vh;
+	overflow: auto;
+}
+.demo li {
+	padding: 0.6rem 0;
+	border-top: 1px solid currentColor;
+}
+.demo .text {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.demo :focus-visible {
+	outline-color: currentColor;
+}

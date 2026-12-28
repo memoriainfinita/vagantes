@@ -1,7 +1,7 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { building, dev } from '$app/env';
 import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
-import { dropSession, sessionToken, setSession } from '#lib/server/access.ts';
+import { BASE, dropSession, sessionToken, setSession } from '#lib/server/access.ts';
 import { cleanAccounts, readSession, setLang } from '#lib/server/accounts.ts';
 import { startBackups } from '#lib/server/backup.ts';
 import { closeDb, db } from '#lib/server/db.ts';
@@ -39,7 +39,7 @@ export function init() {
 		console.error(
 			'OPERATOR_NAME and OPERATOR_EMAIL are needed. Until then nobody can create an account.'
 		);
-	const stop = origin ? startDelivery(db, new URL(origin).origin) : undefined;
+	const stop = origin ? startDelivery(db, new URL(origin).origin + BASE) : undefined;
 	process.once('sveltekit:shutdown', () => {
 		stop?.();
 		closeDb();

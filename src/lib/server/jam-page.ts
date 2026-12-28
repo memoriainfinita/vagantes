@@ -1,4 +1,5 @@
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { signedIn } from './access.ts';
 import type { User } from './accounts.ts';
 import { cityById, type City } from './cities.ts';
@@ -13,7 +14,7 @@ export function jamOf({ params, url, locals }: Event, now = Date.now()): JamDeta
 	const jam = getJam(db(), params.id, date, locals.session?.user.id ?? null, now);
 	if (jam) return jam;
 	const other = mergedInto(db(), params.id);
-	if (other) redirect(303, `/j/${other}`);
+	if (other) redirect(303, resolve('/j/[id=id]', { id: other }));
 	error(404, 'Not found');
 }
 

@@ -1,4 +1,5 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { oneOf } from '#lib/keys.ts';
 import { REASONS, REPORT_LENGTH } from '#lib/reports.ts';
 import { publicOrigin, signedIn } from '#lib/server/access.ts';
@@ -34,7 +35,13 @@ function subjectOf(event: RequestEvent): Subject {
 		const jam = getJam(db(), id('jam'), undefined, event.locals.session?.user.id ?? null);
 		if (!jam) error(404, 'Not found');
 		const kind = q.has('venue') && jam.kind === 'venue' ? 'venue' : 'jam';
-		return { name: jam.title, kind, jamId: jam.id, messages: [], back: `/j/${jam.id}` };
+		return {
+			name: jam.title,
+			kind,
+			jamId: jam.id,
+			messages: [],
+			back: resolve('/j/[id=id]', { id: jam.id })
+		};
 	}
 	const { user } = signedIn(event);
 	if (q.has('chat')) {
@@ -47,7 +54,7 @@ function subjectOf(event: RequestEvent): Subject {
 			jamId: room.jamId ?? undefined,
 			room: room.id,
 			messages: room.messages.filter((m) => !m.mine),
-			back: `/chats/${room.id}`
+			back: resolve('/chats/[id=id]', { id: room.id })
 		};
 	}
 	const person = getMusician(db(), id('person'), event.locals.lang, user.id);
@@ -57,7 +64,7 @@ function subjectOf(event: RequestEvent): Subject {
 		kind: 'person',
 		personId: person.id,
 		messages: [],
-		back: `/m/${person.id}`
+		back: resolve('/m/[id=id]', { id: person.id })
 	};
 }
 
@@ -116,6 +123,9 @@ export const actions: Actions = {
 				venue,
 				link: `${origin}/reports/${filed.code}`
 			});
-		redirect(303, user ? '/reports?sent' : `/reports/${filed.code}?sent`);
+		redirect(
+			303,
+			user ? resolve('/reports?sent') : `${resolve('/reports/[code]', { code: filed.code })}?sent`
+		);
 	}
 };

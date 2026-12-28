@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { askToConfirm } from '#lib/server/access.ts';
 import { parseEmail, startLogin } from '#lib/server/accounts.ts';
 import { db } from '#lib/server/db.ts';
@@ -20,6 +21,6 @@ export const actions: Actions = {
 		const back = localPath(form.get('back'), event.url);
 		const problem = await askToConfirm(event, email, () => startLogin(db(), email, back));
 		if (problem) return fail(problem === 'tooMany' ? 429 : 502, { problem, email: typed });
-		redirect(303, '/code');
+		redirect(303, resolve('/code'));
 	}
 };

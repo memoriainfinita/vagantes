@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { endOf, localNow } from '#lib/server/dates.ts';
 import { db } from '#lib/server/db.ts';
 import { writeDate } from '#lib/server/editing.ts';
@@ -49,6 +50,6 @@ export const actions: Actions = {
 		};
 		if (jam.kind === 'venue') correctDate(db(), jam.id, jam.occurrenceId, user, data);
 		else writeDate(db(), jam.occurrenceId, data);
-		redirect(303, `/j/${jam.id}?date=${jam.seriesDate}`);
+		redirect(303, `${resolve('/j/[id=id]', { id: jam.id })}?date=${jam.seriesDate}`);
 	}
 };
