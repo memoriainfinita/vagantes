@@ -56,9 +56,12 @@ test('a request is approved, and whoever asked is told by email', async ({ page 
 	await press(page, 'Aprobar a Nuno');
 	await said(page, 'Aprobada');
 	await as(page, 'Nuno');
-	await expect(page.locator('.demo summary')).toHaveText('Correos (1)');
+	const approved = page.locator('.demo li').filter({ hasText: 'Tienes plaza' });
+	await expect(approved).toHaveCount(1);
+	// In the evening there is another one: the jam is in less than a day, and it is reminded.
+	await expect(page.locator('.demo summary')).toHaveText(/^Correos \([12]\)$/);
 	await page.locator('.demo summary').click();
-	await page.locator('.demo li a').first().click();
+	await approved.getByRole('link').first().click();
 	await expect(page).toHaveURL(/\/vagantes\/j\/\d+$/);
 	await expect(page.locator('main').getByText('Calle de ejemplo 40')).toBeVisible();
 });

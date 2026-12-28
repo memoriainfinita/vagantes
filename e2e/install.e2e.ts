@@ -54,6 +54,9 @@ test('the jams someone goes to open without a connection, until they sign out', 
 		page.evaluate(async () => (await (await caches.match('/offline'))?.text()) ?? '');
 	await expect.poll(kept).toContain('Rua do Heroísmo 9');
 
+	// Cut while its scripts are still arriving, a page goes to the one without a connection by itself.
+	const loaded = () => page.waitForLoadState('networkidle');
+	await loaded();
 	net.cut();
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sin conexión');
@@ -81,6 +84,7 @@ test('the jams someone goes to open without a connection, until they sign out', 
 	await page.getByRole('link', { name: 'Probar otra vez' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 	// From a page that is already open too.
+	await loaded();
 	net.cut();
 	await page.getByRole('link', { name: 'Mis jams' }).click();
 	// Finding out that a port is closed takes a while on Windows.
