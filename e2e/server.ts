@@ -23,6 +23,7 @@ for (const browser of ['chrome', 'firefox'])
 		'sessions',
 		'look',
 		'host',
+		'early',
 		'guest1',
 		'series',
 		'venue',

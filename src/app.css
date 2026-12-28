@@ -291,6 +291,18 @@ footer p a {
 	gap: 1rem;
 	justify-items: start;
 }
+.points {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding-left: 1.5rem;
+}
+ul.points {
+	list-style: disc;
+}
+ol.points {
+	list-style: decimal;
+}
 .rows {
 	width: 100%;
 }

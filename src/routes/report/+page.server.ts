@@ -8,7 +8,7 @@ import { db } from '#lib/server/db.ts';
 import { textOf } from '#lib/server/form.ts';
 import { clean } from '#lib/server/jam-form.ts';
 import { getJam } from '#lib/server/jams.ts';
-import { network, reportsPerNetwork, reportsPerUser } from '#lib/server/limits.ts';
+import { mailsPerEmail, network, reportsPerNetwork, reportsPerUser } from '#lib/server/limits.ts';
 import { getMusician } from '#lib/server/musicians.ts';
 import { postLetter } from '#lib/server/notices.ts';
 import { admins, fileReport } from '#lib/server/reports.ts';
@@ -110,6 +110,12 @@ export const actions: Actions = {
 		const origin = publicOrigin(event.url);
 		for (const admin of admins(db()))
 			postLetter(db(), admin, 'reportWaiting', `${origin}/admin/reports/${filed.id}`);
+		// Counted, or it would serve to fill the inbox of someone else.
+		if (!user && email && mailsPerEmail(email))
+			postLetter(db(), { email, lang: event.locals.lang }, 'received', {
+				venue,
+				link: `${origin}/reports/${filed.code}`
+			});
 		redirect(303, user ? '/reports?sent' : `/reports/${filed.code}?sent`);
 	}
 };

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { boxesAround, kmBetween, type Point } from '#lib/grid.ts';
 import type { Lang } from '#lib/keys.ts';
-import type { Action, Reason } from '#lib/reports.ts';
+import { needsRule, type Action, type Reason, type Rule } from '#lib/reports.ts';
 import { normalize } from './cities.ts';
 import type { Db } from './db.ts';
 import { cancelAll } from './editing.ts';
@@ -85,6 +85,8 @@ export const fileReport = (db: Db, report: NewReport, now = Date.now()): Filed =
 export type State = 'open' | 'decided' | 'appealed' | 'closed';
 export interface Decision {
 	action: Action;
+	/** The one that was broken. */
+	rule: Rule | null;
 	explanation: string;
 	at: number;
 	adminId: number | null;
@@ -123,7 +125,7 @@ interface ReportRow {
 }
 function reportsWhere(db: Db, where: string, ...values: unknown[]): Report[] {
 	const decisions = db.prepare<[number], Decision>(
-		`SELECT action, explanation, created_at AS at, admin_id AS adminId FROM decision WHERE report_id = ? ORDER BY id`
+		`SELECT action, rule, explanation, created_at AS at, admin_id AS adminId FROM decision WHERE report_id = ? ORDER BY id`
 	);
 	return db
 		.prepare<unknown[], ReportRow>(
@@ -241,13 +243,14 @@ function suspend(db: Db, reportId: number, userId: number, now: number) {
 	db.prepare('DELETE FROM invite WHERE inviter_id = ? AND used_at IS NULL').run(userId);
 }
 
-/** False when it was already decided or it is not theirs to decide. */
+/** False when it was already decided, it is not theirs to decide, or it needs a rule. */
 export const decide = (
 	db: Db,
 	reportId: number,
 	adminId: number,
 	action: Action,
 	explanation: string,
+	rule: Rule | null,
 	now = Date.now()
 ): boolean =>
 	db
@@ -255,14 +258,15 @@ export const decide = (
 			const report = reportById(db, reportId);
 			if (!report || !mayDecide(report, adminId) || !actionsFor(report).includes(action))
 				return false;
+			if (needsRule(action) && !rule) return false;
 			const act = () => {
 				// The second decision takes the place of the first one.
 				db.prepare('UPDATE user SET suspended_by = NULL WHERE suspended_by = ?').run(reportId);
 				db.prepare('UPDATE jam SET removed_by = NULL WHERE removed_by = ?').run(reportId);
 				db.prepare('DELETE FROM closed_place WHERE report_id = ?').run(reportId);
 				db.prepare(
-					'INSERT INTO decision (report_id, admin_id, action, explanation, created_at) VALUES (?, ?, ?, ?, ?)'
-				).run(reportId, adminId, action, explanation, now);
+					'INSERT INTO decision (report_id, admin_id, action, rule, explanation, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+				).run(reportId, adminId, action, needsRule(action) ? rule : null, explanation, now);
 				if (action === 'suspend') suspend(db, reportId, report.person!.id, now);
 				if (action === 'withdraw') withdraw(db, reportId, report.jam!.id);
 				if (action === 'remove')

@@ -12,7 +12,7 @@ import { cleanLeft } from '#lib/server/leaving.ts';
 import { cleanTrips } from '#lib/server/musicians.ts';
 import { cleanReports } from '#lib/server/reports.ts';
 import { cleanRooms } from '#lib/server/rooms.ts';
-import { mapOrigins } from '#lib/server/config.ts';
+import { mapOrigins, operator } from '#lib/server/config.ts';
 
 export function init() {
 	if (building) return;
@@ -35,6 +35,10 @@ export function init() {
 	const origin = process.env.ORIGIN || (dev ? 'http://localhost:5173' : '');
 	if (!origin)
 		console.error('ORIGIN is needed to send notices. Until then they wait in the queue.');
+	if (!dev && !operator())
+		console.error(
+			'OPERATOR_NAME and OPERATOR_EMAIL are needed. Until then nobody can create an account.'
+		);
 	const stop = origin ? startDelivery(db, new URL(origin).origin) : undefined;
 	process.once('sveltekit:shutdown', () => {
 		stop?.();
@@ -85,6 +89,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		);
 	}
 	response.headers.set('x-content-type-options', 'nosniff');
+	if (process.env.ORIGIN?.startsWith('https:'))
+		response.headers.set('strict-transport-security', 'max-age=31536000');
 	// Links to sign in and invitations carry their secret in the address.
 	response.headers.set('referrer-policy', 'same-origin');
 	response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(self)');

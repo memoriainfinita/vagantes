@@ -4,11 +4,14 @@ const HOUR = 3_600_000;
 export function limiter(max: number, length: number) {
 	const windows = new Map<string, { count: number; until: number }>();
 	return (key: string, now = Date.now()): boolean => {
-		if (windows.size > 10_000)
-			for (const [old, { until }] of windows) if (until <= now) windows.delete(old);
 		const current = windows.get(key);
 		if (!current || current.until <= now) {
-			windows.set(key, { count: 1, until: now + length });
+			const window = { count: 1, until: now + length };
+			windows.set(key, window);
+			// The app says that addresses are forgotten, so they are, whether or not someone comes back.
+			setTimeout(() => {
+				if (windows.get(key) === window) windows.delete(key);
+			}, length).unref();
 			return true;
 		}
 		current.count++;

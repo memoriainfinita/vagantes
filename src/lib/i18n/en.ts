@@ -323,6 +323,7 @@ export const en: Messages = {
 			danger: 'Danger at a jam',
 			impersonation: 'Pretending to be someone else',
 			spam: 'Advertising',
+			illegal: 'Illegal content',
 			other: 'Other',
 			venue: 'A venue asks not to be listed'
 		},
@@ -333,6 +334,8 @@ export const en: Messages = {
 		block: 'Block them too',
 		email: 'Your email, if you want to be told of the decision',
 		what: 'A person reviews it and explains the decision to you. You can appeal, and someone else reviews the appeal. Whoever you report is not told who did it.',
+		trueNote:
+			'By sending it you confirm that, as far as you know, what you say is true and complete.',
 		send: 'Send report',
 		venueLink: 'Is this your venue and you do not want it here?',
 		venueTitle: 'Ask for a venue not to be listed',
@@ -427,7 +430,11 @@ export const en: Messages = {
 		explanation: 'Explanation',
 		explanationNote:
 			'Both whoever reported and the person reported read it. Do not say who reported or copy what they told.',
-		incomplete: 'Choose a decision and explain it',
+		rule: 'Rule that was broken',
+		noRule: 'None',
+		ruleNote:
+			'Needed to warn, take down a jam or suspend. If it is something illegal, say in the explanation which law and why.',
+		incomplete: 'Choose a decision, the rule if something is done, and explain it',
 		late: 'This report is already decided',
 		decide: 'Decide'
 	},
@@ -667,6 +674,7 @@ export const en: Messages = {
 		name: 'Name, as you want others to see it',
 		adult: 'I am 18 or older',
 		adultNote: 'We do not check it, so someone may have lied.',
+		before: 'Before creating it, you can read:',
 		create: 'Create account',
 		problems: {
 			email: 'Type a complete email, like name@example.org',
@@ -675,7 +683,8 @@ export const en: Messages = {
 			tooMany: 'Too many attempts in a row. Try again in an hour.',
 			mail: 'The email could not be sent. Try again in a while.',
 			code: 'That code does not work. Check it or ask for another: after five mistakes it stops working.',
-			invite: 'This invitation no longer works. Ask whoever gave it to you for another.'
+			invite: 'This invitation no longer works. Ask whoever gave it to you for another.',
+			closed: 'Accounts cannot be created here yet: it does not say who runs this instance.'
 		}
 	},
 	account: {
@@ -736,7 +745,124 @@ export const en: Messages = {
 		language: 'Language',
 		save: 'Apply'
 	},
-	footer: { source: 'Source code', cities: 'Cities from GeoNames, CC BY 4.0' },
+	footer: {
+		privacy: 'Privacy and contact',
+		source: 'Source code',
+		cities: 'Cities from GeoNames, CC BY 4.0'
+	},
+	rules: {
+		title: 'Rules',
+		intro: 'They apply to the jams, profiles and chats of this instance.',
+		list: {
+			respect: {
+				name: 'Respect',
+				text: 'Do not harass, threaten, insult or discriminate against anyone.'
+			},
+			danger: {
+				name: 'Safety',
+				text: 'Do not put those who go to a jam in danger, or use one to lure someone.'
+			},
+			honest: {
+				name: 'No deceit',
+				text: 'Do not pretend to be someone else or publish jams that do not exist.'
+			},
+			spam: {
+				name: 'No advertising',
+				text: 'Do not use jams or messages to sell or advertise something else.'
+			},
+			private: {
+				name: 'Data of other people',
+				text: 'Do not publish the address, phone number or other data of someone without their permission.'
+			},
+			adult: { name: 'Adults only', text: 'Accounts are only for people aged 18 or older.' },
+			law: { name: 'Nothing illegal', text: 'Do not publish or organise anything the law forbids.' }
+		},
+		decide: 'What happens when someone reports',
+		how: [
+			'Anyone can report a jam, also without an account. A person or a message, from their page or the chat.',
+			'A person always reviews it. No program decides or takes anything down by itself.',
+			'They may take no action, warn, take down the jam or suspend the account. A suspension has no end date: it lasts until another decision lifts it.',
+			'Whoever reported and the person affected get the decision and its explanation. If something is done, it says which rule was broken.',
+			'Each side can appeal from the page of the report. There is only one appeal, and someone else reviews it.',
+			'Appealing here does not take away the right to go to court.',
+			'If something points to a crime against the life or safety of someone, the authorities are told.'
+		],
+		limits: 'Limits for new accounts',
+		limitsText: (days, jams, venues) =>
+			`During the first ${days} days: ${jams} jams of your own at a time and ${venues} of venues per week. They are the same for everyone.`,
+		venue: 'Is it your venue?',
+		venueText: 'You can ask for it not to be listed, without an account, from any of its jams.'
+	},
+	privacy: {
+		title: 'Privacy and contact',
+		who: 'Who runs it',
+		whoText: (name) => `${name} runs this instance of Vagantes and answers for the data it keeps.`,
+		contact: 'Write to',
+		contactLangs: (list) => `You can write in ${list}.`,
+		nobody: 'It does not say yet who runs this instance. Until then accounts cannot be created.',
+		independent: 'Vagantes is free software. Each instance is independent of the others.',
+		kept: 'What is kept and for how long',
+		keptList: [
+			['Your account', 'Email, name, language and who invited you. Until you erase it.'],
+			[
+				'Your profile',
+				'What you write: instruments, genres, languages, level, city, introduction and links. Travel dates are erased once they pass.'
+			],
+			[
+				'Your jams',
+				'Those you publish, go to and save. Until you erase the account. What you correct in venue jams stays afterwards, without your name.'
+			],
+			[
+				'Chats',
+				'That of a jam is erased 30 days after its last date. That of two people, when one of them erases their account.'
+			],
+			['Reports', 'Six months after the last decision.'],
+			[
+				'Venues that ask not to be listed',
+				'Their address stays, so that they are not published again.'
+			],
+			[
+				'Sessions',
+				'The browser, the system and when it was last used. Erased after 90 days without use or when you sign out.'
+			],
+			[
+				'Your network address (IP)',
+				'Not kept in the database. The app uses it in memory, for an hour at most, to limit abuse.'
+			]
+		],
+		copies: 'Backups are encrypted and erased after two weeks.',
+		seen: 'What others see',
+		seenList: [
+			'Without an account: public jams and how many people go. No names or profiles.',
+			'With an account: your profile, your trips and the public jams you go to. Of where you are, only the city.',
+			'The exact address of a jam that needs approval, only those approved.',
+			'Chats are not end-to-end encrypted: whoever runs the instance could read them.'
+		],
+		others: 'Where else it goes',
+		hostText: (name) => `The server: ${name}.`,
+		mailText: (name) => `Email: ${name}. It gets your address and what we write to you.`,
+		mailOther:
+			'Email is carried by another company, which gets your address and what we write to you.',
+		mapText: (hosts) =>
+			`The map: your browser asks ${hosts} for it, which gets your IP and the area you look at. Only when a map is opened.`,
+		pushText:
+			'Notices on your devices: they go encrypted through the company of your browser (Apple, Google, Microsoft or Mozilla), which may be outside the European Union. Only if you turn them on.',
+		noSale: 'There are no ads, statistics or tracking, and data is not sold or given away.',
+		why: 'What it is used for',
+		whyList: [
+			'For what you ask for when you create the account: to publish, join, talk and get notices. An account needs an email; the rest is up to you.',
+			'To attend reports, limit abuse and keep backups, out of the legitimate interest in keeping the app safe.'
+		],
+		cookies: 'Cookies',
+		cookiesText:
+			'Only the necessary ones: your session, the code you are waiting for, and the city, view, look and language you choose. If you have an account, your browser also keeps your next jams to show them without a connection.',
+		rights: 'Your rights',
+		rightsList: [
+			'See and take your data, correct it and erase the account: you do it yourself from Account, at once.',
+			'Ask for its use to be limited, or object to it: write to whoever runs the instance.'
+		],
+		complain: 'Complain to the data protection authority of your country'
+	},
 	errors: {
 		404: 'This page does not exist',
 		other: 'Something went wrong',

@@ -287,7 +287,7 @@ describe('reports', () => {
 		return filed.id;
 	};
 	const decide = (id: number, who: User, action: Parameters<typeof reports.decide>[3], now = NOW) =>
-		reports.decide(db, id, who.id, action, 'Porque sí', now);
+		reports.decide(db, id, who.id, action, 'Porque sí', 'respect', now);
 	const suspended = (who: User) =>
 		db.prepare('SELECT suspended_by IS NOT NULL FROM user WHERE id = ?').pluck().get(who.id) === 1;
 
@@ -326,6 +326,8 @@ describe('reports', () => {
 		expect(reports.waitingReports(db, admin.id)).toBe(0);
 		expect(decide(id, admin, 'none')).toBe(false);
 		expect(decide(id, other, 'withdraw')).toBe(false);
+		// What is done to someone needs a rule.
+		expect(reports.decide(db, id, other.id, 'warn', 'Porque sí', null, NOW)).toBe(false);
 		expect(decide(id, other, 'warn')).toBe(true);
 		expect(decide(id, other, 'warn')).toBe(false);
 		expect(about(ana)).toEqual({ problem: 'self' });

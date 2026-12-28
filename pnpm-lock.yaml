@@ -21,8 +21,8 @@ importers:
         specifier: ^0.8.4
         version: 0.8.4
       nodemailer:
-        specifier: ^11.3.0
-        version: 11.3.0
+        specifier: ^11.4.0
+        version: 11.4.0
       temporal-polyfill:
         specifier: ^1.0.9
         version: 1.0.9
@@ -981,8 +981,8 @@ packages:
     resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
     engines: {node: ^18 || ^20 || >= 21}
 
-  nodemailer@11.3.0:
-    resolution: {integrity: sha512-00pNn/8K3BI7rff7NzXkxNfzZ5c9mjqgsgQ0nzRzTE9IvrZgTwxWwrB8SRTdKnsH+vtmcQIRo2e9f+xlx088jA==}
+  nodemailer@11.4.0:
+    resolution: {integrity: sha512-QBKGdTjfrPZQaqVYiq8fORsH4/kDb3gSoYtARkD0RPTP51OXm1eZdWW1lBapbTpHWq5vQrrL7vj60O3fYZzUSw==}
     engines: {node: '>=20.0.0'}
 
   obug@3.0.0:
@@ -2201,7 +2201,7 @@ snapshots:
 
   node-addon-api@8.9.2: {}
 
-  nodemailer@11.3.0: {}
+  nodemailer@11.4.0: {}
 
   obug@3.0.0: {}
 

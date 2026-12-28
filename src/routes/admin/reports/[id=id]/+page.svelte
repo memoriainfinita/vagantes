@@ -2,7 +2,7 @@
 	import { enhance } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import { getI18n } from '#lib/i18n/index.ts';
-	import { REPORT_LENGTH } from '#lib/reports.ts';
+	import { needsRule, REPORT_LENGTH, RULES, type Action } from '#lib/reports.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -10,6 +10,9 @@
 	const m = $derived(i18n.m.admin);
 	const r = $derived(i18n.m.report);
 	const report = $derived(data.report);
+	const noRule = $derived(
+		form !== null && !form.late && needsRule(form.typed.action as Action) && !form.typed.rule
+	);
 	const title = $derived(report.jam?.title ?? report.person?.name ?? r.gone);
 </script>
 
@@ -59,6 +62,7 @@
 	{#each report.decisions as decision, i (i)}
 		<section class="paper">
 			<h2 class="legend">{i ? r.second : r.decision}: {r.done[decision.action]}</h2>
+			{#if decision.rule}<p><b>{i18n.rule(decision.rule)}</b></p>{/if}
 			<p class="text">{decision.explanation}</p>
 		</section>
 		{#if i === 0 && report.appeal}
@@ -85,6 +89,20 @@
 							<span><b>{m.actions[action].name}</b> {m.actions[action].note}</span>
 						</label>
 					{/each}
+				</div>
+				<div class="field">
+					<label for="rule">{m.rule}</label>
+					<select
+						id="rule"
+						name="rule"
+						value={form?.typed.rule ?? ''}
+						aria-invalid={noRule ? 'true' : undefined}
+						aria-describedby="rule-note"
+					>
+						<option value="">{m.noRule}</option>
+						{#each RULES as rule (rule)}<option value={rule}>{i18n.rule(rule)}</option>{/each}
+					</select>
+					<p id="rule-note" class="soft">{m.ruleNote}</p>
 				</div>
 				<div class="field">
 					<label for="explanation">{m.explanation}</label>

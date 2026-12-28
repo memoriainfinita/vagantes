@@ -122,6 +122,8 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 - El servidor adjunta el mensaje guardado, a partir de su identificador; no acepta el texto que envíe el navegador
 - En un chat de grupo, los mensajes elegidos dicen a quién se denuncia: todos de la misma persona
+- Quien denuncia sin cuenta y deja un correo recibe un acuse con el enlace para seguirla
+- Una medida dice qué norma no se ha cumplido, de las siete de `/rules`
 - Decisiones: sin medidas, advertencia, retirar la jam o suspender la cuenta. Nadie decide sobre algo que le implica
 - Un solo recurso por denuncia. La segunda decisión sustituye a la primera y deshace su medida, salvo las jams canceladas por una suspensión
 - Una cuenta suspendida puede ver el motivo, recurrir, descargar sus datos y borrarse. Nada más
@@ -135,6 +137,13 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 - Copia diaria de la base de datos, cifrada con `age` para una clave que no está en el servidor. Se guardan dos semanas
 - Al restaurar se vuelven a borrar las cuentas borradas después de la copia, y no se reenvían avisos antiguos
 - Géneros, instrumentos e idiomas se guardan como claves y se traducen al mostrarlos
+
+### Responsable
+
+- `OPERATOR_NAME` y `OPERATOR_EMAIL` salen en `/privacy`. Sin los dos no se crean cuentas
+- `/privacy` dice qué se guarda, hasta cuándo, quién lo ve y por qué empresas pasa. Al cambiar un plazo o un proveedor hay que cambiarla
+- Las IP se olvidan de la memoria al pasar la hora, vuelva o no quien las usó
+- `/health` responde solo si la base de datos responde. Con `ORIGIN` en HTTPS, los navegadores no vuelven a entrar sin él
 
 ### Privacidad que la app explica
 
@@ -191,4 +200,4 @@ Con el código de la app, 300.000 jams en 300 ciudades, el 2026-12-27:
 ## Pendiente
 
 - [PENDIENTE: proveedor de correo, antes de abrir el registro]
-- [PENDIENTE: OpenFreeMap puede cerrar sin aviso; elegir reserva]
+- OpenFreeMap puede cerrar sin aviso. Reserva: VersaTiles, que se pone en `MAP_STYLE_LIGHT` y `MAP_STYLE_DARK`. Tampoco garantiza el servicio

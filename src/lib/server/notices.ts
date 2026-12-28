@@ -74,7 +74,7 @@ export function postChat(db: Db, userId: number, room: number, now: number) {
 }
 
 /** Emails that are always sent, whatever someone chose. */
-export type LetterName = 'replaced' | 'erased' | 'reportWaiting' | 'decided';
+export type LetterName = 'replaced' | 'erased' | 'reportWaiting' | 'received' | 'decided';
 export type StoredLetter = {
 	[Name in LetterName]: { name: Name; about: Parameters<Letters[Name]> };
 }[LetterName];

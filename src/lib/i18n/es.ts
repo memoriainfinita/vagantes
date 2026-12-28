@@ -332,6 +332,7 @@ export const es = {
 			danger: 'Peligro en una jam',
 			impersonation: 'Se hace pasar por otra persona',
 			spam: 'Publicidad',
+			illegal: 'Contenido ilegal',
 			other: 'Otro',
 			venue: 'Un local pide no aparecer'
 		},
@@ -342,6 +343,8 @@ export const es = {
 		block: 'Bloquear también',
 		email: 'Tu correo, si quieres que te avisemos de la decisión',
 		what: 'La revisa una persona, que te explicará la decisión. Podrás recurrirla, y el recurso lo revisa otra persona. A quien denuncias no se le dice quién ha sido.',
+		trueNote:
+			'Al enviarla confirmas que, hasta donde sabes, lo que cuentas es cierto y está completo.',
 		send: 'Enviar denuncia',
 		venueLink: '¿Es tu local y no quieres que aparezca?',
 		venueTitle: 'Pedir que un local no aparezca',
@@ -432,7 +435,11 @@ export const es = {
 		explanation: 'Explicación',
 		explanationNote:
 			'La leen quien denuncia y la persona denunciada. No digas quién denunció ni copies lo que contó.',
-		incomplete: 'Elige una decisión y explícala',
+		rule: 'Norma que no se ha cumplido',
+		noRule: 'Ninguna',
+		ruleNote:
+			'Hace falta para advertir, retirar una jam o suspender. Si es algo ilegal, di en la explicación qué ley y por qué.',
+		incomplete: 'Elige una decisión, la norma si hay una medida, y explícala',
 		late: 'Esta denuncia ya está decidida',
 		decide: 'Decidir'
 	},
@@ -676,6 +683,7 @@ export const es = {
 		name: 'Nombre, como quieras que te vean los demás',
 		adult: 'Tengo 18 años o más',
 		adultNote: 'No lo comprobamos, así que alguien puede haber mentido.',
+		before: 'Antes de crearla, puedes leer:',
 		create: 'Crear cuenta',
 		problems: {
 			email: 'Escribe un correo completo, como nombre@ejemplo.org',
@@ -684,7 +692,9 @@ export const es = {
 			tooMany: 'Demasiados intentos seguidos. Prueba dentro de una hora.',
 			mail: 'No se ha podido enviar el correo. Prueba dentro de un rato.',
 			code: 'Ese código no vale. Revísalo o pide otro: tras cinco fallos deja de servir.',
-			invite: 'Esta invitación ya no vale. Pide otra a quien te la dio.'
+			invite: 'Esta invitación ya no vale. Pide otra a quien te la dio.',
+			closed:
+				'Todavía no se pueden crear cuentas aquí: falta decir quién administra esta instancia.'
 		}
 	},
 	account: {
@@ -745,7 +755,125 @@ export const es = {
 		language: 'Idioma',
 		save: 'Aplicar'
 	},
-	footer: { source: 'Código fuente', cities: 'Ciudades de GeoNames, CC BY 4.0' },
+	footer: {
+		privacy: 'Privacidad y contacto',
+		source: 'Código fuente',
+		cities: 'Ciudades de GeoNames, CC BY 4.0'
+	},
+	rules: {
+		title: 'Normas',
+		intro: 'Valen para las jams, los perfiles y los chats de esta instancia.',
+		list: {
+			respect: {
+				name: 'Respeto',
+				text: 'No acoses, amenaces, insultes ni discrimines a nadie.'
+			},
+			danger: {
+				name: 'Seguridad',
+				text: 'No pongas en peligro a quien va a una jam, ni la uses para atraer a alguien con engaño.'
+			},
+			honest: {
+				name: 'Sin engaños',
+				text: 'No te hagas pasar por otra persona ni publiques jams que no existen.'
+			},
+			spam: {
+				name: 'Sin publicidad',
+				text: 'No uses las jams ni los mensajes para vender o anunciar otra cosa.'
+			},
+			private: {
+				name: 'Datos de otras personas',
+				text: 'No publiques la dirección, el teléfono ni otros datos de alguien sin su permiso.'
+			},
+			adult: { name: 'Mayores de edad', text: 'La cuenta es solo para mayores de 18 años.' },
+			law: { name: 'Nada ilegal', text: 'No publiques ni organices nada que la ley prohíba.' }
+		},
+		decide: 'Qué pasa cuando alguien denuncia',
+		how: [
+			'Cualquiera puede denunciar una jam, también sin cuenta. A una persona o un mensaje, desde su ficha o el chat.',
+			'Lo revisa siempre una persona. Ningún programa decide ni retira nada por su cuenta.',
+			'Puede no tomar medidas, advertir, retirar la jam o suspender la cuenta. Una suspensión no tiene fecha de fin: dura hasta que otra decisión la anule.',
+			'Quien denuncia y la persona afectada reciben la decisión con su explicación. Si hay una medida, dice qué norma no se ha cumplido.',
+			'Cada parte puede recurrir desde la página de la denuncia. Solo hay un recurso, y lo revisa otra persona.',
+			'Recurrir aquí no quita el derecho de acudir a los tribunales.',
+			'Si algo apunta a un delito contra la vida o la seguridad de alguien, se avisa a las autoridades.'
+		],
+		limits: 'Límites de las cuentas nuevas',
+		limitsText: (days: number, jams: number, venues: number) =>
+			`Durante los primeros ${days} días: ${jams} jams propias activas a la vez y ${venues} de locales por semana. Son iguales para todos.`,
+		venue: '¿Es tu local?',
+		venueText: 'Puedes pedir que no aparezca, sin cuenta, desde la ficha de cualquiera de sus jams.'
+	},
+	privacy: {
+		title: 'Privacidad y contacto',
+		who: 'Quién la administra',
+		whoText: (name: string) =>
+			`${name} administra esta instancia de Vagantes y responde de los datos que guarda.`,
+		contact: 'Escribe a',
+		contactLangs: (list: string) => `Puedes escribir en ${list}.`,
+		nobody:
+			'Falta decir quién administra esta instancia. Hasta entonces no se pueden crear cuentas.',
+		independent: 'Vagantes es un programa libre. Cada instancia es independiente de las demás.',
+		kept: 'Qué se guarda y hasta cuándo',
+		keptList: [
+			['Tu cuenta', 'Correo, nombre, idioma y quién te invitó. Hasta que la borres.'],
+			[
+				'Tu perfil',
+				'Lo que escribas: instrumentos, géneros, idiomas, nivel, ciudad, presentación y enlaces. Las fechas de viaje se borran al pasar.'
+			],
+			[
+				'Tus jams',
+				'Las que publicas, a las que vas y las que guardas. Hasta que borres la cuenta. Lo que corriges en jams de locales se queda después, sin tu nombre.'
+			],
+			[
+				'Chats',
+				'El de una jam se borra 30 días después de la última fecha. El de dos personas, cuando una de ellas borra su cuenta.'
+			],
+			['Denuncias', 'Seis meses después de la última decisión.'],
+			[
+				'Locales que piden no aparecer',
+				'Su dirección se queda, para que no se vuelvan a publicar.'
+			],
+			[
+				'Sesiones',
+				'El navegador, el sistema y el último uso. Se borran a los 90 días sin usarlas o al salir.'
+			],
+			[
+				'Tu dirección de red (IP)',
+				'No se guarda en la base de datos. La app la usa en memoria, como mucho una hora, para limitar los abusos.'
+			]
+		],
+		copies: 'Las copias de seguridad van cifradas y se borran a las dos semanas.',
+		seen: 'Qué ven los demás',
+		seenList: [
+			'Sin cuenta: las jams públicas y cuántas personas van. Ni nombres ni perfiles.',
+			'Con cuenta: tu perfil, tus viajes y las jams públicas a las que vas. De dónde estás, solo la ciudad.',
+			'La dirección exacta de una jam que exige aprobación, solo quien ha sido aprobado.',
+			'Los chats no van cifrados de extremo a extremo: quien administra la instancia podría leerlos.'
+		],
+		others: 'Por dónde más pasan',
+		hostText: (name: string) => `El servidor: ${name}.`,
+		mailText: (name: string) => `El correo: ${name}. Recibe tu dirección y lo que te escribimos.`,
+		mailOther: 'El correo lo lleva otra empresa, que recibe tu dirección y lo que te escribimos.',
+		mapText: (hosts: string) =>
+			`El mapa: tu navegador lo pide a ${hosts}, que recibe tu IP y la zona que miras. Solo cuando se abre un mapa.`,
+		pushText:
+			'Los avisos en tus dispositivos: pasan cifrados por la empresa de tu navegador (Apple, Google, Microsoft o Mozilla), que puede estar fuera de la Unión Europea. Solo si los activas.',
+		noSale: 'No hay publicidad, estadísticas ni seguimiento, y los datos no se venden ni se ceden.',
+		why: 'Para qué se usan',
+		whyList: [
+			'Para lo que pides al crear la cuenta: publicar, apuntarte, hablar y recibir avisos. Sin un correo no se puede tener cuenta; lo demás es voluntario.',
+			'Para atender denuncias, limitar abusos y tener copias de seguridad, por el interés legítimo de que la app sea segura.'
+		],
+		cookies: 'Cookies',
+		cookiesText:
+			'Solo las necesarias: tu sesión, el código que esperas, y la ciudad, la vista, el aspecto y el idioma que eliges. Si tienes cuenta, tu navegador guarda también tus próximas jams para verlas sin conexión.',
+		rights: 'Tus derechos',
+		rightsList: [
+			'Ver y llevarte tus datos, corregirlos y borrar la cuenta: lo haces tú desde Cuenta, en el momento.',
+			'Pedir que se limite su uso u oponerte a él: escribe a quien administra la instancia.'
+		],
+		complain: 'Reclamar ante la autoridad de protección de datos de tu país'
+	},
 	errors: { 404: 'Esta página no existe', other: 'Algo ha fallado', home: 'Ir a la cartelera' }
 };
 export type Messages = typeof es;

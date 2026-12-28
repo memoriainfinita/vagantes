@@ -9,7 +9,7 @@
 	type Shown = Pick<Report, 'id' | 'reason' | 'at' | 'state' | 'appeal' | 'jam'> & {
 		about: string | null;
 		text: string | null;
-		decisions: Pick<Report['decisions'][number], 'action' | 'explanation' | 'at'>[];
+		decisions: Pick<Report['decisions'][number], 'action' | 'rule' | 'explanation' | 'at'>[];
 	};
 	let { report, by, now }: { report: Shown; by: 'reporter' | 'reported'; now: number } = $props();
 	const i18n = getI18n();
@@ -24,6 +24,7 @@
 	{#if report.text}<p class="text">{report.text}</p>{/if}
 	{#each report.decisions as decision, i (i)}
 		<h4>{i ? m.second : m.decision}: {m.done[decision.action]}</h4>
+		{#if decision.rule}<p><b>{i18n.rule(decision.rule)}</b></p>{/if}
 		<p class="text">{decision.explanation}</p>
 	{/each}
 	{#if report.state === 'open'}<p><b>{m.states.open}</b></p>{/if}

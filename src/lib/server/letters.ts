@@ -13,6 +13,8 @@ export interface Letters {
 	erased: () => Letter;
 	/** To whoever attends reports. Without what it says, which stays in the app. */
 	reportWaiting: (link: string) => Letter;
+	/** To whoever reports without an account and leaves an email. */
+	received: (about: { venue: boolean; link: string }) => Letter;
 	decided: (about: { reported: boolean; link: string }) => Letter;
 }
 
@@ -74,6 +76,15 @@ const es: Letters = {
 	reportWaiting: (link) => ({
 		subject: 'Hay una denuncia por revisar en Vagantes',
 		text: paragraphs(`Puedes verla y decidir aquí:\n${link}`)
+	}),
+	received: ({ venue, link }) => ({
+		subject: venue
+			? 'Hemos recibido tu petición en Vagantes'
+			: 'Hemos recibido tu denuncia en Vagantes',
+		text: paragraphs(
+			`La revisará una persona, y te escribiremos cuando decida. Puedes seguirla aquí:\n${link}`,
+			'Si no la has enviado tú, no hace falta que hagas nada.'
+		)
 	}),
 	decided: ({ reported, link }) => ({
 		subject: reported
@@ -141,6 +152,15 @@ const en: Letters = {
 	reportWaiting: (link) => ({
 		subject: 'There is a report to review on Vagantes',
 		text: paragraphs(`You can see it and decide here:\n${link}`)
+	}),
+	received: ({ venue, link }) => ({
+		subject: venue
+			? 'We have received your request on Vagantes'
+			: 'We have received your report on Vagantes',
+		text: paragraphs(
+			`A person will review it, and we will write to you once it is decided. You can follow it here:\n${link}`,
+			'If you did not send it, there is nothing you need to do.'
+		)
 	}),
 	decided: ({ reported, link }) => ({
 		subject: reported

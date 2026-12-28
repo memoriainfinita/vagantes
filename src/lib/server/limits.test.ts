@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { localPath } from './form.ts';
 import { deviceName } from './device.ts';
 import { limiter, network } from './limits.ts';
@@ -12,6 +12,18 @@ test('a limit per key that starts again when its time passes', () => {
 		true
 	]);
 	expect(allow('a', 1000)).toBe(true);
+});
+
+test('what was counted is forgotten even if nobody comes back', () => {
+	vi.useFakeTimers();
+	const forget = vi.spyOn(Map.prototype, 'delete');
+	limiter(2, 1000)('a');
+	vi.advanceTimersByTime(999);
+	expect(forget).not.toHaveBeenCalled();
+	vi.advanceTimersByTime(1);
+	expect(forget).toHaveBeenCalledWith('a');
+	vi.restoreAllMocks();
+	vi.useRealTimers();
 });
 
 test('networks', () => {

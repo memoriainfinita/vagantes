@@ -70,6 +70,7 @@ test('from an invitation to an account', async ({ page, browser }) => {
 	const guest = await (await browser.newContext({ locale: 'es-ES' })).newPage();
 	await guest.goto(link);
 	await expect(guest.getByText('Te invita Ada.')).toBeVisible();
+	await expect(guest.locator('form').getByRole('link', { name: 'Normas' })).toBeVisible();
 	await guest.getByLabel('Nombre').fill('Bo');
 	await guest.getByLabel('Correo').fill(address('guest'));
 	await guest.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -96,6 +97,22 @@ test('from an invitation to an account', async ({ page, browser }) => {
 	await guest.goto(link);
 	await expect(guest.getByText('Esta invitación ya no vale')).toBeVisible();
 	await guest.context().close();
+});
+
+test('who runs the instance, what it keeps and its rules, without an account', async ({ page }) => {
+	await page.goto(LISBON);
+	await page.getByRole('link', { name: 'Privacidad y contacto' }).click();
+	await expect(page.getByText('Eva Ejemplo administra esta instancia')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'eva@example.org' })).toHaveAttribute(
+		'href',
+		'mailto:eva@example.org'
+	);
+	await expect(page.getByText('Puedes escribir en español y portugués.')).toBeVisible();
+	await expect(page.getByText('tu navegador lo pide a tiles.openfreemap.org')).toBeVisible();
+	await page.getByRole('link', { name: 'Normas' }).click();
+	await expect(page.locator('ol.points li')).toHaveCount(7);
+	await expect(page.getByText('3 jams propias activas a la vez')).toBeVisible();
+	expect(await (await page.request.get('/health')).text()).toBe('ok');
 });
 
 test('changing the email', async ({ page }) => {

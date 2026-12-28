@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '#lib/forms.ts';
+	import { resolve } from '$app/paths';
 	import Field from '#lib/components/Field.svelte';
 	import { getI18n } from '#lib/i18n/index.ts';
 	import { REASONS, REPORT_LENGTH } from '#lib/reports.ts';
@@ -102,7 +103,8 @@
 			problem={problems?.email ? m.problems.email : ''}
 		/>
 	{/if}
-	<p class="soft">{m.what}</p>
+	<p class="soft">{m.what} {m.trueNote}</p>
+	<p><a href={resolve('/rules')}>{i18n.m.rules.title}</a></p>
 	<div class="buttons">
 		<button class="primary">{venue ? m.venueSend : m.send}</button>
 		<a class="button" href={data.back}>{i18n.m.form.discard}</a>

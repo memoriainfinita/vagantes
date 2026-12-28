@@ -87,12 +87,17 @@ test('talking, blocking, reporting, deciding and appealing', async ({ browser })
 	await first.getByRole('radio', { name: /^Suspender la cuenta/ }).check();
 	await first.getByRole('textbox', { name: 'Explicación' }).fill('Insultar no se permite.');
 	await press(first, 'Decidir');
+	await expect(first.getByRole('alert')).toContainText('la norma si hay una medida');
+	await expect(first.getByLabel('Norma que no se ha cumplido')).toBeFocused();
+	await first.getByLabel('Norma que no se ha cumplido').selectOption('1. Respeto');
+	await press(first, 'Decidir');
 	await expect(first).toHaveURL(/\/admin\/reports$/);
 
 	await bo.goto('/chats');
 	await expect(bo).toHaveURL(/\/reports$/);
 	await expect(bo.getByText('Tu cuenta está suspendida')).toBeVisible();
 	await expect(bo.getByText('Insultar no se permite.')).toBeVisible();
+	await expect(bo.getByText('1. Respeto')).toBeVisible();
 	expect(await bo.content()).not.toContain('Me insulta');
 	await bo.getByText('Recurrir', { exact: true }).click();
 	await bo.getByLabel('Por qué no estás de acuerdo').fill('Era broma');
@@ -108,6 +113,7 @@ test('talking, blocking, reporting, deciding and appealing', async ({ browser })
 	await second.getByRole('link', { name: title('Bo') }).click();
 	await expect(second.getByText('Era broma')).toBeVisible();
 	await second.getByRole('radio', { name: /^Advertencia/ }).check();
+	await second.getByLabel('Norma que no se ha cumplido').selectOption('1. Respeto');
 	await second.getByRole('textbox', { name: 'Explicación' }).fill('Basta con un aviso.');
 	await press(second, 'Decidir');
 	await expect(second).toHaveURL(/\/admin\/reports$/);
@@ -156,6 +162,10 @@ test('a venue asks not to be listed, without an account or JavaScript', async ({
 	await expect(venue.getByText('Pendiente de revisar')).toBeVisible();
 	await expect(venue).toHaveURL(/\/reports\/[\w-]{20,}/);
 
+	await expect.poll(() => mails(mail).length).toBe(1);
+	expect(mails(mail)[0]).toContain('Hemos recibido tu petición');
+	expect(mails(mail)[0]).toContain(new URL(venue.url()).pathname);
+
 	const admin = await person(browser, 'admin2');
 	await admin.goto('/admin/reports');
 	await admin.getByRole('link', { name: title('Jam del bar') }).click();
@@ -164,8 +174,8 @@ test('a venue asks not to be listed, without an account or JavaScript', async ({
 	await press(admin, 'Decidir');
 	await expect(admin).toHaveURL(/\/admin\/reports$/);
 	expect((await venue.goto(jam))?.status()).toBe(404);
-	await expect.poll(() => mails(mail).length).toBe(1);
-	await venue.goto(/https?:\S+/.exec(mails(mail)[0])![0]);
+	await expect.poll(() => mails(mail).length).toBe(2);
+	await venue.goto(/https?:\S+/.exec(mails(mail)[1])![0]);
 	await expect(venue.getByText('Retirado.')).toBeVisible();
 	await publish();
 	await expect(owner.getByText('Este local ha pedido no aparecer')).toBeVisible();
@@ -218,7 +228,9 @@ test('accessible and without overflow', async ({ browser, baseURL }) => {
 		'/reports',
 		'/admin/reports',
 		report,
-		olga
+		olga,
+		'/privacy',
+		'/rules'
 	];
 	for (const theme of ['light', 'dark'])
 		for (const width of [360, 1280]) {

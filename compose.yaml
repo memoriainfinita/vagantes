@@ -18,6 +18,9 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
     command: caddy reverse-proxy --from ${ORIGIN} --to app:3000
     ports:
       - '80:80'

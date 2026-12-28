@@ -4,6 +4,41 @@ import { enhance as send } from '$app/forms';
 const FOCUSABLE =
 	'a[href], button:not(:disabled), summary, select, textarea, input:not([type=hidden])';
 
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+const ticked = (field: Control) =>
+	field instanceof HTMLInputElement && ['checkbox', 'radio'].includes(field.type)
+		? field.checked
+		: null;
+
+/**
+ * What was filled in while the page was still loading, which Svelte would put back as the server
+ * sent it. Call it before the page starts, and what it returns once it has. The filters look
+ * after themselves.
+ */
+export function keepFilled() {
+	const fields = [
+		...document.querySelectorAll<Control>(
+			'main :is(input:not([type=hidden]), select, textarea):not(#filters *)'
+		)
+	].map((field) => ({ field, value: field.value, on: ticked(field) }));
+	return () => {
+		for (const { field, value, on } of fields) {
+			if (!field.isConnected) continue;
+			if (on === null) {
+				if (field.value === value) continue;
+				field.value = value;
+			} else {
+				// Ticking an option already unticks the others.
+				if (field.type === 'radio' && !on) continue;
+				if (ticked(field) === on) continue;
+				(field as HTMLInputElement).checked = on;
+			}
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+			field.dispatchEvent(new Event('change', { bubbles: true }));
+		}
+	};
+}
+
 /** Moves to the first field with a problem, whose text is read with it. */
 async function focusProblem(form: HTMLFormElement) {
 	// In a group of options, its first one.

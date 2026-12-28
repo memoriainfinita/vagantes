@@ -26,6 +26,8 @@
 		<p>{m.alreadyIn}</p>
 		<a class="button" href={resolve('/')}>{i18n.m.errors.home}</a>
 	</div>
+{:else if data.valid && !data.open}
+	<p class="stack">{m.problems.closed}</p>
 {:else if data.valid}
 	<form method="POST" class="stack" novalidate {@attach enhance()}>
 		<p>{data.inviter ? m.invitedBy(data.inviter) : m.invited}</p>
@@ -60,6 +62,11 @@
 			<p id="adult-note" class="soft">{m.adultNote}</p>
 			<p id="adult-problem" class="problem">{problem('age') ?? ''}</p>
 		</div>
+		<p>
+			{m.before}
+			<a href={resolve('/rules')} target="_blank">{i18n.m.rules.title}</a>,
+			<a href={resolve('/privacy')} target="_blank">{i18n.m.privacy.title}</a>
+		</p>
 		<button class="primary">{m.create}</button>
 		<p class="problem" role="alert">{other}</p>
 	</form>

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { address, enter, inDays, person, press, said, title } from './helpers.ts';
+import { address, enter, inDays, person, press, said, title, withoutScripts } from './helpers.ts';
 
 const LISBON = '/c/lisboa-2267057';
 const PORTO = '/c/porto-2735943';
@@ -202,6 +202,42 @@ test('saving, and the limits of new accounts', async ({ browser }) => {
 	await expect(page.getByText('Has llegado al límite')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Publicar' })).toHaveCount(0);
 	await page.context().close();
+});
+
+test('what is filled in while the page loads stays', async ({ browser }) => {
+	const page = await person(browser, 'early');
+	const release = await withoutScripts(page);
+	await page.goto(`${PORTO}/new`, { waitUntil: 'commit' });
+	await fill(page, title('Deprisa'), inDays(20));
+	await page.getByRole('checkbox', { name: 'Batería' }).first().check();
+	await page.getByLabel('Nivel').selectOption('Alto');
+	await page.getByRole('radio', { name: 'Solo quienes yo elija' }).check();
+	release();
+	// Only there once the page responds.
+	await expect(page.locator('input[type=hidden][name=genres]')).toBeAttached();
+	await expect(page.getByLabel('Título')).toHaveValue(title('Deprisa'));
+	await expect(page.getByRole('checkbox', { name: 'Funk' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Batería' }).first()).toBeChecked();
+	await expect(page.getByLabel('Nivel').locator('option:checked')).toHaveText('Alto');
+	await expect(page.getByRole('radio', { name: 'Solo quienes yo elija' })).toBeChecked();
+	await press(page, 'Publicar');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(title('Deprisa'));
+	await expect(page.locator('dl')).toContainText('Funk');
+	await expect(page.locator('dl')).toContainText('Batería');
+	await page.context().close();
+});
+
+test('a report written while the page loads stays', async ({ page }) => {
+	const release = await withoutScripts(page);
+	await page.goto('/report?jam=1', { waitUntil: 'commit' });
+	const reason = page.getByRole('radio').last();
+	const text = page.getByRole('textbox').first();
+	await reason.check();
+	await text.fill('Algo que contar');
+	release();
+	await page.waitForLoadState('networkidle');
+	await expect(reason).toBeChecked();
+	await expect(text).toHaveValue('Algo que contar');
 });
 
 test.describe('without JavaScript', () => {

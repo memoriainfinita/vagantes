@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { oneOf } from '#lib/keys.ts';
-import { ACTIONS, REPORT_LENGTH } from '#lib/reports.ts';
+import { ACTIONS, needsRule, REPORT_LENGTH, RULES } from '#lib/reports.ts';
 import { asAdmin, publicOrigin } from '#lib/server/access.ts';
 import { db } from '#lib/server/db.ts';
 import { readData } from '#lib/server/editing.ts';
@@ -36,12 +36,19 @@ export const actions: Actions = {
 	default: async (event) => {
 		const admin = asAdmin(event);
 		const form = await event.request.formData();
-		const typed = { action: textOf(form, 'action'), explanation: textOf(form, 'explanation') };
+		const typed = {
+			action: textOf(form, 'action'),
+			rule: textOf(form, 'rule'),
+			explanation: textOf(form, 'explanation')
+		};
 		const action = oneOf(ACTIONS, typed.action);
 		const explanation = clean(typed.explanation, REPORT_LENGTH, true);
-		if (!action || !explanation) return fail(400, { typed, late: false });
+		const rule = oneOf(RULES, typed.rule) ?? null;
+		if (!action || !explanation || (needsRule(action) && !rule))
+			return fail(400, { typed, late: false });
 		const { id } = event.params;
-		if (!decide(db(), id, admin.id, action, explanation)) return fail(409, { typed, late: true });
+		if (!decide(db(), id, admin.id, action, explanation, rule))
+			return fail(409, { typed, late: true });
 		const origin = publicOrigin(event.url);
 		for (const person of told(db(), id))
 			postLetter(db(), person, 'decided', {

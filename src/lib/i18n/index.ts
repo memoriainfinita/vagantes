@@ -1,5 +1,6 @@
 import { createContext } from 'svelte';
 import { SPOKEN, type Lang, type Recurrence } from '#lib/keys.ts';
+import { RULES, type Rule } from '#lib/reports.ts';
 import { en } from './en.ts';
 import { es, type Messages } from './es.ts';
 
@@ -25,6 +26,8 @@ export interface I18n {
 	/** The time of something, with its day when it is not today. */
 	moment(at: number, now: number, timeZone: string): string;
 	recurrence(rule: Recurrence, day: string): string;
+	/** A rule of the instance with its number. */
+	rule(key: Rule): string;
 }
 
 export const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
@@ -82,7 +85,8 @@ export function createI18n(lang: () => Lang): I18n {
 			MESSAGES[lang()].recurrences[rule](
 				date(day, { weekday: 'long' }),
 				Math.ceil(Number(day.slice(8)) / 7)
-			)
+			),
+		rule: (key) => `${RULES.indexOf(key) + 1}. ${MESSAGES[lang()].rules.list[key].name}`
 	};
 }
 

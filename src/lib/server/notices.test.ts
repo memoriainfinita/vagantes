@@ -173,7 +173,7 @@ describe('changes', () => {
 		const { id } = reports.fileReport(db, { ...report, text: 'X', jamId: two }, NOW) as {
 			id: number;
 		};
-		reports.decide(db, id, bo.id, 'remove', 'Y', NOW);
+		reports.decide(db, id, bo.id, 'remove', 'Y', 'honest', NOW);
 		expect(await mailed()).toEqual(['bo: Esta jam se ha retirado tras una denuncia.']);
 		eraseAccount(db, ana, NOW);
 		expect(await mailed()).toContain('bo: Esta jam está cancelada.');

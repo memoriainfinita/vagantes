@@ -424,5 +424,57 @@ WHEN old.capacity IS NOT NULL AND (new.capacity IS NULL OR new.capacity > old.ca
 	WHERE o.jam_id = new.id AND old.capacity <= (
 		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
 END;
+`,
+	`
+-- Another reason, 'illegal'. The table is made again, and those that hang from it with it.
+CREATE TABLE report_was AS SELECT * FROM report;
+CREATE TABLE report_message_was AS SELECT * FROM report_message;
+CREATE TABLE decision_was AS SELECT * FROM decision;
+DROP TABLE report_message;
+DROP TABLE decision;
+DROP TABLE report;
+CREATE TABLE report (
+	id INTEGER PRIMARY KEY,
+	-- To follow it without an account.
+	code TEXT NOT NULL UNIQUE,
+	reporter_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	email TEXT,
+	lang TEXT NOT NULL,
+	reason TEXT NOT NULL CHECK (reason IN ('harassment', 'danger', 'impersonation', 'spam', 'illegal', 'other', 'venue')),
+	text TEXT NOT NULL,
+	person_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	jam_id INTEGER REFERENCES jam(id) ON DELETE SET NULL,
+	created_at INTEGER NOT NULL,
+	appeal_by TEXT CHECK (appeal_by IN ('reporter', 'reported')),
+	appeal_text TEXT,
+	appeal_at INTEGER
+) STRICT;
+CREATE INDEX report_by_person ON report(person_id);
+CREATE INDEX report_by_reporter ON report(reporter_id);
+CREATE INDEX report_by_jam ON report(jam_id);
+CREATE TABLE report_message (
+	report_id INTEGER NOT NULL REFERENCES report(id) ON DELETE CASCADE,
+	message_id INTEGER NOT NULL,
+	text TEXT NOT NULL,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (report_id, message_id)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE decision (
+	id INTEGER PRIMARY KEY,
+	report_id INTEGER NOT NULL REFERENCES report(id) ON DELETE CASCADE,
+	admin_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	action TEXT NOT NULL CHECK (action IN ('none', 'warn', 'remove', 'suspend', 'withdraw')),
+	explanation TEXT NOT NULL,
+	created_at INTEGER NOT NULL,
+	-- The rule that was broken. Those decided before did not say it.
+	rule TEXT
+) STRICT;
+CREATE INDEX decision_by_report ON decision(report_id);
+INSERT INTO report SELECT * FROM report_was;
+INSERT INTO report_message SELECT * FROM report_message_was;
+INSERT INTO decision SELECT *, NULL FROM decision_was;
+DROP TABLE report_was;
+DROP TABLE report_message_was;
+DROP TABLE decision_was;
 `
 ];

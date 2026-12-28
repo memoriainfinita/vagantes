@@ -36,6 +36,17 @@ export const withoutMap = (page: Page) =>
 		route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
 	);
 
+/** Holds the scripts back, as a slow network does, until what it returns is called. */
+export async function withoutScripts(page: Page) {
+	let release!: () => void;
+	const held = new Promise<void>((done) => (release = done));
+	await page.route('**/_app/**/*.js', async (route) => {
+		await held;
+		await route.continue();
+	});
+	return release;
+}
+
 export const inDays = (n: number) =>
 	new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 export const title = (text: string) => `${text} ${test.info().project.name}`;

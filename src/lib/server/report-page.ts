@@ -18,7 +18,12 @@ export const shownTo = (report: Report, by: 'reporter' | 'reported') => ({
 	text: by === 'reporter' ? report.text : null,
 	appeal:
 		report.appeal?.by === by ? report.appeal : report.appeal && { ...report.appeal, text: '' },
-	decisions: report.decisions.map(({ action, explanation, at }) => ({ action, explanation, at }))
+	decisions: report.decisions.map(({ action, rule, explanation, at }) => ({
+		action,
+		rule,
+		explanation,
+		at
+	}))
 });
 
 /**

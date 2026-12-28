@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { app, listenForInstall } from '#lib/browser.svelte.ts';
+	import { keepFilled } from '#lib/forms.ts';
 	import { createI18n, setI18n } from '#lib/i18n/index.ts';
 	import { LANGS, THEMES } from '#lib/keys.ts';
 	import type { LayoutProps } from './$types';
@@ -36,7 +37,9 @@
 				})
 			: []
 	);
+	const fill = browser && !app.started ? keepFilled() : undefined;
 	onMount(() => {
+		fill?.();
 		for (const { name, value } of early)
 			preferences!.querySelector<HTMLSelectElement>(`select[name=${name}]`)!.value = value;
 		if (early.length) preferences!.requestSubmit();
@@ -148,6 +151,8 @@
 			<noscript><button>{m.settings.save}</button></noscript>
 		</form>
 		<p>
+			<a href={resolve('/privacy')}>{m.footer.privacy}</a>
+			<a href={resolve('/rules')}>{m.rules.title}</a>
 			<a href="https://www.geonames.org" rel="noreferrer">{m.footer.cities}</a>
 			{#if data.sourceUrl}<a href={data.sourceUrl} rel="noreferrer">{m.footer.source}</a>{/if}
 		</p>

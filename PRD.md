@@ -1,6 +1,6 @@
 # Vagantes: PRD
 
-Nombre: Vagantes, «los que van de camino», por los *clerici vagantes* medievales. Libre entre los repos de `memoriainfinita`; dominios y marcas sin comprobar. Anteriores: Jam Mundi, JamFinder.
+Nombre: Vagantes, «los que van de camino», por los *clerici vagantes* medievales. Libre entre los repos de `memoriainfinita`. El 2026-12-28 `vagantes.org` y `vagantes.app` no estaban registrados; marcas sin comprobar en los registros oficiales. Anteriores: Jam Mundi, JamFinder.
 Estado: draft. Se empieza de cero; no se reutiliza el código de JamFinder.
 
 ## Qué es
@@ -90,6 +90,7 @@ Dos orígenes:
 - Registro solo por invitación hasta que haya quien atienda las denuncias; la cartelera es visible desde el principio
 - Cada usuario puede exportar sus datos y borrar su cuenta. Al borrarla, sus jams se cancelan con aviso y sus correcciones en locales quedan sin nombre
 - Acceso con enlace por correo, sin contraseñas
+- Cada instancia dice quién la administra, cómo escribirle, qué guarda y hasta cuándo, y sus normas. Sin responsable no se pueden crear cuentas
 - [PENDIENTE: confirmar las obligaciones legales de la instancia pública antes de abrir el registro: RGPD, que no parece exceptuar un servicio gratuito, y ley europea de servicios digitales]
 
 ## Requisitos

@@ -40,7 +40,7 @@ export function exportData(db: Db, user: User) {
 			"SELECT id, reason, text, created_at, CASE appeal_by WHEN 'reporter' THEN appeal_text END AS appeal FROM report WHERE reporter_id = ?"
 		),
 		decisionsAboutYou: all(
-			`SELECT report_id, reason, action, explanation, decision.created_at,
+			`SELECT report_id, reason, action, rule, explanation, decision.created_at,
 				CASE appeal_by WHEN 'reported' THEN appeal_text END AS appeal
 			FROM decision JOIN report ON report.id = report_id WHERE person_id = ? AND action <> 'none'`
 		),
