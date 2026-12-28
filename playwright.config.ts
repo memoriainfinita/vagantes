@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4179;
+// Without a display, Firefox has no WebGL on Linux, which the map needs. There, the tests that draw
+// it (@map) run apart, in a window on a virtual display. The others are steadier without one.
+const inWindow = !!process.env.FIREFOX_WINDOW;
+const apart = !!process.env.CI && !inWindow;
 
 // Runs against the built app, with its own database and invented jams.
 export default defineConfig({
@@ -27,11 +31,12 @@ export default defineConfig({
 		},
 		{
 			name: 'firefox',
+			grep: inWindow ? /@map/ : undefined,
+			grepInvert: apart ? /@map/ : undefined,
 			use: {
 				...devices['Desktop Firefox'],
 				extraHTTPHeaders: { 'x-address': '198.51.100.1' },
-				// Without a display it has no WebGL on Linux, which the map needs. CI gives it a virtual one.
-				headless: !process.env.CI,
+				headless: !inWindow,
 				launchOptions: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } }
 			}
 		}

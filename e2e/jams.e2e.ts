@@ -13,7 +13,7 @@ async function fill(page: Page, name: string, day = inDays(6)) {
 	await page.getByLabel('Punto en el mapa').fill('41.15000, -8.61000');
 }
 
-test('publishing, asking for a seat and approving it', async ({ browser }) => {
+test('publishing, asking for a seat and approving it', { tag: '@map' }, async ({ browser }) => {
 	test.slow();
 	const host = await person(browser, 'host');
 	await host.goto(PORTO);

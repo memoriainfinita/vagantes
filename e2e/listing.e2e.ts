@@ -96,7 +96,7 @@ test('the exact address never reaches the browser when seats need approval', asy
 	await expect(page.getByText('La dirección se ve al tener la plaza aprobada')).toBeVisible();
 });
 
-test('map', async ({ page }) => {
+test('map', { tag: '@map' }, async ({ page }) => {
 	const problems: string[] = [];
 	page.on('console', (message) => {
 		if (message.type() === 'error') problems.push(message.text());
@@ -170,35 +170,35 @@ test.describe('without JavaScript', () => {
 
 for (const theme of ['light', 'dark'])
 	for (const width of [390, 1280])
-		test(`accessible and without overflow, ${theme} at ${width}`, async ({
-			page,
-			context,
-			baseURL
-		}) => {
-			// Six pages, each analysed in full.
-			test.slow();
-			await context.addCookies([{ name: 'theme', value: theme, url: baseURL! }]);
-			await page.setViewportSize({ width, height: 850 });
-			await page.goto(LISBON);
-			const jam = await page
-				.getByRole('link', { name: 'Bossa y lo que salga' })
-				.getAttribute('href');
-			for (const path of [
-				'/cities?q=lisboa',
-				LISBON,
-				`${LISBON}?view=lines`,
-				`${LISBON}?order=near`,
-				`${LISBON}/map`,
-				jam!
-			]) {
-				await page.goto(path);
-				if (path.endsWith('map')) await expect(page.locator('.pin')).toHaveCount(7);
-				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-				const { violations } = await new AxeBuilder({ page }).analyze();
-				expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0].html}`)).toEqual([]);
-				const extra = await page.evaluate(
-					() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-				);
-				expect(extra, path).toBe(0);
+		test(
+			`accessible and without overflow, ${theme} at ${width}`,
+			{ tag: '@map' },
+			async ({ page, context, baseURL }) => {
+				// Six pages, each analysed in full.
+				test.slow();
+				await context.addCookies([{ name: 'theme', value: theme, url: baseURL! }]);
+				await page.setViewportSize({ width, height: 850 });
+				await page.goto(LISBON);
+				const jam = await page
+					.getByRole('link', { name: 'Bossa y lo que salga' })
+					.getAttribute('href');
+				for (const path of [
+					'/cities?q=lisboa',
+					LISBON,
+					`${LISBON}?view=lines`,
+					`${LISBON}?order=near`,
+					`${LISBON}/map`,
+					jam!
+				]) {
+					await page.goto(path);
+					if (path.endsWith('map')) await expect(page.locator('.pin')).toHaveCount(7);
+					await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+					const { violations } = await new AxeBuilder({ page }).analyze();
+					expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+					const extra = await page.evaluate(
+						() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+					);
+					expect(extra, path).toBe(0);
+				}
 			}
-		});
+		);
