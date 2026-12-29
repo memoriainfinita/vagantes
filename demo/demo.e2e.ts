@@ -186,6 +186,17 @@ test('what the demo adds can be read by everyone', async ({ page }) => {
 		expect(violations).toEqual([]);
 	}
 	await page.setViewportSize({ width: 320, height: 640 });
+	const more = page.getByRole('button', { name: 'Opciones' });
+	await expect(page.getByLabel('Ver como')).toBeHidden();
+	await expect(page.locator('.demo summary')).toBeVisible();
+	expect((await page.locator('.demo').boundingBox())!.height).toBeLessThan(60);
+	await more.click();
+	await expect(more).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.getByLabel('Ver como')).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+	await more.click();
+	await expect(page.getByLabel('Ver como')).toBeHidden();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 	await page.screenshot({ path: 'test-results/demo-phone.png' });
 });

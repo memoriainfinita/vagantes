@@ -4,7 +4,7 @@ Open https://memoriainfinita.github.io/vagantes/. It is the whole app running in
 
 ![The demo, with a bar on top to choose who you are, read the emails and start again](img/demo-bar.png)
 
-The bar on top is only in the demo:
+The bar on top is only in the demo. On a phone, **Options** opens the rest of it:
 
 - **See it as** changes who you are: a visitor, any of the invented people, or a new account. Choose and press **Change**
 - **Emails** shows what the app would have sent to you, with the code to sign in

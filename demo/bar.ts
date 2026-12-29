@@ -9,6 +9,8 @@ const texts = {
 	es: {
 		label: 'Demo',
 		note: 'Es una demo: las personas y las jams son inventadas, y lo que hagas se queda en este navegador.',
+		short: 'Demo: personas y jams inventadas.',
+		more: 'Opciones',
 		see: 'Ver como',
 		nobody: 'Visitante, sin cuenta',
 		admin: 'administra',
@@ -21,6 +23,8 @@ const texts = {
 	en: {
 		label: 'Demo',
 		note: 'This is a demo: people and jams are invented, and what you do stays in this browser.',
+		short: 'Demo: invented people and jams.',
+		more: 'Options',
 		see: 'See it as',
 		nobody: 'Visitor, without an account',
 		admin: 'runs the instance',
@@ -54,7 +58,9 @@ export function bar({ locals, url }: RequestEvent): string {
 	return `<aside class="demo" aria-label="${m.label}">
 <link rel="stylesheet" href="${asset('demo.css' as 'icon.svg')}">
 <script src="${asset('demo.js' as 'icon.svg')}" data-bar="${root}demo/bar"></script>
-<p>${m.note}</p>
+<p class="note">${m.note}</p>
+<p class="short">${m.short}</p>
+<button type="button" class="more" aria-expanded="false">${m.more}</button>
 <form method="POST" action="${root}demo/be" autocomplete="off">
 <label for="demo-who">${m.see}</label>
 <select id="demo-who" name="who">

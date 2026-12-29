@@ -16,6 +16,10 @@ addEventListener('click', async (event) => {
 
 const { bar } = document.currentScript.dataset;
 const demo = document.currentScript.parentElement;
+demo.addEventListener('click', ({ target }) => {
+	const more = target.closest('.more');
+	if (more) more.setAttribute('aria-expanded', demo.classList.toggle('open'));
+});
 let turn = Promise.resolve();
 /** Emails that arrive, and who it is seen as after signing in or out. */
 const refresh = async () => {

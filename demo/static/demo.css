@@ -11,6 +11,10 @@
 .demo > p {
 	flex: 1 1 18rem;
 }
+.demo .short,
+.demo .more {
+	display: none;
+}
 .demo form {
 	display: flex;
 	max-width: 100%;
@@ -57,4 +61,26 @@
 }
 .demo :focus-visible {
 	outline-color: currentColor;
+}
+/* On a phone it is one line, and the rest is asked for. */
+@media (max-width: 760px) {
+	.demo {
+		padding-block: 0.25rem;
+		column-gap: 0.75rem;
+		font-size: 0.85rem;
+		line-height: 1.3;
+	}
+	.demo > p {
+		flex: 1 1 0;
+	}
+	.demo .more {
+		display: inline-flex;
+		padding-inline: 0.6rem;
+	}
+	.demo:not(.open) .short {
+		display: block;
+	}
+	.demo:not(.open) :is(.note, form) {
+		display: none;
+	}
 }

@@ -4,7 +4,7 @@ Abre https://memoriainfinita.github.io/vagantes/. Es la app entera funcionando e
 
 ![La demo, con una barra arriba para elegir quién eres, leer los correos y empezar de nuevo](../img/es/demo-bar.png)
 
-La barra de arriba solo está en la demo:
+La barra de arriba solo está en la demo. En el móvil, **Opciones** abre el resto:
 
 - **Ver como** cambia quién eres: visitante, cualquiera de las personas inventadas o una cuenta nueva. Elige y pulsa **Cambiar**
 - **Correos** enseña los que la app te habría enviado, con el código para entrar
