@@ -43,7 +43,7 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 - El punto del mapa tiene que estar a 50 km o menos de la ciudad; la fecha, dentro de un año como mucho
 - Una jam improvisada empieza al publicarla, exige hora de fin y no se repite
-- Cambiar la hora de una jam periódica respeta las fechas cambiadas por separado. Cambiar el día o la repetición cancela las que tenían gente y quita las demás
+- Cambiar la hora de una jam periódica respeta las fechas cambiadas por separado. Cambiar el día o la repetición cancela las que tenían gente y quita las demás; si se vuelve atrás, las canceladas así se recuperan
 - Una sola fecha cancelada se puede recuperar; la jam periódica cancelada entera, no
 - Crear, unirse y corregir funcionan sin JavaScript
 
@@ -63,7 +63,7 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 
 - Código de 6 cifras y enlace: 15 minutos y un solo uso. El código solo vale en el navegador que lo pidió y se gasta a los cinco fallos
 - La respuesta es la misma exista o no la cuenta: siempre se envía un correo, y a quien no la tiene le dice que no la tiene
-- Límites por hora: 5 correos por dirección de correo; 30 correos y 60 códigos por red. Se cuentan en memoria; las IP no se guardan
+- Límites por hora: a una misma dirección de correo, 5 correos pedidos desde una red y 15 en total; 30 correos y 60 códigos por red. Lo que se pide desde una red no agota lo que puede recibir otra persona, o se le podría impedir entrar. Se cuentan en memoria; las IP no se guardan
 - La base de datos guarda solo el resumen criptográfico de códigos, enlaces y sesiones
 - La sesión termina a los 90 días sin usarla y se puede cerrar desde otro dispositivo. De cada una se guarda el navegador, el sistema y el último uso
 - El correo se cambia con un código enviado al nuevo; al anterior se le avisa
@@ -130,12 +130,14 @@ Aprobado el 2026-12-26. Requisitos en `PRD.md`.
 - A la persona denunciada nunca se le dice quién denunció ni qué contó, y no se la avisa si no hay medidas
 - Sin cuenta se siguen con un enlace. Cinco por hora y red
 - Se borran seis meses después de la última decisión
-- Un local retirado no se puede volver a publicar a menos de 30 metros ni en la misma dirección
+- Un local retirado no se puede volver a publicar a menos de 30 metros ni en la misma dirección, tampoco deshaciendo un cambio
 
 ### Datos
 
 - Copia diaria de la base de datos, cifrada con `age` para una clave que no está en el servidor. Se guardan dos semanas
-- Al restaurar se vuelven a borrar las cuentas borradas después de la copia, y no se reenvían avisos antiguos
+- Al restaurar se vuelven a borrar las cuentas borradas después de la copia, y no se reenvían avisos antiguos. Se cierran todas las sesiones: en la copia puede haber alguna cerrada después
+- Lo borrado se sobrescribe en el archivo de la base de datos, y el diario de escritura se vacía al borrar una cuenta y cada hora
+- Los números de cuentas, jams y denuncias no se reutilizan: lo que dejan atrás, como una suspensión o un enlace, pasaría a otra persona
 - Géneros, instrumentos e idiomas se guardan como claves y se traducen al mostrarlos
 
 ### Responsable

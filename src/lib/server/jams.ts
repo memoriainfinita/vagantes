@@ -506,7 +506,7 @@ function writeDates(db: Db, jamId: number, now: number) {
 
 /**
  * Applies a new schedule to the dates to come. The past stays, and so do dates changed by
- * themselves. Dates that no longer fit are cancelled if someone else was going.
+ * themselves. Dates that no longer fit are cancelled if someone else was going, until they fit again.
  */
 export function rewriteDates(db: Db, jamId: number, previousFirst: string, now: number) {
 	const series = seriesOf(db, jamId);
@@ -514,6 +514,7 @@ export function rewriteDates(db: Db, jamId: number, previousFirst: string, now: 
 	const move = db.prepare(
 		`UPDATE occurrence SET series_date = ?, starts = ?, ends = ?, starts_at = ?, ends_at = ? WHERE id = ?`
 	);
+	const back = db.prepare('UPDATE occurrence SET cancelled = 0, unfit = 0 WHERE id = ?');
 	const time = series.first_start.slice(10);
 	const rows = db
 		.prepare<
@@ -522,12 +523,13 @@ export function rewriteDates(db: Db, jamId: number, previousFirst: string, now: 
 				id: number;
 				date: string;
 				moved: number;
+				unfit: number;
 				starts_at: number;
 				ends_at: number;
 				others: number;
 			}
 		>(
-			`SELECT id, series_date AS date, moved, starts_at, ends_at, EXISTS (
+			`SELECT id, series_date AS date, moved, unfit, starts_at, ends_at, EXISTS (
 				SELECT 1 FROM seat JOIN jam ON jam.id = jam_id
 				WHERE occurrence_id = occurrence.id AND status <> 'declined' AND user_id <> organizer_id
 			) AS others FROM occurrence WHERE jam_id = ?`
@@ -543,11 +545,16 @@ export function rewriteDates(db: Db, jamId: number, previousFirst: string, now: 
 				? single
 				: row.date;
 		if (wanted.has(target)) {
+			// Whoever changes the day and then goes back gets back those who were going.
+			if (row.unfit) back.run(row.id);
 			if (row.moved) continue;
 			const t = timesOf(target + time, series.end_time, series.tz);
 			move.run(target, t.starts, t.ends, t.startsAt, t.endsAt, row.id);
 		} else if (row.others)
-			db.prepare('UPDATE occurrence SET cancelled = 1 WHERE id = ?').run(row.id);
+			// Those cancelled before by hand stay so.
+			db.prepare(
+				'UPDATE occurrence SET cancelled = 1, unfit = 1 WHERE id = ? AND cancelled = 0'
+			).run(row.id);
 		else db.prepare('DELETE FROM occurrence WHERE id = ?').run(row.id);
 	}
 	writeDates(db, jamId, now);

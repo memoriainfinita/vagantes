@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { localPath } from './form.ts';
 import { deviceName } from './device.ts';
-import { limiter, network } from './limits.ts';
+import { limiter, mayMail, network } from './limits.ts';
 
 test('a limit per key that starts again when its time passes', () => {
 	const allow = limiter(2, 1000);
@@ -24,6 +24,16 @@ test('what was counted is forgotten even if nobody comes back', () => {
 	expect(forget).toHaveBeenCalledWith('a');
 	vi.restoreAllMocks();
 	vi.useRealTimers();
+});
+
+test('one network does not use up what an address may receive', () => {
+	const from = (net: string, times: number) =>
+		Array.from({ length: times }, () => mayMail('ana@example.org', net)).filter(Boolean).length;
+	expect(from('203.0.113.7', 50)).toBe(5);
+	expect(from('198.51.100.1', 6)).toBe(5);
+	// But there is a limit for all of them together.
+	expect(from('198.51.100.2', 6)).toBe(5);
+	expect(from('198.51.100.3', 1)).toBe(0);
 });
 
 test('networks', () => {

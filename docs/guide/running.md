@@ -57,7 +57,7 @@ docker compose run --rm -v ./private-key.txt:/key.txt:ro app \
 docker compose start app
 ```
 
-The database that was there is kept beside it. The copies are gzip files encrypted with [age](https://age-encryption.org), so `age -d` and `gunzip` open them without the app.
+Everyone is signed out, and notices have to be turned on again on each device. The database that was there is kept beside it: delete it when you no longer need it. The copies are gzip files encrypted with [age](https://age-encryption.org), so `age -d` and `gunzip` open them without the app.
 
 ## Updating
 

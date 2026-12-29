@@ -148,6 +148,7 @@ export const en: Messages = {
 			confirmed: 'Confirmed. Thank you.',
 			doubted: 'Noted. With three, from accounts over a month old, it leaves the listings.',
 			undone: 'Undone.',
+			withdrawn: 'Not possible: that venue asked not to be on Vagantes.',
 			merged: 'Joined.',
 			shared: 'Done: they can see it now.',
 			unshared: 'Done: they can no longer see it.'

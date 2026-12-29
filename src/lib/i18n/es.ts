@@ -154,6 +154,7 @@ export const es = {
 			confirmed: 'Confirmada. Gracias.',
 			doubted: 'Aviso apuntado. Con tres, de cuentas de más de un mes, sale de la cartelera.',
 			undone: 'Deshecho.',
+			withdrawn: 'No se puede: ese local ha pedido no aparecer en Vagantes.',
 			merged: 'Unidas.',
 			shared: 'Hecho: ya puede verla.',
 			unshared: 'Hecho: ya no puede verla.'

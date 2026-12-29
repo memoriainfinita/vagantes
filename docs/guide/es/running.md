@@ -57,7 +57,7 @@ docker compose run --rm -v ./private-key.txt:/key.txt:ro app \
 docker compose start app
 ```
 
-La base de datos que había se conserva al lado. Las copias son archivos gzip cifrados con [age](https://age-encryption.org), así que `age -d` y `gunzip` las abren sin la app.
+Todas las sesiones se cierran, y hay que volver a activar los avisos en cada dispositivo. La base de datos que había se conserva al lado: bórrala cuando no la necesites. Las copias son archivos gzip cifrados con [age](https://age-encryption.org), así que `age -d` y `gunzip` las abren sin la app.
 
 ## Actualizar
 

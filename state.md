@@ -1,6 +1,6 @@
 ---
 created: 2026-12-26
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # Vagantes — state
@@ -25,6 +25,8 @@ Requisitos y decisiones: `PRD.md`.
 - Demo sin servidor, en `demo/`, desde el 2026-12-28: la misma app en un service worker, con SQLite en el navegador, probada en Chrome y Firefox. Órdenes en `README.md`. Permite verla como cualquier persona inventada y enseña los correos. Sin avisos a dispositivos ni copias. Publicada en GitHub Pages. Sin probar en Safari ni en móvil real
 - La primera apertura de la demo es la más pesada: prepara la base de datos en el navegador. Las ciudades, que eran lo que más tardaba, entran en bloque desde el 2026-12-28. No medirla ni probarla con la grabación de Playwright (`--trace`): en Chrome hace que la primera apertura pase de 15 s la mitad de las veces, y sin ella 0 de 32
 - Las direcciones internas pasan por `resolve()`: la app puede colgar de una carpeta. Su service worker (`/offline` y avisos) sigue suponiendo la raíz
+- Auditoría del 2026-12-28, corregida con pruebas que fallan sin los arreglos: los números de cuentas, jams y denuncias ya no se reutilizan (una suspensión se levantaba al decidir otra denuncia con el mismo número), desde una sola red ya no se pueden agotar los correos de otra persona (desde tres o más, sí), lo borrado se sobrescribe en el disco, restaurar una copia cierra todas las sesiones, «Deshacer» no vuelve a un local retirado y las fechas canceladas al cambiar el día se recuperan si se vuelve atrás
+- Las migraciones se aplican con las claves ajenas apagadas y se comprueban al final. Si la base de datos es de una versión anterior, después se compacta para quitar lo borrado. Una prueba de migración tiene que partir de `at(n)` con n menor que el número de migraciones, o no migra nada
 - Mapa de reserva, VersaTiles: probado en claro y oscuro. Se activa en `.env`
 - Playwright se queda en 1.66.0: la 1.66.1 pide descargar otro Firefox. TypeScript se queda en 6
 - Lo que se rellena antes de que arranque el JavaScript se perdía al hidratar (casillas, opciones y campos con `value` sin `bind`). Lo conserva `keepFilled` de `src/lib/forms.ts`, desde el layout. Varios fallos intermitentes de las pruebas venían de ahí; los demás se atribuyen a la carga de la máquina, y las esperas pasan a 15 s

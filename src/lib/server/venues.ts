@@ -199,8 +199,17 @@ export const history = (db: Db, id: number): Revision[] =>
 			canUndo: before !== null
 		}));
 
-/** Leaves the jam as it was before a change. It is one more change, so it can be undone too. */
-export const undo = (db: Db, id: number, revisionId: number, user: User, now = Date.now()) =>
+/**
+ * Leaves the jam as it was before a change. It is one more change, so it can be undone too.
+ * False when that would take it to a venue that asked not to be listed.
+ */
+export const undo = (
+	db: Db,
+	id: number,
+	revisionId: number,
+	user: User,
+	now = Date.now()
+): boolean =>
 	db
 		.transaction(() => {
 			const stored = db
@@ -208,9 +217,13 @@ export const undo = (db: Db, id: number, revisionId: number, user: User, now = D
 					'SELECT before FROM revision WHERE id = ? AND jam_id = ?'
 				)
 				.get(revisionId, id)?.before;
-			if (!stored) return;
+			if (!stored) return true;
 			const before = JSON.parse(stored) as Undo;
 			if ('jam' in before) {
+				const { cityId } = db
+					.prepare<[number], { cityId: number }>('SELECT city_id AS cityId FROM jam WHERE id = ?')
+					.get(id)!;
+				if (isClosedPlace(db, cityId, before.jam)) return false;
 				const current = readData(db, id);
 				const fields = writeData(db, id, before.jam, now, user.id);
 				if (fields?.length)
@@ -226,13 +239,14 @@ export const undo = (db: Db, id: number, revisionId: number, user: User, now = D
 				const separate = 'merged' in before;
 				const other = separate ? before.merged : before.separated;
 				// Joining them again is joining them, which new accounts may not do.
-				if (!separate && isNew(user, now) && user.role !== 'admin') return;
+				if (!separate && isNew(user, now) && user.role !== 'admin') return true;
 				const { changes } = db
 					.prepare('UPDATE jam SET merged_into = ? WHERE id = ? AND merged_into IS ?')
 					.run(separate ? null : id, other, separate ? id : null);
-				if (!changes) return;
+				if (!changes) return true;
 				if (separate) record(db, id, user.id, 'separated', { before: { separated: other } }, now);
 				else record(db, id, user.id, 'merged', { before: { merged: other } }, now);
 			}
+			return true;
 		})
 		.immediate();

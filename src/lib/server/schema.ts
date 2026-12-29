@@ -476,5 +476,140 @@ INSERT INTO decision SELECT *, NULL FROM decision_was;
 DROP TABLE report_was;
 DROP TABLE report_message_was;
 DROP TABLE decision_was;
+`,
+	`
+-- Numbers of accounts, jams and reports are never used again: what they left behind, a suspension
+-- or a link among it, would pass to whoever came next. The tables are made again, with the
+-- foreign keys off, and so are the triggers that name them.
+DROP TRIGGER jam_geo_insert;
+DROP TRIGGER jam_geo_update;
+DROP TRIGGER jam_geo_delete;
+DROP TRIGGER seat_freed_delete;
+DROP TRIGGER seat_freed_update;
+DROP TRIGGER seat_freed_more;
+
+CREATE TABLE user_new (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	name TEXT NOT NULL,
+	created_at INTEGER NOT NULL,
+	email TEXT,
+	role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin')),
+	lang TEXT NOT NULL DEFAULT 'es',
+	-- The report that decided it. A plain number: it outlives the report, which is erased in time.
+	suspended_by INTEGER,
+	-- When they were last told of new jams, and up to which one.
+	digest TEXT,
+	digest_jam INTEGER NOT NULL DEFAULT 0
+) STRICT;
+INSERT INTO user_new SELECT id, name, created_at, email, role, lang, suspended_by, digest, digest_jam FROM user;
+DROP TABLE user;
+ALTER TABLE user_new RENAME TO user;
+CREATE UNIQUE INDEX user_email ON user(email);
+
+CREATE TABLE jam_new (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	kind TEXT NOT NULL CHECK (kind IN ('user', 'venue')),
+	organizer_id INTEGER REFERENCES user(id),
+	title TEXT NOT NULL,
+	description TEXT NOT NULL DEFAULT '',
+	city_id INTEGER NOT NULL REFERENCES city(id),
+	area TEXT NOT NULL,
+	address TEXT NOT NULL,
+	lat REAL NOT NULL,
+	lon REAL NOT NULL,
+	-- What anyone may see: the exact point, or the centre of its grid cell when seats need approval.
+	public_lat REAL NOT NULL,
+	public_lon REAL NOT NULL,
+	approval INTEGER NOT NULL CHECK (approval IN (0, 1)),
+	visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public', 'list')),
+	level TEXT NOT NULL DEFAULT 'all',
+	cost TEXT NOT NULL DEFAULT 'free',
+	capacity INTEGER CHECK (capacity >= 2),
+	first_start TEXT NOT NULL,
+	end_time TEXT,
+	recurrence TEXT CHECK (recurrence IN ('weekly', 'biweekly', 'monthly')),
+	confirmed_at INTEGER,
+	doubts INTEGER NOT NULL DEFAULT 0,
+	created_at INTEGER NOT NULL,
+	-- After this date a recurring jam has no more: it was cancelled as a whole.
+	last_date TEXT,
+	-- The one that stays when two entries turn out to be the same venue jam.
+	merged_into INTEGER REFERENCES jam(id),
+	-- The report that decided it, like in 'user'.
+	removed_by INTEGER,
+	CHECK (kind = 'venue' OR organizer_id IS NOT NULL),
+	CHECK (kind = 'user' OR (confirmed_at IS NOT NULL AND approval = 0 AND capacity IS NULL))
+) STRICT;
+INSERT INTO jam_new SELECT id, kind, organizer_id, title, description, city_id, area, address, lat, lon,
+	public_lat, public_lon, approval, visibility, level, cost, capacity, first_start, end_time, recurrence,
+	confirmed_at, doubts, created_at, last_date, merged_into, removed_by FROM jam;
+DROP TABLE jam;
+ALTER TABLE jam_new RENAME TO jam;
+CREATE INDEX jam_recurring ON jam(id) WHERE recurrence IS NOT NULL;
+CREATE INDEX jam_by_organizer ON jam(organizer_id);
+
+CREATE TABLE report_new (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	-- To follow it without an account.
+	code TEXT NOT NULL UNIQUE,
+	reporter_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	email TEXT,
+	lang TEXT NOT NULL,
+	reason TEXT NOT NULL CHECK (reason IN ('harassment', 'danger', 'impersonation', 'spam', 'illegal', 'other', 'venue')),
+	text TEXT NOT NULL,
+	person_id INTEGER REFERENCES user(id) ON DELETE SET NULL,
+	jam_id INTEGER REFERENCES jam(id) ON DELETE SET NULL,
+	created_at INTEGER NOT NULL,
+	appeal_by TEXT CHECK (appeal_by IN ('reporter', 'reported')),
+	appeal_text TEXT,
+	appeal_at INTEGER
+) STRICT;
+INSERT INTO report_new SELECT id, code, reporter_id, email, lang, reason, text, person_id, jam_id, created_at,
+	appeal_by, appeal_text, appeal_at FROM report;
+DROP TABLE report;
+ALTER TABLE report_new RENAME TO report;
+CREATE INDEX report_by_person ON report(person_id);
+CREATE INDEX report_by_reporter ON report(reporter_id);
+CREATE INDEX report_by_jam ON report(jam_id);
+
+-- Also after those already erased that something still names.
+DELETE FROM sqlite_sequence WHERE name IN ('user', 'jam', 'report');
+INSERT INTO sqlite_sequence (name, seq)
+	SELECT 'user', coalesce(max(id), 0) FROM user
+	UNION ALL SELECT 'jam', max(coalesce((SELECT max(id) FROM jam), 0), coalesce((SELECT max(digest_jam) FROM user), 0))
+	UNION ALL SELECT 'report', max(coalesce((SELECT max(id) FROM report), 0),
+		coalesce((SELECT max(suspended_by) FROM user), 0), coalesce((SELECT max(removed_by) FROM jam), 0),
+		coalesce((SELECT max(report_id) FROM closed_place), 0));
+
+CREATE TRIGGER jam_geo_insert AFTER INSERT ON jam BEGIN
+	INSERT INTO jam_geo VALUES (new.id, new.public_lat, new.public_lat, new.public_lon, new.public_lon);
+END;
+CREATE TRIGGER jam_geo_update AFTER UPDATE OF public_lat, public_lon ON jam BEGIN
+	UPDATE jam_geo SET south = new.public_lat, north = new.public_lat, west = new.public_lon, east = new.public_lon
+	WHERE id = new.id;
+END;
+CREATE TRIGGER jam_geo_delete AFTER DELETE ON jam BEGIN
+	DELETE FROM jam_geo WHERE id = old.id;
+END;
+CREATE TRIGGER seat_freed_delete AFTER DELETE ON seat WHEN old.status = 'approved' BEGIN
+	INSERT OR REPLACE INTO freed SELECT o.id, old.user_id FROM occurrence o JOIN jam ON jam.id = o.jam_id
+	WHERE o.id = old.occurrence_id AND capacity = 1 + (
+		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
+END;
+CREATE TRIGGER seat_freed_update AFTER UPDATE OF status ON seat
+WHEN old.status = 'approved' AND new.status <> 'approved' BEGIN
+	INSERT OR REPLACE INTO freed SELECT o.id, old.user_id FROM occurrence o JOIN jam ON jam.id = o.jam_id
+	WHERE o.id = old.occurrence_id AND capacity = 1 + (
+		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
+END;
+CREATE TRIGGER seat_freed_more AFTER UPDATE OF capacity ON jam
+WHEN old.capacity IS NOT NULL AND (new.capacity IS NULL OR new.capacity > old.capacity) BEGIN
+	INSERT OR REPLACE INTO freed SELECT o.id, NULL FROM occurrence o
+	WHERE o.jam_id = new.id AND old.capacity <= (
+		SELECT count(*) FROM seat WHERE occurrence_id = o.id AND status = 'approved');
+END;
+
+-- Cancelled because the schedule of its jam changed, so it comes back if the schedule does.
+ALTER TABLE occurrence ADD COLUMN unfit INTEGER NOT NULL DEFAULT 0 CHECK (unfit IN (0, 1));
 `
 ];

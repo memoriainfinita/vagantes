@@ -4,7 +4,7 @@ import { LANGS, THEMES, VIEWS, oneOf, type Lang } from '#lib/keys.ts';
 import { BASE, dropSession, sessionToken, setSession } from '#lib/server/access.ts';
 import { cleanAccounts, readSession, setLang } from '#lib/server/accounts.ts';
 import { startBackups } from '#lib/server/backup.ts';
-import { closeDb, db } from '#lib/server/db.ts';
+import { clearJournal, closeDb, db } from '#lib/server/db.ts';
 import { startDelivery } from '#lib/server/delivery.ts';
 import { extendRecurring } from '#lib/server/jams.ts';
 import { hangUp } from '#lib/server/live.ts';
@@ -27,6 +27,7 @@ export function init() {
 		cleanLeft(db());
 		cleanRooms(db());
 		cleanReports(db());
+		clearJournal(db());
 	};
 	clean();
 	setInterval(clean, 3_600_000).unref();

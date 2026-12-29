@@ -199,10 +199,9 @@ export const writeDate = (
 				)
 				.get(occurrenceId)!;
 			telling(db, id, by, now, () => {
-				db.prepare('UPDATE occurrence SET cancelled = ? WHERE id = ?').run(
-					data.cancelled ? 1 : 0,
-					occurrenceId
-				);
+				db.prepare(
+					'UPDATE occurrence SET cancelled = @to, unfit = unfit AND cancelled = @to WHERE id = @id'
+				).run({ to: data.cancelled ? 1 : 0, id: occurrenceId });
 				if (data.starts === starts && data.ends === ends) return;
 				const t = timesOf(data.starts, data.ends?.slice(11) ?? null, tz);
 				db.prepare(

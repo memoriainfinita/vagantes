@@ -9,7 +9,7 @@ import {
 	type User
 } from './accounts.ts';
 import { letters } from './letters.ts';
-import { mailsPerEmail, mailsPerNetwork, network } from './limits.ts';
+import { mailsPerNetwork, mayMail, network } from './limits.ts';
 import { sendMail } from './mail.ts';
 
 const PENDING = 'pending';
@@ -39,9 +39,9 @@ export async function askToConfirm(
 	email: string,
 	start: () => Issued | null
 ): Promise<AccessProblem | null> {
-	// Both are counted, whichever fails.
-	const allowed = [mailsPerNetwork(network(event.getClientAddress())), mailsPerEmail(email)];
-	if (allowed.includes(false)) return 'tooMany';
+	const from = network(event.getClientAddress());
+	// In this order: whoever may send no more does not spend what others may receive.
+	if (!mailsPerNetwork(from) || !mayMail(email, from)) return 'tooMany';
 	try {
 		const origin = publicOrigin(event.url);
 		const issued = start();

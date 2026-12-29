@@ -1,6 +1,6 @@
 import { cellOf } from '#lib/grid.ts';
 import type { User } from './accounts.ts';
-import type { Db } from './db.ts';
+import { clearJournal, type Db } from './db.ts';
 import { cancelAll } from './editing.ts';
 import { readProfile, tripsOf } from './musicians.ts';
 
@@ -70,39 +70,39 @@ function nobody(db: Db): number {
  * Erases an account. A jam to which others go stays as cancelled, without its text or its
  * address, so that they find out; it goes away once its date passes. The rest goes now.
  */
-export const eraseAccount = (db: Db, user: User, now = Date.now()) =>
-	db
-		.transaction(() => {
-			const jams = db
-				.prepare<[number, number], { id: number; lat: number; lon: number; others: number }>(
-					`SELECT id, lat, lon, EXISTS (
+export function eraseAccount(db: Db, user: User, now = Date.now()) {
+	db.transaction(() => {
+		const jams = db
+			.prepare<[number, number], { id: number; lat: number; lon: number; others: number }>(
+				`SELECT id, lat, lon, EXISTS (
 						SELECT 1 FROM seat JOIN occurrence ON occurrence.id = occurrence_id
 						WHERE jam_id = jam.id AND ends_at > ? AND status <> 'declined' AND user_id <> organizer_id
 					) AS others FROM jam WHERE organizer_id = ?`
-				)
-				.all(now, user.id);
-			for (const { id, lat, lon, others } of jams) {
-				if (!others) {
-					db.prepare('DELETE FROM jam WHERE id = ?').run(id);
-					continue;
-				}
-				cancelAll(db, id, now);
-				const cell = cellOf(lat, lon);
-				db.prepare(
-					`UPDATE jam SET organizer_id = ?, description = '', address = '', approval = 1,
-						lat = ?, lon = ?, public_lat = ?, public_lon = ? WHERE id = ?`
-				).run(nobody(db), cell.lat, cell.lon, cell.lat, cell.lon, id);
+			)
+			.all(now, user.id);
+		for (const { id, lat, lon, others } of jams) {
+			if (!others) {
+				db.prepare('DELETE FROM jam WHERE id = ?').run(id);
+				continue;
 			}
-			db.prepare('DELETE FROM challenge WHERE email = ?').run(user.email);
-			// Reports about them still to be decided stay until they are; the others go.
+			cancelAll(db, id, now);
+			const cell = cellOf(lat, lon);
 			db.prepare(
-				`DELETE FROM report WHERE person_id = ? AND EXISTS (SELECT 1 FROM decision WHERE report_id = report.id)
+				`UPDATE jam SET organizer_id = ?, description = '', address = '', approval = 1,
+						lat = ?, lon = ?, public_lat = ?, public_lon = ? WHERE id = ?`
+			).run(nobody(db), cell.lat, cell.lon, cell.lat, cell.lon, id);
+		}
+		db.prepare('DELETE FROM challenge WHERE email = ?').run(user.email);
+		// Reports about them still to be decided stay until they are; the others go.
+		db.prepare(
+			`DELETE FROM report WHERE person_id = ? AND EXISTS (SELECT 1 FROM decision WHERE report_id = report.id)
 				AND (appeal_at IS NULL OR (SELECT count(*) FROM decision WHERE report_id = report.id) = 2)`
-			).run(user.id);
-			// The rest hangs from the account and goes with it. Corrections stay without a name.
-			db.prepare('DELETE FROM user WHERE id = ?').run(user.id);
-		})
-		.immediate();
+		).run(user.id);
+		// The rest hangs from the account and goes with it. Corrections stay without a name.
+		db.prepare('DELETE FROM user WHERE id = ?').run(user.id);
+	}).immediate();
+	clearJournal(db);
+}
 
 /** Removes the cancelled jams of erased accounts once they are over. */
 export const cleanLeft = (db: Db, now = Date.now()) =>

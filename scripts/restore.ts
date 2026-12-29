@@ -10,6 +10,6 @@ const identity = readFileSync(keyFile, 'utf8')
 	.find((word) => word.startsWith('AGE-SECRET-KEY-'));
 if (!identity) throw new Error(`There is no private key in ${keyFile}`);
 const { erased, aside } = await restore(copy, identity, dbFile());
-console.log(`Restored in ${dbFile()}.`);
+console.log(`Restored in ${dbFile()}. Everyone has to sign in again.`);
 if (erased) console.log(`Accounts erased since then, erased again: ${erased}.`);
 if (aside) console.log(`The database that was there is now ${aside}. Delete it when you are sure.`);

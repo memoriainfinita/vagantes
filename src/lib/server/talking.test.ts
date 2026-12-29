@@ -398,6 +398,12 @@ describe('reports', () => {
 		const elsewhere = publish({ lat: venue.lat + 0.01, address: 'Otra 9' });
 		expect(elsewhere).toBeTypeOf('number');
 		expect(venues.correct(db, elsewhere as number, ana, venue, NOW)).toBe(false);
+		// Nor going back to when it was there.
+		db.prepare(
+			`INSERT INTO revision (id, jam_id, user_id, kind, fields, before, created_at) VALUES (999, ?, ?, 'edited', '["address"]', ?, 0)`
+		).run(elsewhere, ana.id, JSON.stringify({ jam: venue }));
+		expect(venues.undo(db, elsewhere as number, 999, ana, NOW)).toBe(false);
+		expect(readData(db, elsewhere as number).address).toBe('Otra 9');
 		expect(reports.told(db, id)).toMatchObject([{ email: 'bar@example.org', reported: false }]);
 
 		reports.appeal(db, id, 'reporter', 'Me equivoqué', NOW);

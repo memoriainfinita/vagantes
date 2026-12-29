@@ -9,7 +9,7 @@ import { db } from '#lib/server/db.ts';
 import { textOf } from '#lib/server/form.ts';
 import { clean } from '#lib/server/jam-form.ts';
 import { getJam } from '#lib/server/jams.ts';
-import { mailsPerEmail, network, reportsPerNetwork, reportsPerUser } from '#lib/server/limits.ts';
+import { mayMail, network, reportsPerNetwork, reportsPerUser } from '#lib/server/limits.ts';
 import { getMusician } from '#lib/server/musicians.ts';
 import { postLetter } from '#lib/server/notices.ts';
 import { admins, fileReport } from '#lib/server/reports.ts';
@@ -98,9 +98,8 @@ export const actions: Actions = {
 			tooMany: false
 		};
 		if (!reason || Object.values(problems).includes(true)) return fail(400, { typed, problems });
-		const allowed = user
-			? reportsPerUser(String(user.id))
-			: reportsPerNetwork(network(event.getClientAddress()));
+		const from = network(event.getClientAddress());
+		const allowed = user ? reportsPerUser(String(user.id)) : reportsPerNetwork(from);
 		if (!allowed) return fail(429, { typed, problems: { ...problems, tooMany: true } });
 		const filed = fileReport(db(), {
 			reporterId: user?.id ?? null,
@@ -118,7 +117,7 @@ export const actions: Actions = {
 		for (const admin of admins(db()))
 			postLetter(db(), admin, 'reportWaiting', `${origin}/admin/reports/${filed.id}`);
 		// Counted, or it would serve to fill the inbox of someone else.
-		if (!user && email && mailsPerEmail(email))
+		if (!user && email && mayMail(email, from))
 			postLetter(db(), { email, lang: event.locals.lang }, 'received', {
 				venue,
 				link: `${origin}/reports/${filed.code}`

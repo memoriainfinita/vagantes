@@ -167,6 +167,23 @@ describe('changing a jam', () => {
 		expect(see(id, bo).otherDates[0]).toBe('2027-01-23');
 	});
 
+	test('going back to the weekday it had brings back the dates with people', () => {
+		const id = make({ recurrence: 'weekly' });
+		go(id, '2027-01-22');
+		go(id, '2027-01-29');
+		// This one was cancelled by hand, so it stays.
+		writeDate(db, at(id, '2027-01-29'), { ...see(id, ana, '2027-01-29'), cancelled: true }, NOW);
+		change(id, { starts: '2027-01-16T20:00' });
+		change(id, { starts: '2027-01-15T21:00' });
+		expect(see(id, bo, '2027-01-22')).toMatchObject({
+			cancelled: false,
+			role: 'approved',
+			starts: '2027-01-22T21:00'
+		});
+		expect(see(id, bo, '2027-01-29').cancelled).toBe(true);
+		expect(see(id, bo, '2027-01-16')).toBeUndefined();
+	});
+
 	test('fewer seats than people is not possible', () => {
 		const id = make();
 		go(id);

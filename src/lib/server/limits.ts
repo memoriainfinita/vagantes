@@ -32,8 +32,15 @@ export function network(address: string): string {
 		.join(':');
 }
 
-export const mailsPerEmail = limiter(5, HOUR);
+const mailsPerPair = limiter(5, HOUR);
+const mailsPerEmail = limiter(15, HOUR);
 export const mailsPerNetwork = limiter(30, HOUR);
+/**
+ * Whether one more email may go to an address. Those asked for from one network never use up all
+ * that it may receive, or anyone could keep someone else from signing in.
+ */
+export const mayMail = (email: string, from: string): boolean =>
+	mailsPerPair(`${from} ${email}`) && mailsPerEmail(email);
 /** Reports without an account. */
 export const reportsPerNetwork = limiter(5, HOUR);
 export const reportsPerUser = limiter(20, HOUR);

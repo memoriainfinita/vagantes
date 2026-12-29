@@ -110,8 +110,9 @@ export async function restore(file: string, identity: string, target: string, no
 				eraseAccount(db, user, now);
 				erased++;
 			}
-			// What was waiting then has already been sent, or is no longer news.
-			db.exec('DELETE FROM notice; DELETE FROM freed;');
+			// What was waiting then has already been sent, or is no longer news. Nobody stays signed
+			// in: among the sessions of the copy there may be some closed since, as on a lost phone.
+			db.exec('DELETE FROM notice; DELETE FROM freed; DELETE FROM session; DELETE FROM challenge;');
 		} finally {
 			db.close();
 		}

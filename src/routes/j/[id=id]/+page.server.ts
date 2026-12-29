@@ -139,7 +139,8 @@ export const actions: Actions = {
 	},
 	undo: async (event) => {
 		const { jam, user } = venue(event);
-		venues.undo(db(), jam.id, await numberIn(event, 'revision'), user);
+		if (!venues.undo(db(), jam.id, await numberIn(event, 'revision'), user))
+			return fail(409, { said: 'withdrawn' as const });
 		return { said: 'undone' as const };
 	},
 	merge: async (event) => {

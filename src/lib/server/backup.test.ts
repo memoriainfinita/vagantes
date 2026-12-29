@@ -3,9 +3,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import type { User } from './accounts.ts';
+import { confirmCode, readSession, startLogin, type User } from './accounts.ts';
 import { backup, noteErased, restore } from './backup.ts';
-import { openDb, type Db } from './db.ts';
+import { clearJournal, openDb, type Db } from './db.ts';
 import { insertExamples } from './examples.ts';
 import { eraseAccount } from './leaving.ts';
 import { postLetter } from './notices.ts';
@@ -69,6 +69,40 @@ test('whoever erased their account after the copy does not come back', async () 
 	db = openDb(file);
 	expect(names(db)).not.toContain('Ana');
 	expect(names(db)).toContain('Bo');
+});
+
+test('a session closed after the copy does not come back', async () => {
+	const ana = person('Ana');
+	const { browser, code } = startLogin(db, ana.email, '/', NOW);
+	const { session } = confirmCode(db, browser, code, { userId: null, device: '' }, NOW)!;
+	const copy = (await backup(db, copies, recipient, { now: NOW }))!;
+	expect(readSession(db, session!, NOW)).not.toBeNull();
+	db.close();
+	await restore(copy, identity, file, NOW);
+	db = openDb(file);
+	expect(names(db)).toContain('Ana');
+	expect(readSession(db, session!, NOW)).toBeNull();
+});
+
+test('nothing of an erased account stays in the file', () => {
+	const [ana, bo] = [person('Ana'), person('Bo')];
+	db.prepare('INSERT INTO room (low_id, high_id, started_by, created_at) VALUES (?, ?, ?, 0)').run(
+		ana.id,
+		bo.id,
+		ana.id
+	);
+	const say = db.prepare(
+		'INSERT INTO message (room_id, user_id, text, created_at) VALUES ((SELECT max(id) FROM room), ?, ?, 0)'
+	);
+	for (let i = 0; i < 50; i++) say.run(ana.id, `SECRET${i} `.repeat(40));
+	const kept = () => [file, `${file}-wal`].map((f) => readFileSync(f, 'latin1')).join('');
+	clearJournal(db);
+	expect(kept()).toContain('SECRET49');
+	expect(kept()).toContain('ana@example.org');
+	eraseAccount(db, ana, NOW);
+	expect(kept()).not.toContain('SECRET');
+	expect(kept()).not.toContain('ana@example.org');
+	expect(kept()).toContain('bo@example.org');
 });
 
 test('one a day, for two weeks', async () => {
