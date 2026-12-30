@@ -4,7 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = 4179;
 // Without a display, Firefox has no WebGL on Linux, which the map needs. There, the tests that draw
-// it (@map) run apart, in a window on a virtual display. The others are steadier without one.
+// it (@map) run apart, in a window on a virtual display. One at a time, and with a single page each:
+// a window that is covered by another may stop drawing, and a click waits for it forever.
 const inWindow = !!process.env.FIREFOX_WINDOW;
 const apart = !!process.env.CI && !inWindow;
 
@@ -14,6 +15,7 @@ export default defineConfig({
 	testMatch: '*.e2e.ts',
 	forbidOnly: !!process.env.CI,
 	reporter: 'list',
+	workers: inWindow ? 1 : undefined,
 	// Two browsers and the app at once can take more than the usual 5 seconds to answer.
 	expect: { timeout: 15_000 },
 	use: { baseURL: `http://localhost:${port}`, locale: 'es-ES' },

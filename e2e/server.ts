@@ -26,6 +26,7 @@ for (const browser of ['chrome', 'firefox'])
 		'early',
 		'guest1',
 		'series',
+		'marking',
 		'venue',
 		'plain',
 		'jams',

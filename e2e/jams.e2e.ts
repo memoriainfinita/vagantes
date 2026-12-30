@@ -13,7 +13,18 @@ async function fill(page: Page, name: string, day = inDays(6)) {
 	await page.getByLabel('Punto en el mapa').fill('41.15000, -8.61000');
 }
 
-test('publishing, asking for a seat and approving it', { tag: '@map' }, async ({ browser }) => {
+test('marking the point on the map', { tag: '@map' }, async ({ browser }) => {
+	const page = await person(browser, 'marking');
+	await page.goto(`${PORTO}/new`);
+	await page.getByLabel('Punto en el mapa').fill('41.15000, -8.61000');
+	await press(page, 'Marcar el punto en el mapa');
+	await expect(page.locator('.target canvas')).toBeVisible();
+	await page.locator('.target canvas').press('ArrowUp');
+	await expect(page.getByLabel('Punto en el mapa')).not.toHaveValue('41.15000, -8.61000');
+	await page.context().close();
+});
+
+test('publishing, asking for a seat and approving it', async ({ browser }) => {
 	test.slow();
 	const host = await person(browser, 'host');
 	await host.goto(PORTO);
@@ -30,10 +41,6 @@ test('publishing, asking for a seat and approving it', { tag: '@map' }, async ({
 	await fill(host, title('Secreta'));
 	await expect(host.locator('.preview .jam')).toHaveClass(/g-rock/);
 	await expect(host.locator('.preview h3')).toHaveText(title('Secreta'));
-	await press(host, 'Marcar el punto en el mapa');
-	await expect(host.locator('.target canvas')).toBeVisible();
-	await host.locator('.target canvas').press('ArrowUp');
-	await expect(host.getByLabel('Punto en el mapa')).not.toHaveValue('41.15000, -8.61000');
 	await host.getByLabel('En total, contigo').fill('2');
 	await press(host, 'Publicar');
 	await expect(host.getByRole('heading', { level: 1 })).toHaveText(title('Secreta'));
